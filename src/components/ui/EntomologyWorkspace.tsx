@@ -1,0 +1,204 @@
+"use client";
+
+import { useState } from "react";
+import {
+  BookOpen,
+  GitBranch,
+  GraduationCap,
+  Layers,
+  Leaf,
+  Microscope,
+  X,
+} from "lucide-react";
+import { ALL_SPECIMENS, getSpecimenById } from "@/data/insects";
+import { ViewportCanvas } from "@/components/canvas/ViewportCanvas";
+import { SpecimenCatalog } from "@/components/ui/SpecimenCatalog";
+import { ViewportHud } from "@/components/ui/ViewportHud";
+import { AnatomyInspector } from "@/components/ui/AnatomyInspector";
+import { LevelsOfLifeExplorer } from "@/components/ui/LevelsOfLifeExplorer";
+import { PhylogenyExplorer } from "@/components/ui/PhylogenyExplorer";
+import {
+  useEntomologyStore,
+  WorkspaceMode,
+} from "@/store/useEntomologyStore";
+
+export function EntomologyWorkspace() {
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
+
+  const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
+  const workspaceMode = useEntomologyStore((s) => s.workspaceMode);
+  const activeInspectorTab = useEntomologyStore((s) => s.activeInspectorTab);
+  const setWorkspaceMode = useEntomologyStore((s) => s.setWorkspaceMode);
+  const setActiveInspectorTab = useEntomologyStore(
+    (s) => s.setActiveInspectorTab
+  );
+
+  const specimen = getSpecimenById(selectedInsectId);
+
+  const navItems: {
+    id: string;
+    label: string;
+    icon: React.ReactNode;
+    active: boolean;
+    onClick: () => void;
+  }[] = [
+    {
+      id: "bench",
+      label: "Workbench",
+      icon: <Microscope className="h-3.5 w-3.5" />,
+      active: workspaceMode === "lab" && activeInspectorTab !== "quiz",
+      onClick: () => {
+        setWorkspaceMode("lab");
+        if (activeInspectorTab === "quiz") setActiveInspectorTab("anatomy");
+      },
+    },
+    {
+      id: "levels",
+      label: "Levels of Life",
+      icon: <Layers className="h-3.5 w-3.5" />,
+      active: workspaceMode === "levels",
+      onClick: () => setWorkspaceMode("levels"),
+    },
+    {
+      id: "phylogeny",
+      label: "Phylogeny",
+      icon: <GitBranch className="h-3.5 w-3.5" />,
+      active: workspaceMode === "phylogeny",
+      onClick: () => setWorkspaceMode("phylogeny"),
+    },
+    {
+      id: "quiz",
+      label: "Quiz Lab",
+      icon: <GraduationCap className="h-3.5 w-3.5" />,
+      active: workspaceMode === "lab" && activeInspectorTab === "quiz",
+      onClick: () => {
+        setWorkspaceMode("lab");
+        setActiveInspectorTab("quiz");
+        setMobileInspectorOpen(true);
+      },
+    },
+  ];
+
+  // Keep WorkspaceMode imported & typed cleanly
+  const _modeCheck: WorkspaceMode = workspaceMode;
+  void _modeCheck;
+
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#f1ede4] p-2.5 text-[#23211b] sm:p-3.5">
+      {/* Airy Top Navigation Header (Exact Potting Bench Style) */}
+      <header className="mb-2.5 flex shrink-0 items-center justify-between gap-2 px-1">
+        {/* Left Brand + Subtle Divider + Active Species */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4a5a2b] text-white shadow-2xs">
+              <Leaf className="h-4 w-4" />
+            </div>
+            <span className="text-sm font-extrabold tracking-tight text-[#23211b]">
+              Zoology Bench
+            </span>
+          </div>
+          <span className="hidden h-4 w-px bg-[#d6cfc0] md:block" />
+          <span className="hidden font-serif text-xs italic text-[#6e695c] md:block">
+            {specimen.commonName} ({specimen.scientificName})
+          </span>
+        </div>
+
+        {/* Center Floating Pill Nav */}
+        <nav className="flex items-center gap-1 rounded-full border border-[#e3ddd0] bg-[#faf8f3] p-1 shadow-2xs">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={item.onClick}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+                item.active
+                  ? "bg-[#4a5a2b] text-white shadow-2xs"
+                  : "text-[#5e594d] hover:bg-[#efeae0] hover:text-[#23211b]"
+              }`}
+            >
+              {item.icon}
+              <span className="hidden sm:inline">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Right Telemetry Pill + Mobile Study Trigger */}
+        <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1 text-[11px] font-semibold text-[#4a5a2b] shadow-2xs lg:flex">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#4a5a2b] font-mono text-[9px] text-white">
+              {ALL_SPECIMENS.length}
+            </span>
+            <span>Species · 12 Levels</span>
+          </div>
+
+          {workspaceMode === "lab" && (
+            <button
+              type="button"
+              onClick={() => setMobileInspectorOpen((v) => !v)}
+              className="flex items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#23211b] shadow-2xs cursor-pointer lg:hidden"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#4a5a2b]" />
+              <span>Study Guide</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Workspace */}
+      <main className="relative flex min-h-0 flex-1 gap-3.5 overflow-hidden">
+        {workspaceMode === "levels" ? (
+          <div className="h-full w-full overflow-hidden rounded-3xl border border-[#e5dfd2] shadow-xs">
+            <LevelsOfLifeExplorer />
+          </div>
+        ) : workspaceMode === "phylogeny" ? (
+          <div className="h-full w-full overflow-hidden rounded-3xl border border-[#e5dfd2] shadow-xs">
+            <PhylogenyExplorer />
+          </div>
+        ) : (
+          <>
+            {/* Left Main Column: Framed 3D Naturalist Bench + Bottom Specimen Strip */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
+              {/* Framed Rounded 3D Viewport */}
+              <section className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border border-[#e2dcd0] bg-[#eae3d5] shadow-xs">
+                <ViewportCanvas />
+                <ViewportHud />
+              </section>
+
+              {/* Bottom Horizontal Specimen Carousel */}
+              <section className="shrink-0">
+                <SpecimenCatalog />
+              </section>
+            </div>
+
+            {/* Right Column: Potting-Bench Editorial Study & Anatomy Card */}
+            <aside className="hidden w-[345px] shrink-0 lg:block xl:w-[375px]">
+              <AnatomyInspector />
+            </aside>
+
+            {/* Mobile Inspector Bottom Sheet */}
+            {mobileInspectorOpen && (
+              <div className="fixed inset-x-0 bottom-0 z-40 flex h-[76vh] flex-col rounded-t-3xl border-t border-[#d8d0c0] bg-[#faf8f3] p-2 shadow-2xl lg:hidden">
+                <div className="mb-1 flex items-center justify-between px-3 py-1">
+                  <span className="text-xs font-bold text-[#4a5a2b]">
+                    Specimen Guide &amp; Quiz
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileInspectorOpen(false)}
+                    aria-label="Close study guide"
+                    className="rounded-full p-1 text-[#6e695c] hover:bg-[#ece7db] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="min-h-0 flex-1">
+                  <AnatomyInspector />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
