@@ -19,23 +19,23 @@ export function PhylogenyExplorer() {
     <div className="h-full w-full overflow-y-auto bg-[#faf8f3] p-5 text-[#23211b] lg:p-8">
       <div className="mx-auto max-w-7xl space-y-8">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#e2dacb] pb-6 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center gap-2 text-emerald-800">
+            <div className="flex items-center gap-2 text-[#415225]">
               <GitBranch className="h-4 w-4" />
-              <span className="font-mono text-xs font-bold tracking-widest uppercase">
+              <span className="font-mono text-[11px] font-bold tracking-[0.14em] uppercase">
                 {t.phylogenyKicker}
               </span>
             </div>
-            <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+            <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#1f1c16] sm:text-4xl">
               {t.phylogenyTitle}
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-stone-600 sm:text-sm">
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#5e584b] sm:text-sm">
               {t.phylogenySubtitle}
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 font-mono text-xs font-semibold text-stone-700 shadow-2xs">
-            <Dna className="h-4 w-4 text-emerald-700" />
+          <div className="archival-card flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold text-[#3a362d]">
+            <Dna className="h-4 w-4 text-[#415225]" />
             <span>{ALL_SPECIMENS.length} 3D Models · All 9 Animal Phyla</span>
           </div>
         </div>

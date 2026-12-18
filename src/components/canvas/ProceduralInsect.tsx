@@ -14,6 +14,7 @@ import {
   createVeinedWingTexture,
 } from "./insectTextures";
 import { InternalAnatomy } from "./InternalAnatomy";
+import { FurRegion, SetaeFur } from "./SetaeFur";
 
 import { OrganLayers } from "@/store/useEntomologyStore";
 
@@ -311,7 +312,6 @@ export function ProceduralInsect({
   const abdomenGroupRef = useRef<THREE.Group>(null);
   const leftWingRef = useRef<THREE.Group>(null);
   const rightWingRef = useRef<THREE.Group>(null);
-  const beeFuzzRef = useRef<THREE.InstancedMesh>(null);
 
   const profile = SPECIES_PROFILES[insectId] ?? SPECIES_PROFILES["apis-mellifera"];
 
@@ -764,45 +764,201 @@ export function ProceduralInsect({
     };
   }, [assets, monarchGeos]);
 
-  // Populate real 3D golden pubescent setae (fuzz hairs) across Honey Bee thorax, head vertex & anterior abdomen!
-  useEffect(() => {
-    if (insectId !== "apis-mellifera" || !beeFuzzRef.current) return;
-    const mesh = beeFuzzRef.current;
-    const dummy = new THREE.Object3D();
-    const up = new THREE.Vector3(0, 1, 0);
-    let seed = 4201;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
-
-    for (let i = 0; i < 360; i++) {
-      const u = rand() * Math.PI * 2;
-      const v = Math.acos(2 * rand() - 1);
-      const nx = Math.sin(v) * Math.cos(u);
-      const ny = Math.cos(v);
-      const nz = Math.sin(v) * Math.sin(u);
-
-      if (i < 240) {
-        // Dense velvety thoracic setae
-        dummy.position.set(nx * 0.45, 0.18 + ny * 0.43, 0.18 + nz * 0.54);
-      } else if (i < 290) {
-        // Fine head vertex & genal fuzz
-        dummy.position.set(nx * 0.28, 0.16 + Math.abs(ny) * 0.3, 1.24 + nz * 0.22);
-      } else {
-        // Anterior abdominal golden hair fringe
-        dummy.position.set(nx * 0.44, 0.06 + ny * 0.38, -0.78 + nz * 0.42);
-      }
-
-      const dir = new THREE.Vector3(nx, ny + 0.35, nz - 0.18).normalize();
-      dummy.quaternion.setFromUnitVectors(up, dir);
-      const len = 0.075 + rand() * 0.065;
-      dummy.scale.set(0.01, len, 0.01);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+  // Multi-region 3D combed setae (real hair/bristle strands via MeshSurfaceSampler)
+  const furRegions = useMemo<{
+    head: FurRegion[];
+    thorax: FurRegion[];
+    abdomen: FurRegion[];
+  }>(() => {
+    if (insectId === "apis-mellifera") {
+      return {
+        head: [
+          {
+            geometry: assets.sculptedHeadGeo,
+            position: profile.headPos,
+            scale: profile.headScale,
+            count: 520,
+            length: [0.028, 0.056],
+            width: 0.0044,
+            colors: ["#e5b34b", "#d1962c", "#efc96e", "#a97222"],
+            comb: [0, 0.25, -0.95],
+            combStrength: 0.62,
+            jitter: 0.24,
+            curl: 0.22,
+            filter: (p) => p.y > -0.35 && Math.abs(p.x) < 0.85,
+            seed: 4201,
+          },
+        ],
+        thorax: [
+          {
+            geometry: assets.sculptedThoraxGeo,
+            position: [0, 0.18, 0.18],
+            count: 2600,
+            length: [0.042, 0.078],
+            width: 0.0048,
+            colors: ["#e6b44c", "#ce9128", "#f0cb72", "#bc7e1e", "#8f5c18"],
+            comb: [0, 0.12, -1],
+            combStrength: 0.66,
+            jitter: 0.28,
+            curl: 0.24,
+            seed: 4219,
+          },
+        ],
+        abdomen: [
+          {
+            geometry: assets.abdomenGeo,
+            position: [0, 0.04, profile.abdomenStartZ],
+            scale: [1, 0.9, 1],
+            count: 1500,
+            length: [0.026, 0.052],
+            width: 0.0042,
+            colors: ["#e0a738", "#2d1e14", "#cb8a22"],
+            colorMap: assets.bodyTex,
+            colorMapMix: 0.88,
+            comb: [0, -0.08, -1],
+            combStrength: 0.74,
+            jitter: 0.2,
+            curl: 0.2,
+            seed: 4241,
+          },
+        ],
+      };
     }
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [insectId]);
+
+    if (insectId === "danaus-plexippus") {
+      return {
+        head: [
+          {
+            geometry: assets.sculptedHeadGeo,
+            position: profile.headPos,
+            scale: profile.headScale,
+            count: 140,
+            length: [0.032, 0.06],
+            width: 0.007,
+            colors: ["#262220", "#3a332e", "#e8e2d5"],
+            comb: [0, 0.2, -1],
+            combStrength: 0.55,
+            jitter: 0.3,
+            curl: 0.25,
+            seed: 5101,
+          },
+        ],
+        thorax: [
+          {
+            geometry: assets.sculptedThoraxGeo,
+            position: [0, 0.18, 0.18],
+            count: 520,
+            length: [0.042, 0.085],
+            width: 0.0085,
+            colors: ["#221e1c", "#342d28", "#181513"],
+            comb: [0, 0.12, -1],
+            combStrength: 0.58,
+            jitter: 0.32,
+            curl: 0.28,
+            seed: 5119,
+          },
+        ],
+        abdomen: [
+          {
+            geometry: assets.abdomenGeo,
+            position: [0, 0.04, profile.abdomenStartZ],
+            scale: [1, 0.9, 1],
+            count: 260,
+            length: [0.025, 0.05],
+            width: 0.0065,
+            colors: ["#221e1b", "#38302a", "#171412"],
+            comb: [0, -0.1, -1],
+            combStrength: 0.72,
+            jitter: 0.2,
+            curl: 0.2,
+            seed: 5147,
+          },
+        ],
+      };
+    }
+
+    if (insectId === "musca-domestica") {
+      return {
+        head: [],
+        thorax: [
+          {
+            geometry: assets.sculptedThoraxGeo,
+            position: [0, 0.18, 0.18],
+            count: 260,
+            length: [0.055, 0.11],
+            width: 0.0065,
+            colors: ["#1c1e22", "#2b2f35", "#121316"],
+            comb: [0, 0.2, -1],
+            combStrength: 0.55,
+            jitter: 0.26,
+            curl: 0.38,
+            filter: (_p, n) => n.y > 0.15,
+            seed: 6103,
+          },
+        ],
+        abdomen: [
+          {
+            geometry: assets.abdomenGeo,
+            position: [0, 0.04, profile.abdomenStartZ],
+            scale: [1, 0.9, 1],
+            count: 190,
+            length: [0.04, 0.085],
+            width: 0.0055,
+            colors: ["#1c1e22", "#31353c"],
+            comb: [0, 0.05, -1],
+            combStrength: 0.65,
+            jitter: 0.22,
+            curl: 0.32,
+            filter: (_p, n) => n.y > 0.05,
+            seed: 6131,
+          },
+        ],
+      };
+    }
+
+    if (insectId === "oryctes-nasicornis") {
+      // Authentic rusty-orange ventral & thoracic setae fringe on Rhinoceros Beetle
+      return {
+        head: [],
+        thorax: [
+          {
+            geometry: assets.sculptedThoraxGeo,
+            position: [0, 0.18, 0.18],
+            count: 320,
+            length: [0.045, 0.09],
+            width: 0.0075,
+            colors: ["#a8531b", "#c96d28", "#7d3a12"],
+            comb: [0, -0.4, -0.85],
+            combStrength: 0.6,
+            jitter: 0.32,
+            curl: 0.35,
+            filter: (_p, n) => n.y < -0.15,
+            seed: 7211,
+          },
+        ],
+        abdomen: [],
+      };
+    }
+
+    return { head: [], thorax: [], abdomen: [] };
+  }, [
+    insectId,
+    assets.sculptedHeadGeo,
+    assets.sculptedThoraxGeo,
+    assets.abdomenGeo,
+    assets.bodyTex,
+    profile.headPos,
+    profile.headScale,
+    profile.abdomenStartZ,
+  ]);
+
+  const furVisible = xrayOpacity > 0.62;
+  const furHighlight = (meshId: string): "selected" | "hovered" | null =>
+    selectedMeshId === meshId
+      ? "selected"
+      : hoveredMeshId === meshId
+        ? "hovered"
+        : null;
 
   useFrame((state, delta) => {
     const step = Math.min(1, delta * 6.5);
@@ -913,8 +1069,9 @@ export function ProceduralInsect({
       roughness: opts?.roughness ?? profile.roughness,
       metalness: 0.02, // Real biological tissue is dielectric, never robotic chrome!
       clearcoat: opts?.clearcoat ?? profile.clearcoat,
-      clearcoatRoughness: 0.28,
-      sheen: opts?.sheen ?? (profile.bumpKind === "fuzzy" ? 0.65 : 0.15),
+      clearcoatRoughness: opts?.clearcoat && opts.clearcoat > 0.7 ? 0.16 : 0.28,
+      sheen: opts?.sheen ?? (profile.bumpKind === "fuzzy" ? 0.72 : 0.18),
+      sheenRoughness: profile.bumpKind === "fuzzy" ? 0.68 : 0.45,
       sheenColor: opts?.sheenColor ?? "#f5e6c8",
       bumpMap:
         opts?.useBump === "eye"
@@ -987,6 +1144,13 @@ export function ProceduralInsect({
                 {...organicMat("head_capsule", "#292524", { clearcoat: 0.5 })}
               />
             </mesh>
+          )}
+          {furRegions.head.length > 0 && (
+            <SetaeFur
+              regions={furRegions.head}
+              visible={furVisible}
+              highlight={furHighlight("head_capsule")}
+            />
           )}
         </group>
 
@@ -1214,21 +1378,12 @@ export function ProceduralInsect({
           />
         </mesh>
 
-        {/* Real 3D Golden Setae Fuzz across Honey Bee Thorax, Head & Anterior Abdomen */}
-        {insectId === "apis-mellifera" && xrayOpacity > 0.6 && (
-          <instancedMesh
-            ref={beeFuzzRef}
-            args={[undefined, undefined, 360]}
-            castShadow
-            raycast={NO_RAYCAST}
-          >
-            <coneGeometry args={[1, 1, 5]} />
-            <meshStandardMaterial
-              color="#dfb052"
-              roughness={0.92}
-              metalness={0}
-            />
-          </instancedMesh>
+        {furRegions.thorax.length > 0 && (
+          <SetaeFur
+            regions={furRegions.thorax}
+            visible={furVisible}
+            highlight={furHighlight("thorax")}
+          />
         )}
 
         {(insectId === "mantis-religiosa" ||
@@ -1353,8 +1508,10 @@ export function ProceduralInsect({
                         map={assets.monarchTex}
                         side={THREE.DoubleSide}
                         {...organicMat("wings", "#ffffff", {
-                          roughness: 0.78,
-                          clearcoat: 0.05,
+                          roughness: 0.72,
+                          clearcoat: 0.04,
+                          sheen: 0.85,
+                          sheenColor: "#ffe4bc",
                           useBump: "none",
                         })}
                       />
@@ -1368,8 +1525,10 @@ export function ProceduralInsect({
                         map={assets.monarchTex}
                         side={THREE.DoubleSide}
                         {...organicMat("wings", "#ffffff", {
-                          roughness: 0.78,
-                          clearcoat: 0.05,
+                          roughness: 0.72,
+                          clearcoat: 0.04,
+                          sheen: 0.85,
+                          sheenColor: "#ffe4bc",
                           useBump: "none",
                         })}
                       />
@@ -1392,9 +1551,13 @@ export function ProceduralInsect({
                     args={[1, 28, 28, 0, Math.PI * 2, 0, Math.PI * 0.62]}
                   />
                   <meshPhysicalMaterial
+                    iridescence={0.32}
+                    iridescenceIOR={1.42}
+                    iridescenceThicknessMinimum={200}
+                    iridescenceThicknessMaximum={380}
                     {...organicMat("wings", "#5e250e", {
-                      roughness: 0.18,
-                      clearcoat: 0.9,
+                      roughness: 0.16,
+                      clearcoat: 0.95,
                     })}
                   />
                 </mesh>
@@ -1449,9 +1612,13 @@ export function ProceduralInsect({
                     <meshPhysicalMaterial
                       map={assets.cicadaWingTex}
                       side={THREE.DoubleSide}
+                      iridescence={0.72}
+                      iridescenceIOR={1.36}
+                      iridescenceThicknessMinimum={180}
+                      iridescenceThicknessMaximum={480}
                       {...organicMat("wings", "#fffaf2", {
-                        roughness: 0.14,
-                        clearcoat: 0.85,
+                        roughness: 0.12,
+                        clearcoat: 0.9,
                         opacityScale: 0.6,
                         useBump: "none",
                       })}
@@ -1474,9 +1641,13 @@ export function ProceduralInsect({
                     <meshPhysicalMaterial
                       map={assets.dragonflyWingTex}
                       side={THREE.DoubleSide}
+                      iridescence={0.92}
+                      iridescenceIOR={1.34}
+                      iridescenceThicknessMinimum={190}
+                      iridescenceThicknessMaximum={520}
                       {...organicMat("wings", "#eef8fc", {
-                        roughness: 0.12,
-                        clearcoat: 0.9,
+                        roughness: 0.1,
+                        clearcoat: 0.94,
                         opacityScale: 0.58,
                         useBump: "none",
                       })}
@@ -1491,9 +1662,13 @@ export function ProceduralInsect({
                     <meshPhysicalMaterial
                       map={assets.dragonflyWingTex}
                       side={THREE.DoubleSide}
+                      iridescence={0.92}
+                      iridescenceIOR={1.34}
+                      iridescenceThicknessMinimum={190}
+                      iridescenceThicknessMaximum={520}
                       {...organicMat("wings", "#eef8fc", {
-                        roughness: 0.12,
-                        clearcoat: 0.9,
+                        roughness: 0.1,
+                        clearcoat: 0.94,
                         opacityScale: 0.58,
                         useBump: "none",
                       })}
@@ -1517,9 +1692,13 @@ export function ProceduralInsect({
                     <meshPhysicalMaterial
                       map={assets.flyWingTex}
                       side={THREE.DoubleSide}
+                      iridescence={0.78}
+                      iridescenceIOR={1.35}
+                      iridescenceThicknessMinimum={180}
+                      iridescenceThicknessMaximum={480}
                       {...organicMat("wings", "#f5f7fa", {
-                        roughness: 0.14,
-                        clearcoat: 0.85,
+                        roughness: 0.12,
+                        clearcoat: 0.9,
                         opacityScale: 0.54,
                         useBump: "none",
                       })}
@@ -1542,9 +1721,13 @@ export function ProceduralInsect({
                     <meshPhysicalMaterial
                       map={assets.beeWingTex}
                       side={THREE.DoubleSide}
+                      iridescence={0.68}
+                      iridescenceIOR={1.36}
+                      iridescenceThicknessMinimum={160}
+                      iridescenceThicknessMaximum={440}
                       {...organicMat("wings", "#fffaf0", {
-                        roughness: 0.15,
-                        clearcoat: 0.85,
+                        roughness: 0.12,
+                        clearcoat: 0.9,
                         opacityScale: 0.62,
                         useBump: "none",
                       })}
@@ -1559,9 +1742,13 @@ export function ProceduralInsect({
                     <meshPhysicalMaterial
                       map={assets.beeWingTex}
                       side={THREE.DoubleSide}
+                      iridescence={0.68}
+                      iridescenceIOR={1.36}
+                      iridescenceThicknessMinimum={160}
+                      iridescenceThicknessMaximum={440}
                       {...organicMat("wings", "#fffaf0", {
-                        roughness: 0.15,
-                        clearcoat: 0.85,
+                        roughness: 0.12,
+                        clearcoat: 0.9,
                         opacityScale: 0.56,
                         useBump: "none",
                       })}
@@ -1614,12 +1801,12 @@ export function ProceduralInsect({
           [-1, 1].map((side) => (
             <mesh
               key={`pollen_${side}`}
-              position={[side * 0.96, -0.52, -0.78]}
-              scale={[0.11, 0.14, 0.085]}
+              position={[side * 1.12, -0.58, -0.82]}
+              scale={[0.095, 0.13, 0.075]}
               castShadow
             >
               <sphereGeometry args={[1, 14, 12]} />
-              <meshStandardMaterial color="#eab308" roughness={0.95} />
+              <meshStandardMaterial color="#e5a617" roughness={0.94} />
             </mesh>
           ))}
       </group>
@@ -1640,6 +1827,13 @@ export function ProceduralInsect({
               {...organicMat("abdomen", "#ffffff")}
             />
           </mesh>
+          {furRegions.abdomen.length > 0 && (
+            <SetaeFur
+              regions={furRegions.abdomen}
+              visible={furVisible}
+              highlight={furHighlight("abdomen")}
+            />
+          )}
         </group>
 
         {/* Paired Lateral Spiracles */}

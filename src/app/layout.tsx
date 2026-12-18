@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
+import {
+  Geist,
+  Geist_Mono,
+  Newsreader,
+  Noto_Sans_Bengali,
+} from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -10,6 +15,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const notoBengali = Noto_Sans_Bengali({
@@ -28,10 +40,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoBengali.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} ${notoBengali.variable} h-full antialiased`}
     >
       <body
-        className="h-full overflow-hidden bg-[#f1ede4] font-sans text-[#23211b] selection:bg-[#d9e4c5] selection:text-[#2f3b19]"
+        className="h-full overflow-hidden bg-[#efeae0] font-sans text-[#211e18] selection:bg-[#d8e3c4] selection:text-[#2a3616]"
         style={{
           fontFamily:
             "var(--font-geist-sans), var(--font-noto-bengali), system-ui, sans-serif",

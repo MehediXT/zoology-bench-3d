@@ -178,28 +178,32 @@ export function AnatomyInspector() {
   ];
 
   return (
-    <div className="flex h-full flex-col rounded-3xl border border-[#e5dfd2] bg-[#faf8f3] text-[#23211b] shadow-xs overflow-hidden">
-      {/* Top Editorial Header (Matching Potting Bench Right Card) */}
-      <div className="px-5 pt-4 pb-3">
-        <div className="flex items-center justify-between text-[10px] font-bold tracking-widest text-[#8c8678] uppercase">
-          <span>
+    <div className="archival-card flex h-full flex-col rounded-[26px] text-[#211e18] overflow-hidden">
+      {/* Top Archival Specimen Header */}
+      <div className="border-b border-[#ece6d9] bg-gradient-to-b from-white/55 to-transparent px-5 pt-4 pb-3.5">
+        <div className="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] text-[#857e6e] uppercase">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: specimen.accentColor }}
+            />
             {t.specimenLabel} {String(specimenIndex).padStart(2, "0")} ·{" "}
             {specimen.taxonomy.order}
           </span>
-          <span className="font-mono text-[#6e695c]">
+          <span className="rounded-full bg-[#ece6d9] px-2 py-0.5 font-mono text-[10px] text-[#5e584b]">
             {selectedPartIndex >= 0 ? selectedPartIndex + 1 : 0}/
             {specimen.parts.length}
           </span>
         </div>
 
-        <h2 className="mt-1 text-xl font-bold tracking-tight text-[#23211b]">
+        <h2 className="mt-1.5 font-serif text-2xl font-semibold leading-tight tracking-tight text-[#1f1c16]">
           {specimenTitle}
         </h2>
-        <p className="font-serif text-xs italic text-[#5e6e36]">
+        <p className="font-serif text-[13px] italic text-[#4d5f2b]">
           {specimen.scientificName} ·{" "}
           {getPhylumLabel(specimen.taxonomy.phylum, language)}
         </p>
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6b6659]">
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#635e51]">
           {specimen.ecologicalRole}
         </p>
 
@@ -470,12 +474,12 @@ export function AnatomyInspector() {
               return (
                 <div
                   key={part.id}
-                  className={`rounded-2xl border transition-all ${
+                  className={`rounded-2xl border transition-all duration-150 ${
                     isSelected
-                      ? "border-[#e0d8c8] bg-white p-3.5 shadow-sm"
+                      ? "border-[#d8cfbe] border-l-[3px] border-l-[#415225] bg-white p-3.5 shadow-sm"
                       : isHovered
-                        ? "border-[#d8d0be] bg-white/80"
-                        : "border-transparent bg-transparent hover:bg-white/65"
+                        ? "border-[#dfd8c8] bg-white/85"
+                        : "border-transparent bg-transparent hover:bg-white/70"
                   }`}
                 >
                   <button

@@ -103,21 +103,37 @@ export function ViewportHud() {
 
   return (
     <>
-      {/* Top-Left Direct Editorial Typography on the Sunlit Studio Wall (Exact Potting Bench Style!) */}
-      <div className="pointer-events-none absolute top-5 left-6 z-10 max-w-[235px] sm:max-w-[270px]">
-        <p
-          className={`font-mono text-[10px] font-bold tracking-widest uppercase ${
-            isUv ? "text-teal-300" : "text-[#7a7364]"
-          }`}
-        >
-          {selectedPart && !quizState.active
-            ? `PART ${String(selectedPartIndex + 1).padStart(2, "0")} · ${getRegionLabel(selectedPart.region, language)}`
-            : `${getPhylumLabel(specimen.taxonomy.phylum, language)} · ${specimen.taxonomy.order}`}
-        </p>
+      {/* Seamless Soft Radial Top-Left Scrim + Direct Museum Editorial Typography */}
+      <div
+        className="pointer-events-none absolute top-0 left-0 z-10 h-60 w-[440px]"
+        style={{
+          background: isUv
+            ? "radial-gradient(ellipse 85% 80% at 0% 0%, rgba(9,13,24,0.78) 0%, rgba(9,13,24,0.34) 48%, rgba(9,13,24,0) 78%)"
+            : "radial-gradient(ellipse 85% 80% at 0% 0%, rgba(238,231,218,0.74) 0%, rgba(238,231,218,0.28) 46%, rgba(238,231,218,0) 76%)",
+        }}
+      />
+      <div className="pointer-events-none absolute top-5 left-6 z-10 max-w-[245px] sm:max-w-[285px]">
+        <div className="inline-flex items-center gap-1.5">
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{
+              backgroundColor: isUv ? "#2dd4bf" : specimen.accentColor,
+            }}
+          />
+          <p
+            className={`font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
+              isUv ? "text-teal-300" : "text-[#6e6757]"
+            }`}
+          >
+            {selectedPart && !quizState.active
+              ? `PART ${String(selectedPartIndex + 1).padStart(2, "0")} · ${getRegionLabel(selectedPart.region, language)}`
+              : `${getPhylumLabel(specimen.taxonomy.phylum, language)} · ${specimen.taxonomy.order}`}
+          </p>
+        </div>
 
         <h2
-          className={`mt-1 text-2xl font-extrabold leading-[1.1] tracking-tight sm:text-3xl ${
-            isUv ? "text-white" : "text-[#24211b]"
+          className={`mt-1 font-serif text-[26px] font-semibold leading-[1.06] tracking-tight sm:text-[32px] ${
+            isUv ? "text-white" : "text-[#1f1c16]"
           }`}
         >
           {selectedPart && !quizState.active
@@ -125,9 +141,19 @@ export function ViewportHud() {
             : getSpecimenName(specimen, language)}
         </h2>
 
+        {!selectedPart && !quizState.active && (
+          <p
+            className={`mt-0.5 font-serif text-xs italic ${
+              isUv ? "text-teal-200/80" : "text-[#4e602c]"
+            }`}
+          >
+            {specimen.scientificName}
+          </p>
+        )}
+
         <p
-          className={`mt-2 text-xs leading-relaxed ${
-            isUv ? "text-slate-300" : "text-[#544f44]"
+          className={`mt-1.5 line-clamp-3 text-[12px] leading-relaxed ${
+            isUv ? "text-slate-300" : "text-[#4c473c]"
           }`}
         >
           {selectedPart && !quizState.active
@@ -137,8 +163,8 @@ export function ViewportHud() {
 
         {/* Subtle Hover Pill */}
         {hoveredPart && !quizState.active && hoveredPart.id !== selectedPartId && (
-          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#dfd8c9] bg-[#faf8f3]/92 px-2.5 py-1 text-[11px] font-semibold text-[#3f3b32] shadow-xs backdrop-blur-sm">
-            <Crosshair className="h-3 w-3 text-[#c96722]" />
+          <div className="museum-dock mt-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#332f26]">
+            <Crosshair className="h-3 w-3 text-[#bd5d1d]" />
             <span>{hoveredPart.name}</span>
           </div>
         )}
@@ -204,34 +230,60 @@ export function ViewportHud() {
         </div>
       )}
 
-      {/* Tactile Vertical Zoom In / Zoom Out Control Pill (Bottom-Right of 3D Frame) */}
-      <div className="pointer-events-auto absolute right-4 bottom-16 z-10 flex flex-col overflow-hidden rounded-2xl border border-[#e2dcd0] bg-[#faf8f3]/94 shadow-md backdrop-blur-md sm:bottom-4">
+      {/* Tactile Vertical Zoom In / Zoom Out Optical Rocker (Bottom-Right of 3D Frame) */}
+      <div
+        className={`pointer-events-auto absolute right-4 bottom-16 z-10 flex flex-col overflow-hidden rounded-2xl transition sm:bottom-4 ${
+          isUv
+            ? "border border-slate-700/80 bg-slate-900/85 text-slate-200 shadow-lg backdrop-blur-md"
+            : "museum-dock text-[#3a362d]"
+        }`}
+      >
         <button
           type="button"
           onClick={zoomIn}
-          title="Zoom In"
+          title="Zoom In (+)"
           aria-label="Zoom In"
-          className="flex h-9 w-9 items-center justify-center text-[#3f3b32] transition hover:bg-[#4a5a2b] hover:text-white active:scale-95 cursor-pointer"
+          className={`flex h-9 w-9 items-center justify-center transition active:scale-95 cursor-pointer ${
+            isUv
+              ? "hover:bg-teal-600 hover:text-white"
+              : "hover:bg-[#415225] hover:text-white"
+          }`}
         >
           <ZoomIn className="h-4 w-4" />
         </button>
-        <div className="h-px w-full bg-[#e6e0d3]" />
+        <div
+          className={`h-px w-full ${isUv ? "bg-slate-700/80" : "bg-[#e2dacb]"}`}
+        />
         <button
           type="button"
           onClick={zoomOut}
-          title="Zoom Out"
+          title="Zoom Out (-)"
           aria-label="Zoom Out"
-          className="flex h-9 w-9 items-center justify-center text-[#3f3b32] transition hover:bg-[#4a5a2b] hover:text-white active:scale-95 cursor-pointer"
+          className={`flex h-9 w-9 items-center justify-center transition active:scale-95 cursor-pointer ${
+            isUv
+              ? "hover:bg-teal-600 hover:text-white"
+              : "hover:bg-[#415225] hover:text-white"
+          }`}
         >
           <ZoomOut className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Clean Minimal Floating Bottom Controls Pill inside the 3D Bench Frame */}
+      {/* Zeiss-Style Floating Optical Control Dock inside the 3D Bench Frame */}
       <div className="pointer-events-none absolute right-4 bottom-3.5 left-4 z-10 flex justify-center">
-        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#e2dcd0] bg-[#faf8f3]/90 px-2.5 py-1.5 shadow-md backdrop-blur-md">
+        <div
+          className={`pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 transition ${
+            isUv
+              ? "border border-slate-700/80 bg-slate-900/85 text-slate-200 shadow-xl backdrop-blur-md"
+              : "museum-dock"
+          }`}
+        >
           {/* Camera Angle Pills */}
-          <div className="flex items-center rounded-full bg-[#ece7db] p-0.5">
+          <div
+            className={`flex items-center rounded-full p-0.5 ${
+              isUv ? "bg-slate-800" : "bg-[#ebe5d8]"
+            }`}
+          >
             {cameraPresetsLocalized.map((preset) => {
               const active = cameraPreset === preset.id;
               return (
@@ -241,8 +293,12 @@ export function ViewportHud() {
                   onClick={() => setCameraPreset(preset.id)}
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition cursor-pointer ${
                     active
-                      ? "bg-[#4a5a2b] text-white shadow-2xs"
-                      : "text-[#5e594d] hover:text-[#23211b]"
+                      ? isUv
+                        ? "bg-teal-500 text-slate-950 shadow-2xs"
+                        : "bg-gradient-to-b from-[#495b29] to-[#3a4a1f] text-white shadow-2xs"
+                      : isUv
+                        ? "text-slate-300 hover:text-white"
+                        : "text-[#5a5448] hover:text-[#211e18]"
                   }`}
                 >
                   {preset.label}
@@ -251,14 +307,34 @@ export function ViewportHud() {
             })}
           </div>
 
+          <span
+            className={`hidden h-4 w-px sm:block ${isUv ? "bg-slate-700" : "bg-[#dcd4c3]"}`}
+          />
+
           {/* X-Ray Slider */}
-          <div className="flex items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-white px-2.5 py-0.5">
+          <div
+            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 ${
+              isUv
+                ? "border-slate-700 bg-slate-800/90"
+                : "border-[#e2dacb] bg-white/95"
+            }`}
+          >
             <ScanEye
               className={`h-3 w-3 ${
-                xrayOpacity < 0.7 ? "text-[#4a5a2b]" : "text-[#8c8678]"
+                xrayOpacity < 0.7
+                  ? isUv
+                    ? "text-teal-400"
+                    : "text-[#415225]"
+                  : isUv
+                    ? "text-slate-400"
+                    : "text-[#8c8575]"
               }`}
             />
-            <span className="text-[10px] font-semibold text-[#5e594d]">
+            <span
+              className={`text-[10px] font-semibold ${
+                isUv ? "text-slate-300" : "text-[#5a5448]"
+              }`}
+            >
               {t.xray}
             </span>
             <input
@@ -269,13 +345,21 @@ export function ViewportHud() {
               value={xrayOpacity}
               onChange={(e) => setXrayOpacity(parseFloat(e.target.value))}
               aria-label="Exoskeleton X-Ray opacity"
-              className="h-1 w-16 cursor-pointer accent-[#4a5a2b]"
+              className="h-1 w-16 cursor-pointer accent-[#415225]"
             />
           </div>
 
           {/* Lighting Preset (Bench / Studio / UV) */}
-          <div className="hidden items-center gap-0.5 rounded-full bg-[#ece7db] p-0.5 md:flex">
-            <Sun className="mx-1.5 h-3 w-3 text-[#c96722]" />
+          <div
+            className={`hidden items-center gap-0.5 rounded-full p-0.5 md:flex ${
+              isUv ? "bg-slate-800" : "bg-[#ebe5d8]"
+            }`}
+          >
+            <Sun
+              className={`mx-1.5 h-3 w-3 ${
+                isUv ? "text-purple-400" : "text-[#bd5d1d]"
+              }`}
+            />
             {lightingPresetsLocalized.map((lp) => {
               const active = lightingPreset === lp.id;
               return (
@@ -286,9 +370,11 @@ export function ViewportHud() {
                   className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${
                     active
                       ? lp.id === "uv"
-                        ? "bg-purple-700 text-white"
-                        : "bg-white text-[#23211b] shadow-2xs"
-                      : "text-[#6e695c] hover:text-[#23211b]"
+                        ? "bg-purple-600 text-white shadow-2xs"
+                        : "bg-white text-[#211e18] shadow-2xs"
+                      : isUv
+                        ? "text-slate-400 hover:text-white"
+                        : "text-[#6a6456] hover:text-[#211e18]"
                   }`}
                 >
                   {lp.label}
@@ -296,6 +382,10 @@ export function ViewportHud() {
               );
             })}
           </div>
+
+          <span
+            className={`hidden h-4 w-px md:block ${isUv ? "bg-slate-700" : "bg-[#dcd4c3]"}`}
+          />
 
           {/* Labels Toggle */}
           <button
@@ -307,8 +397,12 @@ export function ViewportHud() {
               quizState.active
                 ? "cursor-not-allowed border-transparent bg-[#ece7db] text-[#a6a092]"
                 : showLabels
-                  ? "cursor-pointer border-[#4a5a2b]/30 bg-[#e8efd9] text-[#36441e]"
-                  : "cursor-pointer border-[#e3ddd0] bg-white text-[#6e695c] hover:text-[#23211b]"
+                  ? isUv
+                    ? "cursor-pointer border-teal-500/40 bg-teal-500/20 text-teal-200"
+                    : "cursor-pointer border-[#415225]/30 bg-[#e6eed6] text-[#32401b]"
+                  : isUv
+                    ? "cursor-pointer border-slate-700 bg-slate-800 text-slate-300"
+                    : "cursor-pointer border-[#e2dacb] bg-white text-[#6a6456] hover:text-[#211e18]"
             }`}
           >
             {showLabels && !quizState.active ? (
@@ -326,8 +420,12 @@ export function ViewportHud() {
             title="Toggle natural life motion"
             className={`flex h-6 w-6 items-center justify-center rounded-full border transition cursor-pointer ${
               liveMotion
-                ? "border-[#4a5a2b]/30 bg-[#e8efd9] text-[#36441e]"
-                : "border-[#e3ddd0] bg-white text-[#6e695c]"
+                ? isUv
+                  ? "border-teal-500/40 bg-teal-500/20 text-teal-200"
+                  : "border-[#415225]/30 bg-[#e6eed6] text-[#32401b]"
+                : isUv
+                  ? "border-slate-700 bg-slate-800 text-slate-400"
+                  : "border-[#e2dacb] bg-white text-[#6a6456]"
             }`}
           >
             {liveMotion ? (
@@ -344,8 +442,10 @@ export function ViewportHud() {
             title="Toggle turntable rotation"
             className={`flex h-6 w-6 items-center justify-center rounded-full border transition cursor-pointer ${
               autoRotate
-                ? "border-[#c96722]/40 bg-[#fae9d8] text-[#9a4b14]"
-                : "border-[#e3ddd0] bg-white text-[#6e695c]"
+                ? "border-[#bd5d1d]/40 bg-[#fae7d4] text-[#964611]"
+                : isUv
+                  ? "border-slate-700 bg-slate-800 text-slate-400"
+                  : "border-[#e2dacb] bg-white text-[#6a6456]"
             }`}
           >
             <RotateCw

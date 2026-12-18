@@ -2,15 +2,93 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { ContactShadows, RoundedBox, Sparkles } from "@react-three/drei";
+import {
+  ContactShadows,
+  RoundedBox,
+  Sparkles,
+  useTexture,
+} from "@react-three/drei";
 import { ZoologySpecimen } from "@/data/insects";
 import {
-  createCorkMatTexture,
   createCurvedLimbGeometry,
   createNaturalHabitatGroundTexture,
-  createPlasterWallTexture,
-  createWoodBenchTexture,
 } from "./insectTextures";
+
+/** Real scanned CC0 surface textures (Poly Haven oak veneer + plaster, ambientCG cork). */
+const PBR_TEXTURE_PATHS = {
+  oakDiff: "/textures/oak_diff.jpg",
+  oakNor: "/textures/oak_nor.jpg",
+  oakRough: "/textures/oak_rough.jpg",
+  corkDiff: "/textures/cork_diff.jpg",
+  corkNor: "/textures/cork_nor.jpg",
+  corkRough: "/textures/cork_rough.jpg",
+  plasterDiff: "/textures/plaster_diff.jpg",
+  plasterNor: "/textures/plaster_nor.jpg",
+};
+
+type PbrSet = {
+  map: THREE.Texture;
+  normalMap: THREE.Texture;
+  roughnessMap?: THREE.Texture;
+};
+
+function tiled(
+  tex: THREE.Texture,
+  repeat: [number, number],
+  srgb: boolean,
+  rotation = 0
+): THREE.Texture {
+  const t = tex.clone();
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat[0], repeat[1]);
+  t.rotation = rotation;
+  t.center.set(0.5, 0.5);
+  t.anisotropy = 8;
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.needsUpdate = true;
+  return t;
+}
+
+function usePbrSurfaces() {
+  const raw = useTexture(PBR_TEXTURE_PATHS);
+
+  const surfaces = useMemo(() => {
+    const make = (
+      prefix: "oak" | "cork" | "plaster",
+      repeat: [number, number],
+      rotation = 0
+    ): PbrSet => ({
+      map: tiled(raw[`${prefix}Diff`], repeat, true, rotation),
+      normalMap: tiled(raw[`${prefix}Nor`], repeat, false, rotation),
+      roughnessMap:
+        prefix === "plaster"
+          ? undefined
+          : tiled(raw[`${prefix}Rough`], repeat, false, rotation),
+    });
+
+    return {
+      benchTop: make("oak", [3.2, 1.9]),
+      shelf: make("oak", [1.2, 0.25]),
+      stool: make("oak", [0.6, 0.55], Math.PI / 2),
+      corkMat: make("cork", [1.6, 1.35]),
+      corkSmall: make("cork", [0.25, 0.25]),
+      wall: make("plaster", [5, 2.4]),
+    };
+  }, [raw]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(surfaces).forEach((s) => {
+        s.map.dispose();
+        s.normalMap.dispose();
+        s.roughnessMap?.dispose();
+      });
+    };
+  }, [surfaces]);
+
+  return surfaces;
+}
 
 interface NaturalistBenchProps {
   specimen: ZoologySpecimen;
@@ -181,17 +259,95 @@ function createDynamicFieldCardTexture(
   return tex;
 }
 
+/**
+ * Dynamically paints a brushed antique-brass museum specimen plaque engraved with the active species.
+ */
+function createBrassPlaqueTexture(
+  commonName: string,
+  scientificName: string
+): THREE.CanvasTexture {
+  const w = 512;
+  const h = 112;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#c8a355");
+    grad.addColorStop(0.5, "#dfc078");
+    grad.addColorStop(1, "#a98238");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Fine horizontal brushed brass grain
+    for (let y = 0; y < h; y += 2) {
+      ctx.fillStyle =
+        y % 4 === 0 ? "rgba(255,248,220,0.08)" : "rgba(65,45,12,0.07)";
+      ctx.fillRect(0, y, w, 1);
+    }
+
+    // Recessed double engraved frame
+    ctx.strokeStyle = "rgba(58, 38, 10, 0.72)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+    ctx.strokeStyle = "rgba(255, 245, 210, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(13, 13, w - 26, h - 26);
+
+    // Corner slotted brass mounting screws
+    [
+      [26, 26],
+      [w - 26, 26],
+      [26, h - 26],
+      [w - 26, h - 26],
+    ].forEach(([sx, sy]) => {
+      ctx.fillStyle = "#7a5b20";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#3a2708";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, sy - 2);
+      ctx.lineTo(sx + 4, sy + 2);
+      ctx.stroke();
+    });
+
+    // Engraved Binomial & Common Name
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#2d1d06";
+    ctx.font = "italic bold 31px Georgia, serif";
+    const sci =
+      scientificName.length > 26
+        ? scientificName.slice(0, 25) + "…"
+        : scientificName;
+    ctx.fillText(sci, w / 2, 54);
+
+    ctx.fillStyle = "#47310e";
+    ctx.font = "bold 16px monospace";
+    const common =
+      commonName.length > 30
+        ? commonName.slice(0, 29).toUpperCase() + "…"
+        : commonName.toUpperCase();
+    ctx.fillText(common, w / 2, 83);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function NaturalistBenchProps({
   specimen,
   biome,
   uvMode,
 }: NaturalistBenchProps) {
   const grainsRef = useRef<THREE.InstancedMesh>(null);
+  const pbr = usePbrSurfaces();
 
   const staticAssets = useMemo(() => {
-    const woodTex = createWoodBenchTexture();
-    const corkTex = createCorkMatTexture();
-    const plasterTex = createPlasterWallTexture();
     const stonewareTex = createStonewareTexture();
 
     const pitcherGeo = new THREE.LatheGeometry(
@@ -291,9 +447,6 @@ export function NaturalistBenchProps({
     const monsteraLeafGeo = createLeafGeometry(1.25, 0.92);
 
     return {
-      woodTex,
-      corkTex,
-      plasterTex,
       stonewareTex,
       pitcherGeo,
       spoutGeo,
@@ -329,6 +482,12 @@ export function NaturalistBenchProps({
     ]
   );
 
+  const brassPlaqueTex = useMemo(
+    () =>
+      createBrassPlaqueTexture(specimen.commonName, specimen.scientificName),
+    [specimen.commonName, specimen.scientificName]
+  );
+
   useEffect(() => {
     return () => {
       Object.values(staticAssets).forEach((item) => item.dispose());
@@ -346,6 +505,12 @@ export function NaturalistBenchProps({
       fieldCardTex.dispose();
     };
   }, [fieldCardTex]);
+
+  useEffect(() => {
+    return () => {
+      brassPlaqueTex.dispose();
+    };
+  }, [brassPlaqueTex]);
 
   useEffect(() => {
     const mesh = grainsRef.current;
@@ -407,30 +572,34 @@ export function NaturalistBenchProps({
         position={[0, -0.23, -0.6]}
         receiveShadow
       >
-        <meshStandardMaterial
-          map={staticAssets.woodTex}
-          color={uvMode ? "#262b38" : "#ffffff"}
-          roughness={0.72}
+        <meshPhysicalMaterial
+          {...pbr.benchTop}
+          normalScale={[0.6, 0.6]}
+          color={uvMode ? "#262b38" : "#f4e6d2"}
+          roughness={0.85}
           metalness={0}
+          clearcoat={uvMode ? 0 : 0.35}
+          clearcoatRoughness={0.42}
         />
       </RoundedBox>
       {/* Solid Timber Under-Apron Beam */}
       <mesh position={[0, -0.68, 4.95]}>
         <boxGeometry args={[18, 0.52, 0.35]} />
         <meshStandardMaterial
-          map={staticAssets.woodTex}
-          color={uvMode ? "#1c202c" : "#cfa97c"}
-          roughness={0.82}
+          {...pbr.shelf}
+          color={uvMode ? "#1c202c" : "#c9a57c"}
+          roughness={0.9}
         />
       </mesh>
 
-      {/* Textured Sunlit Venetian Limewash Plaster Studio Wall */}
+      {/* Textured Sunlit Limewash Plaster Studio Wall */}
       <mesh position={[0, 3.8, -5.8]} receiveShadow>
         <planeGeometry args={[32, 15]} />
         <meshStandardMaterial
-          map={staticAssets.plasterTex}
-          color={uvMode ? "#111626" : "#ffffff"}
-          roughness={0.94}
+          {...pbr.wall}
+          normalScale={[0.8, 0.8]}
+          color={uvMode ? "#111626" : "#efe4d2"}
+          roughness={0.96}
           metalness={0}
         />
       </mesh>
@@ -462,7 +631,7 @@ export function NaturalistBenchProps({
         </group>
       )}
 
-      {/* WALL-MOUNTED NATURALIST OAK SHELF (Back-Left / Center-Back with Books & Glass Specimen Jars!) */}
+      {/* WALL-MOUNTED NATURALIST OAK SHELF (Back-Left / Center-Back with Cast Brackets, Books & Glass Specimen Jars!) */}
       <group position={[-2.2, 3.95, -5.35]}>
         <RoundedBox
           args={[5.2, 0.16, 0.78]}
@@ -471,11 +640,41 @@ export function NaturalistBenchProps({
           receiveShadow
         >
           <meshStandardMaterial
-            map={staticAssets.woodTex}
-            color={uvMode ? "#1e2430" : "#d9bc92"}
-            roughness={0.78}
+            {...pbr.shelf}
+            color={uvMode ? "#1e2430" : "#e0c49c"}
+            roughness={0.85}
           />
         </RoundedBox>
+
+        {/* Cast Antique-Brass L-Brackets anchoring the shelf to the plaster wall */}
+        {[-1.95, 1.95].map((bx, bIdx) => (
+          <group key={bIdx} position={[bx, -0.26, -0.18]}>
+            <mesh position={[0, 0.16, 0.08]} castShadow>
+              <boxGeometry args={[0.08, 0.05, 0.52]} />
+              <meshStandardMaterial
+                color={uvMode ? "#334155" : "#4a3f32"}
+                roughness={0.48}
+                metalness={0.72}
+              />
+            </mesh>
+            <mesh position={[0, -0.06, -0.16]} castShadow>
+              <boxGeometry args={[0.08, 0.48, 0.05]} />
+              <meshStandardMaterial
+                color={uvMode ? "#334155" : "#4a3f32"}
+                roughness={0.48}
+                metalness={0.72}
+              />
+            </mesh>
+            <mesh position={[0, 0.02, -0.02]} rotation={[0.78, 0, 0]} castShadow>
+              <boxGeometry args={[0.05, 0.42, 0.04]} />
+              <meshStandardMaterial
+                color={uvMode ? "#334155" : "#4a3f32"}
+                roughness={0.48}
+                metalness={0.72}
+              />
+            </mesh>
+          </group>
+        ))}
 
         {/* Stacked Cloth-Bound Zoology Field Volumes */}
         <group position={[-1.55, 0.18, 0]}>
@@ -511,28 +710,63 @@ export function NaturalistBenchProps({
           </RoundedBox>
         </group>
 
-        {/* Two Apothecary Glass Specimen Jars with Natural Cork Stoppers */}
+        {/* Two Apothecary Glass Specimen Jars with Preserved Amber Fluid, Stems & Natural Cork Stoppers */}
         {[
-          [0.35, 0.44, 0.04, 0.22, 0.72],
-          [0.98, 0.34, -0.04, 0.19, 0.52],
-        ].map(([x, y, z, r, h], idx) => (
-          <group key={idx} position={[x, y, z]}>
-            <mesh castShadow>
-              <cylinderGeometry args={[r, r * 1.04, h, 24]} />
+          [0.35, 0.44, 0.04, 0.22, 0.72, "#d8a84a"],
+          [0.98, 0.34, -0.04, 0.19, 0.52, "#b5853b"],
+        ].map(([x, y, z, r, h, fluidHex], idx) => (
+          <group key={idx} position={[x as number, y as number, z as number]}>
+            {/* Preserved Amber Specimen Fluid */}
+            <mesh position={[0, -(h as number) * 0.08, 0]}>
+              <cylinderGeometry
+                args={[(r as number) * 0.88, (r as number) * 0.9, (h as number) * 0.72, 20]}
+              />
               <meshPhysicalMaterial
-                color={uvMode ? "#1e3a4c" : "#f0f7f4"}
-                roughness={0.08}
-                clearcoat={1}
+                color={uvMode ? "#0e7490" : (fluidHex as string)}
+                roughness={0.14}
+                clearcoat={0.8}
                 transparent
                 opacity={0.42}
               />
             </mesh>
+            {/* Outer Blown Apothecary Glass Vessel */}
+            <mesh castShadow>
+              <cylinderGeometry
+                args={[r as number, (r as number) * 1.04, h as number, 24]}
+              />
+              <meshPhysicalMaterial
+                color={uvMode ? "#1e3a4c" : "#f4faf8"}
+                roughness={0.05}
+                clearcoat={1}
+                clearcoatRoughness={0.05}
+                ior={1.52}
+                reflectivity={0.9}
+                transparent
+                opacity={0.34}
+              />
+            </mesh>
+            {/* Blown Glass Lip Ring */}
+            <mesh
+              position={[0, (h as number) / 2, 0]}
+              rotation={[Math.PI / 2, 0, 0]}
+            >
+              <torusGeometry args={[(r as number) * 0.86, 0.022, 10, 24]} />
+              <meshPhysicalMaterial
+                color={uvMode ? "#38bdf8" : "#eef6f3"}
+                roughness={0.08}
+                clearcoat={1}
+                transparent
+                opacity={0.55}
+              />
+            </mesh>
             {/* Natural Cork Stopper */}
-            <mesh position={[0, h / 2 + 0.06, 0]} castShadow>
-              <cylinderGeometry args={[r * 0.74, r * 0.66, 0.14, 18]} />
+            <mesh position={[0, (h as number) / 2 + 0.06, 0]} castShadow>
+              <cylinderGeometry
+                args={[(r as number) * 0.74, (r as number) * 0.66, 0.14, 18]}
+              />
               <meshStandardMaterial
-                map={staticAssets.corkTex}
-                color={uvMode ? "#334155" : "#d4b080"}
+                {...pbr.corkSmall}
+                color={uvMode ? "#334155" : "#e8cfa8"}
                 roughness={0.92}
               />
             </mesh>
@@ -580,9 +814,9 @@ export function NaturalistBenchProps({
         castShadow
       >
         <meshStandardMaterial
-          map={staticAssets.corkTex}
-          color={uvMode ? "#2c3345" : "#ffffff"}
-          roughness={0.92}
+          {...pbr.corkMat}
+          color={uvMode ? "#2c3345" : "#f2e2c8"}
+          roughness={0.95}
           metalness={0}
         />
       </RoundedBox>
@@ -598,20 +832,30 @@ export function NaturalistBenchProps({
         />
       </mesh>
 
-      {/* Engraved Warm Brass Museum Specimen Plaque resting at the front rim of the Cork Mat */}
-      <RoundedBox
-        args={[1.15, 0.045, 0.22]}
-        radius={0.012}
-        position={[0, 0.088, 1.56]}
-        rotation={[-0.25, 0, 0]}
-        castShadow
-      >
-        <meshStandardMaterial
-          color={uvMode ? "#475569" : "#b89044"}
-          roughness={0.32}
-          metalness={0.76}
-        />
-      </RoundedBox>
+      {/* Engraved Warm Brushed-Brass Museum Specimen Plaque (Updates Live per Species!) */}
+      <group position={[0, 0.088, 1.56]} rotation={[-0.26, 0, 0]}>
+        <RoundedBox
+          args={[1.28, 0.048, 0.26]}
+          radius={0.012}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial
+            color={uvMode ? "#475569" : "#b89044"}
+            roughness={0.32}
+            metalness={0.78}
+          />
+        </RoundedBox>
+        <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.22, 0.23]} />
+          <meshStandardMaterial
+            map={brassPlaqueTex}
+            color={uvMode ? "#94a3b8" : "#ffffff"}
+            roughness={0.34}
+            metalness={0.68}
+          />
+        </mesh>
+      </group>
 
       {/* Vintage Turned-Walnut & Brushed-Brass Magnifying Glass resting beside the Cork Mat */}
       <group
@@ -622,34 +866,87 @@ export function NaturalistBenchProps({
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
           <torusGeometry args={[0.38, 0.036, 14, 32]} />
           <meshStandardMaterial
-            color={uvMode ? "#64748b" : "#b89044"}
-            roughness={0.34}
-            metalness={0.78}
+            color={uvMode ? "#64748b" : "#c49b4d"}
+            roughness={0.28}
+            metalness={0.84}
           />
         </mesh>
-        {/* Clear Optical Glass Lens */}
+        {/* Brass Ferrule Collar joining Lens & Walnut Handle */}
+        <mesh position={[0, 0, 0.41]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.056, 0.064, 0.11, 16]} />
+          <meshStandardMaterial
+            color={uvMode ? "#64748b" : "#c49b4d"}
+            roughness={0.26}
+            metalness={0.86}
+          />
+        </mesh>
+        {/* Clear Optical Crown-Glass Lens */}
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.36, 0.36, 0.025, 28]} />
           <meshPhysicalMaterial
-            color="#eef8fc"
-            roughness={0.04}
+            color="#f0f9fd"
+            roughness={0.03}
             clearcoat={1}
+            clearcoatRoughness={0.03}
+            ior={1.52}
+            reflectivity={0.95}
             transparent
-            opacity={0.38}
+            opacity={0.32}
           />
         </mesh>
         {/* Turned Walnut Handle */}
         <mesh
           geometry={staticAssets.loupeHandleGeo}
-          position={[0, 0, 0.39]}
+          position={[0, 0, 0.44]}
           rotation={[Math.PI / 2, 0, 0]}
           castShadow
         >
-          <meshStandardMaterial
-            color={uvMode ? "#1e293b" : "#5c3921"}
-            roughness={0.55}
+          <meshPhysicalMaterial
+            color={uvMode ? "#1e293b" : "#56331b"}
+            roughness={0.42}
+            clearcoat={0.35}
+            clearcoatRoughness={0.32}
           />
         </mesh>
+      </group>
+
+      {/* Fine Stainless-Steel Entomology Pinning Forceps resting beside the Cork Mat */}
+      <group position={[-2.92, 0.022, 0.62]} rotation={[0, -0.32, 0]}>
+        {[-1, 1].map((side) => (
+          <mesh
+            key={side}
+            position={[side * 0.028, 0, 0]}
+            rotation={[0, side * 0.045, 0]}
+            castShadow
+          >
+            <boxGeometry args={[0.014, 0.016, 1.18]} />
+            <meshStandardMaterial
+              color={uvMode ? "#64748b" : "#d7dde3"}
+              roughness={0.22}
+              metalness={0.92}
+            />
+          </mesh>
+        ))}
+        {/* Welded Posterior Spring Joint */}
+        <mesh position={[0, 0, -0.58]} castShadow>
+          <boxGeometry args={[0.056, 0.018, 0.14]} />
+          <meshStandardMaterial
+            color={uvMode ? "#64748b" : "#cdd4db"}
+            roughness={0.26}
+            metalness={0.9}
+          />
+        </mesh>
+      </group>
+
+      {/* Brass Precision Specimen Ruler resting along front-right of Cork Mat */}
+      <group position={[2.68, 0.016, 1.38]} rotation={[0, -0.18, 0]}>
+        <RoundedBox args={[1.38, 0.024, 0.19]} radius={0.006} castShadow receiveShadow>
+          <meshStandardMaterial
+            color={uvMode ? "#475569" : "#c69e50"}
+            roughness={0.3}
+            metalness={0.82}
+          />
+        </RoundedBox>
       </group>
 
       {/* Instanced Scattered Natural Granules */}
@@ -800,9 +1097,9 @@ export function NaturalistBenchProps({
           receiveShadow
         >
           <meshStandardMaterial
-            map={staticAssets.woodTex}
-            color={uvMode ? "#1e2430" : "#e3c89d"}
-            roughness={0.78}
+            {...pbr.stool}
+            color={uvMode ? "#1e2430" : "#ead2ab"}
+            roughness={0.85}
           />
         </RoundedBox>
         <mesh

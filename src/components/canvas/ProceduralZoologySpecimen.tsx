@@ -16,6 +16,7 @@ import {
 } from "./insectTextures";
 import { OrganLayers } from "@/store/useEntomologyStore";
 import { AnimalInternalOrgans } from "./AnimalInternalOrgans";
+import { FurRegion, SetaeFur } from "./SetaeFur";
 
 interface ProceduralZoologySpecimenProps {
   specimenId: string;
@@ -54,7 +55,6 @@ export function ProceduralZoologySpecimen({
   const animGroupRef = useRef<THREE.Group>(null);
   const secondaryAnimRef = useRef<THREE.Group>(null);
   const starfishOssiclesRef = useRef<THREE.InstancedMesh>(null);
-  const bearFurTuftsRef = useRef<THREE.InstancedMesh>(null);
 
   const textures = useMemo(() => {
     const chitinBump = createChitinBumpTexture("chitin");
@@ -274,7 +274,9 @@ export function ProceduralZoologySpecimen({
       14,
       20
     );
-    return { bodyGeo, foreLegGeo, hindLegGeo };
+    const humpGeo = new THREE.SphereGeometry(1, 24, 20);
+    const craniumGeo = new THREE.SphereGeometry(1, 24, 20);
+    return { bodyGeo, foreLegGeo, hindLegGeo, humpGeo, craniumGeo };
   }, [specimenId]);
 
   // Swept curved organic hydrofoil Shark / Trout fin geometry (replaces pyramid cones!)
@@ -480,6 +482,8 @@ export function ProceduralZoologySpecimen({
       bearGeos?.bodyGeo.dispose();
       bearGeos?.foreLegGeo.dispose();
       bearGeos?.hindLegGeo.dispose();
+      bearGeos?.humpGeo.dispose();
+      bearGeos?.craniumGeo.dispose();
       sweptFinGeo?.dispose();
       frogGeos?.torsoGeo.dispose();
       frogGeos?.foreGeos.forEach((g) => g.dispose());
@@ -540,37 +544,88 @@ export function ProceduralZoologySpecimen({
     mesh.instanceMatrix.needsUpdate = true;
   }, [specimenId]);
 
-  // Populate 220 shaggy fur tufts across Scandinavian Brown Bear hump & cheeks!
-  useEffect(() => {
-    if (specimenId !== "ursus-arctos" || !bearFurTuftsRef.current) return;
-    const mesh = bearFurTuftsRef.current;
-    const dummy = new THREE.Object3D();
-    const up = new THREE.Vector3(0, 1, 0);
-    let seed = 9876;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
+  // Sleek, dense combed grizzled pelage coat across Torso, Hump, Cranium & all 4 Limbs
+  const bearFurRegions = useMemo<{
+    torso: FurRegion[];
+    hump: FurRegion[];
+    head: FurRegion[];
+    limbs: FurRegion[];
+  } | null>(() => {
+    if (specimenId !== "ursus-arctos" || !bearGeos) return null;
+    const legSpecs: [number, number, boolean, number][] = [
+      [-0.46, 0.66, true, 9871],
+      [0.46, 0.66, true, 9887],
+      [-0.44, -0.78, false, 9901],
+      [0.44, -0.78, false, 9923],
+    ];
+    return {
+      torso: [
+        {
+          geometry: bearGeos.bodyGeo,
+          position: [0, 0.36, 0],
+          count: 3400,
+          length: [0.068, 0.128],
+          width: 0.0095,
+          colors: ["#634125", "#7a5333", "#52341c", "#8c6442", "#482d18"],
+          colorMap: textures.bearFur,
+          colorMapMix: 0.68,
+          comb: [0, -0.35, -0.92],
+          combStrength: 0.8,
+          jitter: 0.2,
+          curl: 0.22,
+          seed: 9811,
+        },
+      ],
+      hump: [
+        {
+          geometry: bearGeos.humpGeo,
+          position: [0, 0.84, 0.52],
+          scale: [0.62, 0.44, 0.56],
+          count: 1150,
+          length: [0.075, 0.145],
+          width: 0.01,
+          colors: ["#7c5636", "#966f4b", "#644327", "#a67f58"],
+          comb: [0, -0.22, -0.96],
+          combStrength: 0.78,
+          jitter: 0.22,
+          curl: 0.24,
+          filter: (p) => p.y > -0.15,
+          seed: 9833,
+        },
+      ],
+      head: [
+        {
+          geometry: bearGeos.craniumGeo,
+          position: [0, 0.58, 1.38],
+          scale: [0.46, 0.42, 0.48],
+          count: 720,
+          length: [0.04, 0.078],
+          width: 0.008,
+          colors: ["#6b4628", "#805836", "#56371e"],
+          comb: [0, 0.05, -1],
+          combStrength: 0.82,
+          jitter: 0.18,
+          curl: 0.18,
+          filter: (p) => p.z < 0.62,
+          seed: 9857,
+        },
+      ],
+      limbs: legSpecs.map(([x, z, isFore, seed]) => ({
+        geometry: isFore ? bearGeos.foreLegGeo : bearGeos.hindLegGeo,
+        position: [x, 0.04, z] as [number, number, number],
+        count: 420,
+        length: [0.05, 0.095] as [number, number],
+        width: 0.0085,
+        colors: ["#634125", "#765031", "#51331c", "#422915"],
+        comb: [0, -0.94, -0.32] as [number, number, number],
+        combStrength: 0.82,
+        jitter: 0.18,
+        curl: 0.18,
+        filter: (p: THREE.Vector3) => p.y > -0.92,
+        seed,
+      })),
     };
-
-    for (let i = 0; i < 220; i++) {
-      const u = rand() * Math.PI * 2;
-      const v = Math.acos(2 * rand() - 1);
-      const nx = Math.sin(v) * Math.cos(u);
-      const ny = Math.cos(v);
-      const nz = Math.sin(v) * Math.sin(u);
-      if (i < 130) {
-        dummy.position.set(nx * 0.6, 0.84 + Math.abs(ny) * 0.42, 0.52 + nz * 0.52);
-      } else {
-        dummy.position.set(nx * 0.66, 0.42 + ny * 0.58, -0.15 + nz * 1.15);
-      }
-      const dir = new THREE.Vector3(nx, ny * 0.5 + 0.25, nz - 0.55).normalize();
-      dummy.quaternion.setFromUnitVectors(up, dir);
-      dummy.scale.set(0.032, 0.14 + rand() * 0.08, 0.032);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [specimenId]);
+  }, [specimenId, bearGeos, textures.bearFur]);
 
   // Organic live motion per phylum (respects slow-motion / speed scrubber!)
   useFrame((state) => {
@@ -658,7 +713,10 @@ export function ProceduralZoologySpecimen({
       roughness: opts?.roughness ?? 0.44,
       metalness: 0.02, // Real organic tissue — zero metallic robot sheen
       clearcoat: opts?.clearcoat ?? 0.45,
-      clearcoatRoughness: 0.24,
+      clearcoatRoughness: opts?.clearcoat && opts.clearcoat > 0.8 ? 0.1 : 0.24,
+      sheen: opts?.bump === "fuzzy" ? 0.65 : 0.12,
+      sheenRoughness: 0.72,
+      sheenColor: "#e8d5b8",
       iridescence: opts?.iridescence ?? 0.08,
       bumpMap:
         opts?.bump === "spiny"
@@ -1717,17 +1775,20 @@ export function ProceduralZoologySpecimen({
                 {...pbr("torso", "#ffffff", { roughness: 0.92, clearcoat: 0 })}
               />
             </mesh>
-            {/* Shaggy Grizzly Pelage Fur Tufts across Shoulders & Back */}
-            {xrayOpacity > 0.6 && (
-              <instancedMesh
-                ref={bearFurTuftsRef}
-                args={[undefined, undefined, 220]}
-                castShadow
-                raycast={NO_RAYCAST}
-              >
-                <coneGeometry args={[1, 1, 5]} />
-                <meshStandardMaterial color="#6e4729" roughness={0.95} />
-              </instancedMesh>
+            {/* Combed 3D Grizzly Pelage Coat across Torso */}
+            {bearFurRegions && (
+              <SetaeFur
+                regions={bearFurRegions.torso}
+                visible={xrayOpacity > 0.62}
+                highlight={
+                  selectedMeshId === "torso"
+                    ? "selected"
+                    : hoveredMeshId === "torso"
+                      ? "hovered"
+                      : null
+                }
+                roughness={0.86}
+              />
             )}
           </group>
 
@@ -1737,12 +1798,12 @@ export function ProceduralZoologySpecimen({
             {...makeHandlers("shoulder_hump")}
           >
             <mesh
+              geometry={bearGeos.humpGeo}
               position={[0, 0.84, 0.52]}
               scale={[0.62, 0.44, 0.56]}
               castShadow
               raycast={outerRaycast}
             >
-              <sphereGeometry args={[1, 28, 24]} />
               <meshPhysicalMaterial
                 map={textures.bearFur}
                 {...pbr("shoulder_hump", "#f5eadb", {
@@ -1752,6 +1813,20 @@ export function ProceduralZoologySpecimen({
                 })}
               />
             </mesh>
+            {bearFurRegions && (
+              <SetaeFur
+                regions={bearFurRegions.hump}
+                visible={xrayOpacity > 0.62}
+                highlight={
+                  selectedMeshId === "shoulder_hump"
+                    ? "selected"
+                    : hoveredMeshId === "shoulder_hump"
+                      ? "hovered"
+                      : null
+                }
+                roughness={0.84}
+              />
+            )}
           </group>
 
           {/* Broad Mammalian Cranium, Rounded Ears & Dish-Face Profile */}
@@ -1760,11 +1835,11 @@ export function ProceduralZoologySpecimen({
             {...makeHandlers("skull_head")}
           >
             <mesh
+              geometry={bearGeos.craniumGeo}
               position={[0, 0.58, 1.38]}
               scale={[0.46, 0.42, 0.48]}
               castShadow
             >
-              <sphereGeometry args={[1, 28, 24]} />
               <meshPhysicalMaterial
                 map={textures.bearFur}
                 {...pbr("skull_head", "#ffffff", {
@@ -1773,6 +1848,20 @@ export function ProceduralZoologySpecimen({
                 })}
               />
             </mesh>
+            {bearFurRegions && (
+              <SetaeFur
+                regions={bearFurRegions.head}
+                visible={xrayOpacity > 0.62}
+                highlight={
+                  selectedMeshId === "skull_head"
+                    ? "selected"
+                    : hoveredMeshId === "skull_head"
+                      ? "hovered"
+                      : null
+                }
+                roughness={0.85}
+              />
+            )}
             {/* Rounded Mammalian Pinnae (Ears) */}
             {[-1, 1].map((side) => (
               <mesh
@@ -1875,6 +1964,20 @@ export function ProceduralZoologySpecimen({
                 ))}
               </group>
             ))}
+            {bearFurRegions && (
+              <SetaeFur
+                regions={bearFurRegions.limbs}
+                visible={xrayOpacity > 0.62}
+                highlight={
+                  selectedMeshId === "limbs"
+                    ? "selected"
+                    : hoveredMeshId === "limbs"
+                      ? "hovered"
+                      : null
+                }
+                roughness={0.86}
+              />
+            )}
           </group>
 
           {/* Hyper-Realistic 4-Chambered Heart, Lungs, Ribcage, Spine, Brain, Liver, Stomach, Intestines & Kidneys */}

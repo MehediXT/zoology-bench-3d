@@ -1,8 +1,8 @@
 "use client";
 
 import React, { Component, Suspense, useEffect, useMemo, useRef } from "react";
-import { Html, useGLTF } from "@react-three/drei";
-import { ThreeEvent } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import { ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { AnatomicalPart, ZoologySpecimen } from "@/data/insects";
 import { OrganLayers, SliceAxis } from "@/store/useEntomologyStore";
@@ -31,6 +31,7 @@ interface HybridSpecimenModelProps {
   organLayers?: OrganLayers;
   lifeStageIndex?: number;
   customGlbUrl?: string | null;
+  pinElementsRef?: React.RefObject<Map<string, HTMLDivElement>>;
   onSelectPart: (partId: string) => void;
   onSelectMesh: (meshId: string) => void;
   onHoverPart: (partId: string | null) => void;
@@ -165,7 +166,7 @@ function GlbSpecimen({
   );
 }
 
-function getExplodedPinPosition(
+export function getExplodedPinPosition(
   part: AnatomicalPart,
   isInsect: boolean,
   explodedView: boolean
@@ -182,6 +183,55 @@ function getExplodedPinPosition(
   if (part.meshId === "legs") return [x, y - 0.44, z];
   if (part.region === "Abdomen") return [x, y, z - 0.68];
   return [x, y, z];
+}
+
+const _projVec = new THREE.Vector3();
+
+/**
+ * Projects 3D anatomical pin coordinates into 2D viewport screen space every frame
+ * without spawning per-pin React roots (avoids React 19 synchronous unmount crashes in drei <Html>).
+ */
+function PinProjector({
+  pins,
+  isInsect,
+  explodedView,
+  groupRef,
+  pinElementsRef,
+}: {
+  pins: AnatomicalPart[];
+  isInsect: boolean;
+  explodedView: boolean;
+  groupRef: React.RefObject<THREE.Group | null>;
+  pinElementsRef?: React.RefObject<Map<string, HTMLDivElement>>;
+}) {
+  const { camera, size } = useThree();
+
+  useFrame(() => {
+    const map = pinElementsRef?.current;
+    const parent = groupRef.current;
+    if (!map || !parent) return;
+
+    for (let i = 0; i < pins.length; i++) {
+      const part = pins[i];
+      const el = map.get(part.id);
+      if (!el) continue;
+
+      const [px, py, pz] = getExplodedPinPosition(part, isInsect, explodedView);
+      _projVec.set(px, py, pz);
+      parent.localToWorld(_projVec);
+      _projVec.project(camera);
+
+      const behind = _projVec.z > 1 || _projVec.z < -1;
+      const sx = (_projVec.x * 0.5 + 0.5) * size.width;
+      const sy = (-_projVec.y * 0.5 + 0.5) * size.height;
+
+      el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      el.style.opacity = behind ? "0" : "1";
+      el.style.pointerEvents = behind ? "none" : "auto";
+    }
+  });
+
+  return null;
 }
 
 const DEFAULT_ORGAN_LAYERS: OrganLayers = {
@@ -207,12 +257,16 @@ export function HybridSpecimenModel({
   organLayers = DEFAULT_ORGAN_LAYERS,
   lifeStageIndex = -1,
   customGlbUrl = null,
+  pinElementsRef,
   onSelectPart,
   onSelectMesh,
   onHoverPart,
   onHoverMesh,
 }: HybridSpecimenModelProps) {
+  const outerGroupRef = useRef<THREE.Group>(null);
   const specimenGroupRef = useRef<THREE.Group>(null);
+  void onSelectPart;
+  void onHoverPart;
 
   const selectedPart = useMemo(
     () => specimen.parts.find((p) => p.id === selectedPartId) ?? null,
@@ -332,7 +386,7 @@ export function HybridSpecimenModel({
   ]);
 
   return (
-    <group position={[0, 0.15, 0]}>
+    <group ref={outerGroupRef} position={[0, 0.15, 0]}>
       <group ref={specimenGroupRef}>
         {isEarlyLifeStage && !customGlbUrl ? (
           <LifeStageModel specimen={specimen} stageIndex={lifeStageIndex} />
@@ -373,72 +427,16 @@ export function HybridSpecimenModel({
       {/* Surgical Dissection Clipping Plane Visual Indicator */}
       <DissectionSlicerVisual axis={sliceAxis} offset={sliceOffset} />
 
-      {/* Clean Numbered Botanical Hotspot Pins (keeps the 3D specimen 100% unobstructed; full name appears on hover/select!) */}
-      {visiblePins.map((part) => {
-        const partNumber =
-          specimen.parts.findIndex((p) => p.id === part.id) + 1;
-        const isSelected = part.id === selectedPartId;
-        const isHovered = part.id === hoveredPartId;
-        const showTitle = isSelected || isHovered;
-        const pinPos = getExplodedPinPosition(part, isInsect, explodedView);
-
-        return (
-          <Html
-            key={part.id}
-            position={pinPos}
-            center
-            zIndexRange={isSelected ? [40, 30] : isHovered ? [30, 20] : [10, 0]}
-          >
-            <div className="relative flex items-center">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectPart(part.id);
-                }}
-                onMouseEnter={() => onHoverPart(part.id)}
-                onMouseLeave={() => onHoverPart(null)}
-                aria-label={`${partNumber}. ${part.name}`}
-                className={`flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[9px] font-bold shadow-sm transition-all duration-150 cursor-pointer select-none ${
-                  isSelected
-                    ? "scale-125 border-white bg-[#cc6822] text-white ring-2 ring-[#cc6822]/40"
-                    : isHovered
-                      ? "scale-115 border-white bg-[#4a5a2b] text-white ring-2 ring-[#4a5a2b]/30"
-                      : part.region === "Internal"
-                        ? "border-emerald-700/70 bg-[#eef4e4]/90 text-[#2e4a1e] hover:bg-[#4a5a2b] hover:text-white"
-                        : "border-[#23211b]/25 bg-[#faf8f3]/88 text-[#23211b] hover:border-[#4a5a2b] hover:bg-[#4a5a2b] hover:text-white"
-                }`}
-              >
-                {partNumber}
-              </button>
-
-              {showTitle && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectPart(part.id);
-                  }}
-                  className={`ml-1.5 flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap shadow-md backdrop-blur-md transition-all cursor-pointer select-none ${
-                    isSelected
-                      ? "border-[#4a5a2b] bg-[#4a5a2b] text-white"
-                      : "border-[#dfd8c8] bg-[#faf8f3]/96 text-[#23211b]"
-                  }`}
-                >
-                  <span>{part.name}</span>
-                  <span
-                    className={`font-serif text-[10px] italic ${
-                      isSelected ? "text-[#dbe4c8]" : "text-[#6e695c]"
-                    }`}
-                  >
-                    · {part.region}
-                  </span>
-                </button>
-              )}
-            </div>
-          </Html>
-        );
-      })}
+      {/* React-19-safe 3D-to-2D screen-space pin projector (drives DOM pins in EntomologyScene) */}
+      {visiblePins.length > 0 && pinElementsRef && (
+        <PinProjector
+          pins={visiblePins}
+          isInsect={isInsect}
+          explodedView={explodedView}
+          groupRef={outerGroupRef}
+          pinElementsRef={pinElementsRef}
+        />
+      )}
     </group>
   );
 }

@@ -38,17 +38,17 @@ export function LevelsOfLifeExplorer() {
     <div className="flex h-full w-full flex-col overflow-hidden bg-[#f1ede4] text-[#23211b] lg:flex-row">
       {/* Left Scale Ladder (12 Levels from Atoms to Biosphere) */}
       <div className="flex shrink-0 flex-col border-b border-[#e5dfd2] bg-[#faf8f3] lg:w-[400px] lg:border-r lg:border-b-0 xl:w-[440px]">
-        <div className="border-b border-[#ece7db] px-5 py-4">
-          <div className="flex items-center gap-2 text-[#4a5a2b]">
+        <div className="border-b border-[#e6dfd1] bg-gradient-to-b from-white/60 to-transparent px-5 py-4">
+          <div className="flex items-center gap-2 text-[#415225]">
             <Layers className="h-4 w-4" />
-            <span className="font-mono text-[11px] font-bold tracking-widest uppercase">
+            <span className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase">
               {t.levelsKicker}
             </span>
           </div>
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-[#23211b]">
+          <h2 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-[#1f1c16]">
             {t.levelsTitle}
           </h2>
-          <p className="mt-0.5 text-xs text-[#6e695c]">{t.levelsSubtitle}</p>
+          <p className="mt-0.5 text-xs text-[#666052]">{t.levelsSubtitle}</p>
         </div>
 
         <div className="flex-1 space-y-1.5 overflow-y-auto p-3">

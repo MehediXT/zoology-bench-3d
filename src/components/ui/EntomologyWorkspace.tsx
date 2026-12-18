@@ -125,7 +125,7 @@ export function EntomologyWorkspace() {
   void _modeCheck;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#f1ede4] p-2.5 text-[#23211b] sm:p-3.5">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-transparent p-2.5 text-[#211e18] sm:p-3.5">
       <input
         ref={fileInputRef}
         type="file"
@@ -134,37 +134,42 @@ export function EntomologyWorkspace() {
         className="hidden"
       />
 
-      {/* Airy Top Navigation Header (Exact Potting Bench Style) */}
+      {/* Museum Editorial Top Navigation Header */}
       <header className="mb-2.5 flex shrink-0 items-center justify-between gap-2 px-1">
         {/* Left Brand + Subtle Divider + Active Species */}
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4a5a2b] text-white shadow-2xs">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#4b5e2a] to-[#34431b] text-[#f9f6ee] shadow-sm ring-1 ring-[#2b3716]/30">
               <Leaf className="h-4 w-4" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-[#23211b]">
-              {t.brand}
-            </span>
+            <div className="leading-tight">
+              <span className="block font-serif text-[15px] font-semibold tracking-tight text-[#211e18]">
+                {t.brand}
+              </span>
+              <span className="hidden font-mono text-[9px] font-semibold tracking-widest text-[#7f7868] uppercase sm:block">
+                Natural History 3D Atlas
+              </span>
+            </div>
           </div>
-          <span className="hidden h-4 w-px bg-[#d6cfc0] xl:block" />
-          <span className="hidden font-serif text-xs italic text-[#6e695c] xl:block">
+          <span className="hidden h-5 w-px bg-[#d6cec0] xl:block" />
+          <span className="hidden font-serif text-[13px] italic text-[#5e584b] xl:block">
             {customGlbName
               ? `Custom Model: ${customGlbName}`
-              : `${specimenTitle} (${specimen.scientificName})`}
+              : `${specimenTitle} — ${specimen.scientificName}`}
           </span>
         </div>
 
         {/* Center Floating Pill Nav */}
-        <nav className="flex items-center gap-1 rounded-full border border-[#e3ddd0] bg-[#faf8f3] p-1 shadow-2xs">
+        <nav className="archival-card flex items-center gap-1 rounded-full p-1">
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={item.onClick}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 item.active
-                  ? "bg-[#4a5a2b] text-white shadow-2xs"
-                  : "text-[#5e594d] hover:bg-[#efeae0] hover:text-[#23211b]"
+                  ? "bg-gradient-to-b from-[#495b29] to-[#3a4a1f] text-[#fbf9f3] shadow-xs"
+                  : "text-[#5a5448] hover:bg-[#efe9dc] hover:text-[#211e18]"
               }`}
             >
               {item.icon}
@@ -179,14 +184,14 @@ export function EntomologyWorkspace() {
             type="button"
             onClick={toggleLanguage}
             title="Switch between English and Bangla (বাংলা)"
-            className="flex items-center gap-1 rounded-full border border-[#dfd8c8] bg-[#faf8f3] px-2.5 py-1 text-[11px] font-bold text-[#23211b] shadow-2xs transition hover:border-[#4a5a2b] cursor-pointer"
+            className="archival-card flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-[#211e18] transition hover:border-[#415225] cursor-pointer"
           >
-            <Languages className="h-3.5 w-3.5 text-[#4a5a2b]" />
-            <span className={language === "en" ? "text-[#4a5a2b]" : "text-[#8c8678]"}>
+            <Languages className="h-3.5 w-3.5 text-[#415225]" />
+            <span className={language === "en" ? "text-[#3d4f20]" : "text-[#8e8777]"}>
               EN
             </span>
-            <span className="text-[#cfc7b6]">/</span>
-            <span className={language === "bn" ? "text-[#cc6822]" : "text-[#8c8678]"}>
+            <span className="text-[#cfc6b4]">/</span>
+            <span className={language === "bn" ? "text-[#bd5d1d]" : "text-[#8e8777]"}>
               বাংলা
             </span>
           </button>
@@ -195,28 +200,28 @@ export function EntomologyWorkspace() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             title="Import a custom 3D .glb specimen onto the cork bench"
-            className="hidden items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1 text-[11px] font-semibold text-[#3f3c33] shadow-2xs transition hover:border-[#4a5a2b] hover:text-[#4a5a2b] cursor-pointer md:flex"
+            className="archival-card hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[#3c382f] transition hover:border-[#415225] hover:text-[#3d4f20] cursor-pointer md:flex"
           >
-            <Upload className="h-3 w-3 text-[#cc6822]" />
+            <Upload className="h-3 w-3 text-[#bd5d1d]" />
             <span>{t.importGlb}</span>
           </button>
 
           <div
             title={`${studiedPartIds.length} anatomical structures studied across ${ALL_SPECIMENS.length} species`}
-            className="hidden items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1 text-[11px] font-semibold text-[#4a5a2b] shadow-2xs lg:flex"
+            className="archival-card hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[#3d4f20] lg:flex"
           >
-            <Award className="h-3.5 w-3.5 text-[#cc6822]" />
-            <span className="font-mono">{studiedPartIds.length}</span>
-            <span className="text-[#6e695c]">{t.studied}</span>
+            <Award className="h-3.5 w-3.5 text-[#bd5d1d]" />
+            <span className="font-mono font-bold">{studiedPartIds.length}</span>
+            <span className="text-[#6e685a]">{t.studied}</span>
           </div>
 
           {workspaceMode === "lab" && (
             <button
               type="button"
               onClick={() => setMobileInspectorOpen((v) => !v)}
-              className="flex items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#23211b] shadow-2xs cursor-pointer lg:hidden"
+              className="archival-card flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#211e18] cursor-pointer lg:hidden"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#4a5a2b]" />
+              <BookOpen className="h-3.5 w-3.5 text-[#415225]" />
               <span>{t.studyGuide}</span>
             </button>
           )}
@@ -241,8 +246,8 @@ export function EntomologyWorkspace() {
           <>
             {/* Left Main Column: Framed 3D Naturalist Bench + Bottom Specimen Strip */}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
-              {/* Framed Rounded 3D Viewport */}
-              <section className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border border-[#e2dcd0] bg-[#eae3d5] shadow-xs">
+              {/* Framed Rounded 3D Museum Bench Viewport */}
+              <section className="relative min-h-0 flex-1 overflow-hidden rounded-[26px] border border-[#dcd4c4] bg-[#e8dfd0] shadow-[0_14px_34px_-18px_rgba(38,30,18,0.28)] ring-1 ring-inset ring-white/50">
                 <ViewportCanvas />
                 <ViewportHud />
               </section>

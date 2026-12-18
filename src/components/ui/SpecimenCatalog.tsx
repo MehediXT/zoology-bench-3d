@@ -147,14 +147,14 @@ export function SpecimenCatalog() {
           type="button"
           onClick={() => scrollByAmount(-320)}
           aria-label="Scroll specimens left"
-          className="hidden h-10 w-8 shrink-0 items-center justify-center rounded-xl border border-[#e3ddd0] bg-[#faf8f3] text-[#5e594d] shadow-2xs transition hover:bg-white hover:text-[#23211b] cursor-pointer sm:flex"
+          className="archival-card hidden h-10 w-8 shrink-0 items-center justify-center rounded-xl text-[#5a5448] transition hover:border-[#cfc6b4] hover:bg-white hover:text-[#211e18] cursor-pointer sm:flex"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
 
         <div
           ref={scrollRef}
-          className="flex flex-1 gap-2.5 overflow-x-auto pb-1 scroll-smooth"
+          className="carousel-fade flex flex-1 gap-2.5 overflow-x-auto px-2 pb-1 scroll-smooth"
         >
           {filteredSpecimens.length === 0 ? (
             <div className="flex w-full items-center justify-center rounded-2xl border border-dashed border-[#d8d1c2] bg-[#faf8f3] py-4 text-xs text-[#6e695c]">
@@ -174,17 +174,17 @@ export function SpecimenCatalog() {
                   ref={isSelected ? activeCardRef : undefined}
                   type="button"
                   onClick={() => selectInsect(specimen.id)}
-                  className={`group relative flex w-56 shrink-0 items-center gap-3 rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
+                  className={`group relative flex w-[230px] shrink-0 items-center gap-3 rounded-2xl border p-2.5 text-left transition-all duration-150 cursor-pointer ${
                     isSelected
-                      ? "border-[#4a5a2b] bg-[#4e5e2e] text-white shadow-md"
-                      : "border-[#e6e0d3] bg-[#faf8f3] text-[#23211b] hover:border-[#cfc7b6] hover:bg-white"
+                      ? "border-[#39491f] bg-gradient-to-br from-[#4a5c2a] to-[#39481f] text-white shadow-[0_8px_20px_-8px_rgba(48,62,24,0.55)]"
+                      : "archival-card text-[#211e18] hover:-translate-y-0.5 hover:border-[#cbc2af] hover:bg-white"
                   }`}
                 >
                   {/* Soft Pastel Square Custom Illustrated Specimen Tile */}
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-2xs"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-2xs ring-1 ring-black/5"
                     style={{
-                      backgroundColor: isSelected ? "#f5f2e9" : tileBg,
+                      backgroundColor: isSelected ? "#f6f3ea" : tileBg,
                     }}
                   >
                     <SpecimenThumbnail specimenId={specimen.id} />
@@ -195,14 +195,14 @@ export function SpecimenCatalog() {
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`font-mono text-[10px] font-bold ${
-                          isSelected ? "text-[#d5e0be]" : "text-[#8c8678]"
+                          isSelected ? "text-[#d5e0be]" : "text-[#8c8575]"
                         }`}
                       >
                         {numLabel}
                       </span>
                       <span
                         className={`truncate text-[10px] font-medium ${
-                          isSelected ? "text-[#d5e0be]" : "text-[#7a7467]"
+                          isSelected ? "text-[#d5e0be]" : "text-[#7a7364]"
                         }`}
                       >
                         {specimen.category === "Insects"
@@ -210,24 +210,24 @@ export function SpecimenCatalog() {
                           : specimen.taxonomy.class}
                       </span>
                     </div>
-                    <h3 className="truncate text-xs font-bold leading-snug">
+                    <h3 className="truncate text-[13px] font-semibold leading-snug tracking-tight">
                       {getSpecimenName(specimen, language)}
                     </h3>
                     <p
-                      className={`truncate font-serif text-[10px] italic ${
-                        isSelected ? "text-[#e5ebd7]" : "text-[#7a7467]"
+                      className={`truncate font-serif text-[11px] italic ${
+                        isSelected ? "text-[#e5ebd7]" : "text-[#746e60]"
                       }`}
                     >
                       {specimen.scientificName} · {specimen.parts.length} parts
                     </p>
                   </div>
 
-                  {/* Active Olive/White Check Circle (Exact Screenshot Detail!) */}
+                  {/* Active Olive/White Check Circle */}
                   <span
-                    className={`absolute top-2.5 right-2.5 flex h-4 w-4 items-center justify-center rounded-full ${
+                    className={`absolute top-2.5 right-2.5 flex h-4 w-4 items-center justify-center rounded-full transition ${
                       isSelected
-                        ? "bg-white text-[#4e5e2e]"
-                        : "border border-[#d8d1c2] bg-white text-transparent group-hover:border-[#4a5a2b]/40"
+                        ? "bg-white text-[#3d4f20]"
+                        : "border border-[#d8d0c0] bg-white/90 text-transparent group-hover:border-[#415225]/50"
                     }`}
                   >
                     <Check className="h-2.5 w-2.5 stroke-[3]" />
@@ -242,7 +242,7 @@ export function SpecimenCatalog() {
           type="button"
           onClick={() => scrollByAmount(320)}
           aria-label="Scroll specimens right"
-          className="flex h-10 w-8 shrink-0 items-center justify-center rounded-xl border border-[#e3ddd0] bg-[#faf8f3] text-[#5e594d] shadow-2xs transition hover:bg-white hover:text-[#23211b] cursor-pointer"
+          className="archival-card flex h-10 w-8 shrink-0 items-center justify-center rounded-xl text-[#5a5448] transition hover:border-[#cfc6b4] hover:bg-white hover:text-[#211e18] cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
