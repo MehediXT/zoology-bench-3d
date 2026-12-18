@@ -14,6 +14,8 @@ import {
   createTroutSkinTexture,
   createTurtleShellTexture,
 } from "./insectTextures";
+import { OrganLayers } from "@/store/useEntomologyStore";
+import { AnimalInternalOrgans } from "./AnimalInternalOrgans";
 
 interface ProceduralZoologySpecimenProps {
   specimenId: string;
@@ -21,8 +23,11 @@ interface ProceduralZoologySpecimenProps {
   hoveredMeshId: string | null;
   explodedView: boolean;
   xrayOpacity: number;
+  forceOrgansVisible?: boolean;
   liveMotion: boolean;
   motionSpeed?: number;
+  hibernationMode?: boolean;
+  organLayers?: OrganLayers;
   uvMode: boolean;
   onSelectMesh: (meshId: string) => void;
   onHoverMesh: (meshId: string | null) => void;
@@ -36,8 +41,11 @@ export function ProceduralZoologySpecimen({
   hoveredMeshId,
   explodedView,
   xrayOpacity,
+  forceOrgansVisible = false,
   liveMotion,
   motionSpeed = 1,
+  hibernationMode = false,
+  organLayers,
   uvMode,
   onSelectMesh,
   onHoverMesh,
@@ -845,35 +853,18 @@ export function ProceduralZoologySpecimen({
           </mesh>
         </group>
 
-        {/* Internal Hemocyanin Dorsal Heart & Book Lungs (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <group {...makeHandlers("dorsal_vessel")}>
-            <mesh position={[0, 0.18, -0.15]} rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.06, 0.08, 1.4, 14]} />
-              <meshStandardMaterial
-                color="#38bdf8"
-                emissive="#0284c7"
-                emissiveIntensity={0.6}
-                transparent
-                opacity={0.9}
-              />
-            </mesh>
-            {[-0.25, 0.25].map((x) =>
-              [0.05, -0.25, -0.55].map((z, j) => (
-                <mesh key={`${x}_${j}`} position={[x, 0.02, z]} scale={[0.18, 0.08, 0.14]}>
-                  <boxGeometry args={[1, 1, 1]} />
-                  <meshStandardMaterial
-                    color="#06b6d4"
-                    emissive="#0891b2"
-                    emissiveIntensity={0.5}
-                    transparent
-                    opacity={0.85}
-                  />
-                </mesh>
-              ))
-            )}
-          </group>
-        )}
+        {/* Hyper-Realistic Internal Hemocyanin Dorsal Heart, Book Lungs, Hepatopancreas & Venom Glands */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -999,41 +990,18 @@ export function ProceduralZoologySpecimen({
             </group>
           </group>
 
-          {/* Internal 3 Hearts & Donut Brain (X-Ray) */}
-          {xrayOpacity < 0.9 && (
-            <>
-              <group {...makeHandlers("dorsal_vessel")}>
-                {[
-                  [0, 1.0, -0.45],
-                  [-0.24, 0.88, -0.42],
-                  [0.24, 0.88, -0.42],
-                ].map((pos, idx) => (
-                  <mesh key={idx} position={pos as [number, number, number]}>
-                    <sphereGeometry args={[idx === 0 ? 0.16 : 0.12, 16, 16]} />
-                    <meshStandardMaterial
-                      color={idx === 0 ? "#38bdf8" : "#0ea5e9"}
-                      emissive="#0284c7"
-                      emissiveIntensity={0.75}
-                      transparent
-                      opacity={0.92}
-                    />
-                  </mesh>
-                ))}
-              </group>
-              <group {...makeHandlers("ventral_nerve_cord")}>
-                <mesh position={[0, 0.54, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
-                  <torusGeometry args={[0.18, 0.065, 12, 24]} />
-                  <meshStandardMaterial
-                    color="#fbbf24"
-                    emissive="#f59e0b"
-                    emissiveIntensity={0.7}
-                    transparent
-                    opacity={0.92}
-                  />
-                </mesh>
-              </group>
-            </>
-          )}
+          {/* Hyper-Realistic 3 Hemocyanin Hearts, Ctenidia Gills, Ink Sac & Donut Brain */}
+          <AnimalInternalOrgans
+            specimenId={specimenId}
+            selectedMeshId={selectedMeshId}
+            hoveredMeshId={hoveredMeshId}
+            xrayOpacity={xrayOpacity}
+            forceVisible={forceOrgansVisible}
+            motionSpeed={motionSpeed}
+            organLayers={organLayers}
+            onSelectMesh={onSelectMesh}
+            onHoverMesh={onHoverMesh}
+          />
         </group>
       </group>
     );
@@ -1289,46 +1257,18 @@ export function ProceduralZoologySpecimen({
           })}
         </group>
 
-        {/* Internal 5-Rayed Water Vascular System & Pyloric Caeca (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("dorsal_vessel")}>
-              <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.32, 0.05, 12, 24]} />
-                <meshStandardMaterial
-                  color="#38bdf8"
-                  emissive="#0284c7"
-                  emissiveIntensity={0.7}
-                />
-              </mesh>
-              {[0, 1, 2, 3, 4].map((i) => {
-                const a = (i * Math.PI * 2) / 5;
-                return (
-                  <group key={i} rotation={[0, a, 0]}>
-                    <mesh position={[0, 0.1, 1.05]} rotation={[Math.PI / 2, 0, 0]}>
-                      <cylinderGeometry args={[0.035, 0.045, 1.45, 10]} />
-                      <meshStandardMaterial
-                        color="#38bdf8"
-                        emissive="#0ea5e9"
-                        emissiveIntensity={0.6}
-                      />
-                    </mesh>
-                  </group>
-                );
-              })}
-            </group>
-            <group {...makeHandlers("digestive_tract")}>
-              <mesh position={[0, 0.12, 0]}>
-                <sphereGeometry args={[0.24, 16, 16]} />
-                <meshStandardMaterial
-                  color="#10b981"
-                  emissive="#059669"
-                  emissiveIntensity={0.6}
-                />
-              </mesh>
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic 5-Rayed Water Vascular System, Ampullae, Cardiac Stomach & 10 Pyloric Caeca */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -1485,39 +1425,18 @@ export function ProceduralZoologySpecimen({
           )}
         </group>
 
-        {/* Internal Ventral 2-Chambered Heart + Dorsal Hollow Spinal Cord (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("dorsal_vessel")}>
-              <mesh position={[0, -0.1, 0.65]}>
-                <sphereGeometry args={[0.18, 16, 16]} />
-                <meshStandardMaterial
-                  color="#ef4444"
-                  emissive="#dc2626"
-                  emissiveIntensity={0.7}
-                />
-              </mesh>
-              <mesh position={[0, -0.05, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.14, 0.1, 1.5, 14]} />
-                <meshStandardMaterial
-                  color="#10b981"
-                  emissive="#059669"
-                  emissiveIntensity={0.45}
-                />
-              </mesh>
-            </group>
-            <group {...makeHandlers("ventral_nerve_cord")}>
-              <mesh position={[0, 0.34, 0.0]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.045, 0.032, 3.6, 12]} />
-                <meshStandardMaterial
-                  color="#fbbf24"
-                  emissive="#f59e0b"
-                  emissiveIntensity={0.65}
-                />
-              </mesh>
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic 2-Chambered Heart, 5 Gill Arches, Giant Squalene Liver, Spiral Valve & Cartilage Spine */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -1642,33 +1561,18 @@ export function ProceduralZoologySpecimen({
           })}
         </group>
 
-        {/* Internal 3-Chambered Heart & Positive-Pressure Lungs (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("dorsal_vessel")}>
-              <mesh position={[0, 0.15, 0.25]}>
-                <sphereGeometry args={[0.16, 16, 16]} />
-                <meshStandardMaterial
-                  color="#ef4444"
-                  emissive="#dc2626"
-                  emissiveIntensity={0.75}
-                />
-              </mesh>
-            </group>
-            <group {...makeHandlers("digestive_tract")}>
-              {[-0.2, 0.2].map((x) => (
-                <mesh key={x} position={[x, 0.14, -0.15]} scale={[0.16, 0.18, 0.34]}>
-                  <sphereGeometry args={[1, 16, 16]} />
-                  <meshStandardMaterial
-                    color="#fb7185"
-                    emissive="#e11d48"
-                    emissiveIntensity={0.5}
-                  />
-                </mesh>
-              ))}
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic 3-Chambered Heart, Honeycombed Lungs, Liver, Gallbladder, Gut & Spine */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -1765,29 +1669,18 @@ export function ProceduralZoologySpecimen({
           ))}
         </group>
 
-        {/* Internal Dorsal Alveolar Lungs & Diving Heart (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <group {...makeHandlers("digestive_tract")}>
-            {[-0.36, 0.36].map((x) => (
-              <mesh key={x} position={[x, 0.2, -0.05]} scale={[0.32, 0.18, 0.68]}>
-                <sphereGeometry args={[1, 18, 16]} />
-                <meshStandardMaterial
-                  color="#fb7185"
-                  emissive="#e11d48"
-                  emissiveIntensity={0.55}
-                />
-              </mesh>
-            ))}
-            <mesh position={[0, 0.05, 0.38]}>
-              <sphereGeometry args={[0.16, 16, 16]} />
-              <meshStandardMaterial
-                color="#ef4444"
-                emissive="#dc2626"
-                emissiveIntensity={0.75}
-              />
-            </mesh>
-          </group>
-        )}
+        {/* Hyper-Realistic Vaulted Alveolar Lungs, Diving Heart, Liver, Coiled Seagrass Gut & Carapace Spine */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -1984,50 +1877,19 @@ export function ProceduralZoologySpecimen({
             ))}
           </group>
 
-          {/* Internal Mammalian 4-Chambered Heart, Lungs & Spine (X-Ray) */}
-          {xrayOpacity < 0.9 && (
-            <>
-              <group {...makeHandlers("dorsal_vessel")}>
-                <mesh position={[0, 0.32, 0.48]}>
-                  <sphereGeometry args={[0.22, 18, 18]} />
-                  <meshStandardMaterial
-                    color="#dc2626"
-                    emissive="#991b1b"
-                    emissiveIntensity={0.45}
-                  />
-                </mesh>
-              </group>
-              <group {...makeHandlers("digestive_tract")}>
-                {[-0.26, 0.26].map((x) => (
-                  <mesh
-                    key={x}
-                    position={[x, 0.42, 0.1]}
-                    scale={[0.24, 0.3, 0.56]}
-                  >
-                    <sphereGeometry args={[1, 18, 16]} />
-                    <meshStandardMaterial
-                      color="#f472b6"
-                      emissive="#be185d"
-                      emissiveIntensity={0.35}
-                    />
-                  </mesh>
-                ))}
-              </group>
-              <group {...makeHandlers("ventral_nerve_cord")}>
-                <mesh
-                  position={[0, 0.72, -0.05]}
-                  rotation={[Math.PI / 2, 0, 0]}
-                >
-                  <cylinderGeometry args={[0.065, 0.05, 2.35, 14]} />
-                  <meshStandardMaterial
-                    color="#f5e6c8"
-                    emissive="#d97706"
-                    emissiveIntensity={0.25}
-                  />
-                </mesh>
-              </group>
-            </>
-          )}
+          {/* Hyper-Realistic 4-Chambered Heart, Lungs, Ribcage, Spine, Brain, Liver, Stomach, Intestines & Kidneys */}
+          <AnimalInternalOrgans
+            specimenId={specimenId}
+            selectedMeshId={selectedMeshId}
+            hoveredMeshId={hoveredMeshId}
+            xrayOpacity={xrayOpacity}
+            forceVisible={forceOrgansVisible}
+            motionSpeed={motionSpeed}
+            hibernationMode={hibernationMode}
+            organLayers={organLayers}
+            onSelectMesh={onSelectMesh}
+            onHoverMesh={onHoverMesh}
+          />
         </group>
       </group>
     );
@@ -2203,40 +2065,18 @@ export function ProceduralZoologySpecimen({
           ))}
         </group>
 
-        {/* Internal Unidirectional Air Sacs & 4-Chambered Heart (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("dorsal_vessel")}>
-              <mesh position={[0, 0.68, 0.24]}>
-                <sphereGeometry args={[0.16, 16, 16]} />
-                <meshStandardMaterial
-                  color="#dc2626"
-                  emissive="#991b1b"
-                  emissiveIntensity={0.45}
-                />
-              </mesh>
-            </group>
-            <group {...makeHandlers("digestive_tract")}>
-              {[
-                [0, 0.92, 0.22],
-                [-0.18, 0.78, -0.08],
-                [0.18, 0.78, -0.08],
-                [0, 0.62, -0.32],
-              ].map((pos, idx) => (
-                <mesh key={idx} position={pos as [number, number, number]}>
-                  <sphereGeometry args={[0.13, 14, 14]} />
-                  <meshStandardMaterial
-                    color="#38bdf8"
-                    emissive="#0284c7"
-                    emissiveIntensity={0.4}
-                    transparent
-                    opacity={0.8}
-                  />
-                </mesh>
-              ))}
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic 4-Chambered Avian Heart, Keeled Sternum, Parabronchial Lungs, 7 Air Sacs & Gizzard */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -2415,34 +2255,18 @@ export function ProceduralZoologySpecimen({
           </mesh>
         </group>
 
-        {/* Internal Silvery Hydrostatic Swim Bladder & 2-Chambered Heart (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("digestive_tract")}>
-              <mesh
-                position={[0, 0.2, -0.1]}
-                scale={[0.14, 0.14, 0.78]}
-              >
-                <sphereGeometry args={[1, 20, 16]} />
-                <meshStandardMaterial
-                  color="#e2e8f0"
-                  emissive="#94a3b8"
-                  emissiveIntensity={0.45}
-                />
-              </mesh>
-            </group>
-            <group {...makeHandlers("dorsal_vessel")}>
-              <mesh position={[0, -0.04, 0.82]}>
-                <sphereGeometry args={[0.13, 16, 16]} />
-                <meshStandardMaterial
-                  color="#dc2626"
-                  emissive="#991b1b"
-                  emissiveIntensity={0.5}
-                />
-              </mesh>
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic Swim Bladder, 2-Chambered Heart, 4 Fringed Gill Arches, Liver, Gut & Bony Spine */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -2527,21 +2351,18 @@ export function ProceduralZoologySpecimen({
           </mesh>
         </group>
 
-        {/* Internal Spongocoel Atrium & Choanocyte Canals (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <group {...makeHandlers("dorsal_vessel")}>
-            <mesh position={[0, 0.35, 0]}>
-              <cylinderGeometry args={[0.2, 0.18, 1.68, 20]} />
-              <meshStandardMaterial
-                color="#38bdf8"
-                emissive="#0284c7"
-                emissiveIntensity={0.45}
-                transparent
-                opacity={0.78}
-              />
-            </mesh>
-          </group>
-        )}
+        {/* Hyper-Realistic Spongocoel Atrium & Stacked Golden Flagellated Choanocyte Radial Chambers */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -2587,41 +2408,18 @@ export function ProceduralZoologySpecimen({
           </mesh>
         </group>
 
-        {/* Internal Flame Cells (Protonephridia) & Branched Blind Gut (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("digestive_tract")}>
-              {[-0.22, 0.22].map((x) => (
-                <mesh key={x} position={[x, 0.06, -0.15]} rotation={[Math.PI / 2, 0, 0]}>
-                  <cylinderGeometry args={[0.04, 0.032, 1.85, 10]} />
-                  <meshStandardMaterial
-                    color="#10b981"
-                    emissive="#059669"
-                    emissiveIntensity={0.45}
-                  />
-                </mesh>
-              ))}
-            </group>
-            <group {...makeHandlers("dorsal_vessel")}>
-              {[
-                [-0.45, 0.07, 0.1],
-                [0.45, 0.07, 0.1],
-                [-0.42, 0.07, -0.55],
-                [0.42, 0.07, -0.55],
-                [0, 0.07, -1.05],
-              ].map((pos, idx) => (
-                <mesh key={idx} position={pos as [number, number, number]}>
-                  <sphereGeometry args={[0.068, 12, 12]} />
-                  <meshStandardMaterial
-                    color="#f59e0b"
-                    emissive="#d97706"
-                    emissiveIntensity={0.65}
-                  />
-                </mesh>
-              ))}
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic Dendritic Bifurcated Blind Gut, Lateral Diverticula & Flame-Cell Protonephridia */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -2666,31 +2464,19 @@ export function ProceduralZoologySpecimen({
           </mesh>
         </group>
 
-        {/* Internal Pseudocoelom & Complete Straight Gut (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("dorsal_vessel")}>
-              <mesh geometry={ascarisGeo} scale={[0.98, 0.8, 0.98]}>
-                <meshStandardMaterial
-                  color="#38bdf8"
-                  emissive="#0284c7"
-                  emissiveIntensity={0.3}
-                  transparent
-                  opacity={0.35}
-                />
-              </mesh>
-            </group>
-            <group {...makeHandlers("digestive_tract")}>
-              <mesh geometry={ascarisGeo} scale={[0.96, 0.42, 0.96]}>
-                <meshStandardMaterial
-                  color="#10b981"
-                  emissive="#059669"
-                  emissiveIntensity={0.5}
-                />
-              </mesh>
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic Fluid Pseudocoelom, Coiled Ovaries/Uterus & Complete Mouth-to-Anus Intestine */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          ascarisGeo={ascarisGeo}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }
@@ -2743,41 +2529,18 @@ export function ProceduralZoologySpecimen({
           </mesh>
         </group>
 
-        {/* Internal Closed Dorsal Blood Vessel, 4 Pairs of Aortic Hearts & Nephridia (X-Ray) */}
-        {xrayOpacity < 0.9 && (
-          <>
-            <group {...makeHandlers("dorsal_vessel")}>
-              <mesh position={[-0.02, 0.18, -0.05]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.032, 0.032, 3.1, 10]} />
-                <meshStandardMaterial
-                  color="#dc2626"
-                  emissive="#991b1b"
-                  emissiveIntensity={0.6}
-                />
-              </mesh>
-              {[1.18, 1.04, 0.9, 0.76].map((z, idx) => (
-                <mesh key={idx} position={[0.06, 0.12, z]}>
-                  <torusGeometry args={[0.11, 0.024, 8, 18]} />
-                  <meshStandardMaterial
-                    color="#ef4444"
-                    emissive="#dc2626"
-                    emissiveIntensity={0.7}
-                  />
-                </mesh>
-              ))}
-            </group>
-            <group {...makeHandlers("digestive_tract")}>
-              <mesh position={[-0.04, 0.08, -0.25]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.065, 0.055, 2.8, 12]} />
-                <meshStandardMaterial
-                  color="#10b981"
-                  emissive="#059669"
-                  emissiveIntensity={0.45}
-                />
-              </mesh>
-            </group>
-          </>
-        )}
+        {/* Hyper-Realistic Pulsating Dorsal Vessel, 5 Arched Aortic Hearts, Crop, Gizzard, Gut & 20 Metanephridia */}
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
       </group>
     );
   }

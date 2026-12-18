@@ -1180,3 +1180,127 @@ export function createSharkSkinTexture(): THREE.CanvasTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+/**
+ * Generates an organic wet-visceral tissue bump & micro-vascular texture for
+ * hyper-realistic 3D internal organs (myocardium, alveolar lung, hepatic lobes, mucosa).
+ */
+export function createOrganTissueTexture(
+  kind: "vascular" | "alveolar" | "mucosa" | "neural" = "vascular"
+): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const rand = makeRand(
+      kind === "vascular"
+        ? 9101
+        : kind === "alveolar"
+          ? 9202
+          : kind === "mucosa"
+            ? 9303
+            : 9404
+    );
+
+    if (kind === "alveolar") {
+      ctx.fillStyle = "#8a8a8a";
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 190; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const r = 6 + rand() * 14;
+        const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
+        grad.addColorStop(0, "#d8d8d8");
+        grad.addColorStop(0.75, "#9c9c9c");
+        grad.addColorStop(1, "#4a4a4a");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === "mucosa") {
+      ctx.fillStyle = "#7a7a7a";
+      ctx.fillRect(0, 0, size, size);
+      for (let y = 0; y < size; y += 10) {
+        const g = ctx.createLinearGradient(0, y, 0, y + 10);
+        g.addColorStop(0, "#505050");
+        g.addColorStop(0.5, "#cccccc");
+        g.addColorStop(1, "#505050");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, y, size, 10);
+      }
+      for (let i = 0; i < 65; i++) {
+        ctx.strokeStyle = "rgba(40,40,40,0.28)";
+        ctx.lineWidth = 1 + rand() * 1.8;
+        ctx.beginPath();
+        const sx = rand() * size;
+        const sy = rand() * size;
+        ctx.moveTo(sx, sy);
+        ctx.bezierCurveTo(
+          sx + (rand() - 0.5) * 40,
+          sy + (rand() - 0.5) * 30,
+          sx + (rand() - 0.5) * 40,
+          sy + (rand() - 0.5) * 30,
+          sx + (rand() - 0.5) * 60,
+          sy + (rand() - 0.5) * 50
+        );
+        ctx.stroke();
+      }
+    } else if (kind === "neural") {
+      ctx.fillStyle = "#8c8c8c";
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 42; i++) {
+        ctx.strokeStyle = i % 2 === 0 ? "#464646" : "#d4d4d4";
+        ctx.lineWidth = 2.5 + rand() * 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        const sx = rand() * size;
+        const sy = rand() * size;
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(
+          sx + (rand() - 0.5) * 65,
+          sy + (rand() - 0.5) * 65,
+          sx + (rand() - 0.5) * 90,
+          sy + (rand() - 0.5) * 90
+        );
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = "#888888";
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 240; i++) {
+        ctx.fillStyle =
+          rand() > 0.5 ? "rgba(220,220,220,0.18)" : "rgba(40,40,40,0.18)";
+        ctx.beginPath();
+        ctx.arc(rand() * size, rand() * size, 3 + rand() * 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < 34; i++) {
+        let x = rand() * size;
+        let y = rand() * size;
+        let angle = rand() * Math.PI * 2;
+        ctx.strokeStyle = "rgba(245,245,245,0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let step = 0; step < 7; step++) {
+          angle += (rand() - 0.5) * 0.9;
+          x += Math.cos(angle) * 14;
+          y += Math.sin(angle) * 14;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.needsUpdate = true;
+  return tex;
+}

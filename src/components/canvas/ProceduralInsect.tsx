@@ -23,6 +23,7 @@ interface ProceduralInsectProps {
   hoveredMeshId: string | null;
   explodedView: boolean;
   xrayOpacity: number;
+  forceOrgansVisible?: boolean;
   liveMotion: boolean;
   motionSpeed?: number;
   organLayers?: OrganLayers;
@@ -295,6 +296,7 @@ export function ProceduralInsect({
   hoveredMeshId,
   explodedView,
   xrayOpacity,
+  forceOrgansVisible = false,
   liveMotion,
   motionSpeed = 1,
   organLayers,
@@ -1711,6 +1713,7 @@ export function ProceduralInsect({
         selectedMeshId={selectedMeshId}
         hoveredMeshId={hoveredMeshId}
         xrayOpacity={xrayOpacity}
+        forceVisible={forceOrgansVisible}
         organLayers={organLayers}
         onSelectMesh={onSelectMesh}
         onHoverMesh={onHoverMesh}

@@ -283,6 +283,7 @@ export function HybridSpecimenModel({
       hoveredMeshId={hoveredMeshId}
       explodedView={explodedView}
       xrayOpacity={xrayOpacity}
+      forceOrgansVisible={sliceAxis !== "off"}
       liveMotion={liveMotion}
       motionSpeed={effectiveSpeed}
       organLayers={organLayers}
@@ -297,8 +298,11 @@ export function HybridSpecimenModel({
       hoveredMeshId={hoveredMeshId}
       explodedView={explodedView}
       xrayOpacity={xrayOpacity}
+      forceOrgansVisible={sliceAxis !== "off"}
       liveMotion={liveMotion}
       motionSpeed={effectiveSpeed}
+      hibernationMode={hibernationMode}
+      organLayers={organLayers}
       uvMode={uvMode}
       onSelectMesh={onSelectMesh}
       onHoverMesh={onHoverMesh}
