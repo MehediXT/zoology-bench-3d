@@ -15,6 +15,12 @@ import {
   ZoologySpecimen,
 } from "@/data/insects";
 import { useEntomologyStore } from "@/store/useEntomologyStore";
+import {
+  getCategoryLabel,
+  getSpecimenName,
+  SPECIMEN_NAMES_BN,
+  UI_TEXT,
+} from "@/lib/i18n";
 import { SpecimenThumbnail } from "./SpecimenThumbnail";
 
 function getPastelBg(specimen: ZoologySpecimen): string {
@@ -38,8 +44,10 @@ function getPastelBg(specimen: ZoologySpecimen): string {
 }
 
 export function SpecimenCatalog() {
+  const language = useEntomologyStore((s) => s.language);
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
   const selectInsect = useEntomologyStore((s) => s.selectInsect);
+  const t = UI_TEXT[language];
 
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<
@@ -63,8 +71,10 @@ export function SpecimenCatalog() {
         return false;
       }
       if (!q) return true;
+      const bnName = (SPECIMEN_NAMES_BN[item.id] ?? "").toLowerCase();
       return (
         item.commonName.toLowerCase().includes(q) ||
+        bnName.includes(q) ||
         item.scientificName.toLowerCase().includes(q) ||
         item.taxonomy.phylum.toLowerCase().includes(q) ||
         item.taxonomy.class.toLowerCase().includes(q) ||
@@ -99,7 +109,7 @@ export function SpecimenCatalog() {
                     : "bg-white/80 text-[#5e594d] hover:bg-white hover:text-[#23211b]"
                 }`}
               >
-                {cat}{" "}
+                {getCategoryLabel(cat, language)}{" "}
                 <span className="font-mono text-[10px] opacity-75">
                   {count}
                 </span>
@@ -115,7 +125,7 @@ export function SpecimenCatalog() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${ALL_SPECIMENS.length} species...`}
+            placeholder={t.searchPlaceholder(ALL_SPECIMENS.length)}
             className="w-full rounded-full border border-[#e3ddd0] bg-white/90 py-1 pr-6 pl-7 text-[11px] text-[#23211b] placeholder-[#9a9486] outline-none transition focus:border-[#4a5a2b]"
           />
           {query && (
@@ -148,7 +158,7 @@ export function SpecimenCatalog() {
         >
           {filteredSpecimens.length === 0 ? (
             <div className="flex w-full items-center justify-center rounded-2xl border border-dashed border-[#d8d1c2] bg-[#faf8f3] py-4 text-xs text-[#6e695c]">
-              No species matched &ldquo;{query}&rdquo;.
+              {t.noResults}
             </div>
           ) : (
             filteredSpecimens.map((specimen) => {
@@ -201,7 +211,7 @@ export function SpecimenCatalog() {
                       </span>
                     </div>
                     <h3 className="truncate text-xs font-bold leading-snug">
-                      {specimen.commonName}
+                      {getSpecimenName(specimen, language)}
                     </h3>
                     <p
                       className={`truncate font-serif text-[10px] italic ${

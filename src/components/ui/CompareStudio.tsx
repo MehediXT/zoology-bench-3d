@@ -15,6 +15,7 @@ import {
   getSpecimenById,
 } from "@/data/insects";
 import { useEntomologyStore } from "@/store/useEntomologyStore";
+import { getPhylumLabel, getSpecimenName, UI_TEXT } from "@/lib/i18n";
 
 const MiniSpecimenCanvas = dynamic(
   () => import("@/components/canvas/MiniSpecimenCanvas"),
@@ -116,7 +117,9 @@ function getComparativeTraits(s: ZoologySpecimen) {
 }
 
 export function CompareStudio() {
+  const language = useEntomologyStore((s) => s.language);
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
+  const t = UI_TEXT[language];
   const compareRightId = useEntomologyStore((s) => s.compareRightId);
   const selectInsect = useEntomologyStore((s) => s.selectInsect);
   const setCompareRightId = useEntomologyStore((s) => s.setCompareRightId);
@@ -186,10 +189,10 @@ export function CompareStudio() {
           <div>
             <div className="flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#4a5a2b] uppercase">
               <Columns2 className="h-3.5 w-3.5" />
-              Comparative Zoology Bench
+              {t.compareKicker}
             </div>
             <h1 className="font-serif text-xl font-bold text-[#23211b]">
-              Side-by-Side 3D Anatomy Comparison
+              {t.compareTitle}
             </h1>
           </div>
 
@@ -197,7 +200,7 @@ export function CompareStudio() {
           <div className="flex flex-wrap items-center gap-2.5">
             <label className="flex items-center gap-2 rounded-full border border-[#e0d9c8] bg-[#f4efe4] px-3 py-1.5 text-[11px] font-semibold text-[#423f35]">
               <Eye className="h-3.5 w-3.5 text-[#4a5a2b]" />
-              <span>X-Ray</span>
+              <span>{t.xray}</span>
               <input
                 type="range"
                 min={0.14}
@@ -218,7 +221,7 @@ export function CompareStudio() {
               }`}
             >
               <RotateCw className="h-3.5 w-3.5" />
-              Turntable
+              {t.turntable}
             </button>
           </div>
         </div>
@@ -312,7 +315,8 @@ export function CompareStudio() {
                 >
                   {ALL_SPECIMENS.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.commonName} ({s.taxonomy.phylum})
+                      {getSpecimenName(s, language)} (
+                      {getPhylumLabel(s.taxonomy.phylum, language)})
                     </option>
                   ))}
                 </select>
@@ -322,7 +326,7 @@ export function CompareStudio() {
                 onClick={() => openSpecimenInLab(pane.specimen.id)}
                 className="flex items-center gap-1 rounded-full border border-[#dfd8c8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4a5a2b] transition hover:bg-[#4a5a2b] hover:text-white cursor-pointer"
               >
-                Open on Bench
+                {t.openOnBench}
                 <ArrowUpRight className="h-3 w-3" />
               </button>
             </div>
@@ -338,7 +342,7 @@ export function CompareStudio() {
               />
               <div className="pointer-events-none absolute top-3 left-3 rounded-2xl border border-[#dfd8c8]/90 bg-[#faf8f3]/90 px-3 py-1.5 backdrop-blur-sm">
                 <div className="font-serif text-sm font-bold text-[#23211b]">
-                  {pane.specimen.commonName}
+                  {getSpecimenName(pane.specimen, language)}
                 </div>
                 <div className="font-serif text-[11px] italic text-[#6e695c]">
                   {pane.specimen.scientificName}
@@ -357,18 +361,18 @@ export function CompareStudio() {
       {/* Comparative Anatomy Matrix Table */}
       <div className="rounded-3xl border border-[#e3dccd] bg-[#faf8f3] p-4 shadow-sm">
         <h2 className="mb-3 font-serif text-base font-bold text-[#23211b]">
-          Diagnostic Morphological &amp; Physiological Matrix
+          {t.compareMatrixTitle}
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#e3dccd] text-[11px] uppercase tracking-wider text-[#6e695c]">
-                <th className="py-2 pr-4 font-bold">Biological Trait</th>
+                <th className="py-2 pr-4 font-bold">{t.traitCol}</th>
                 <th className="py-2 pr-4 font-bold text-[#4a5a2b]">
-                  {leftSpecimen.commonName}
+                  {getSpecimenName(leftSpecimen, language)}
                 </th>
                 <th className="py-2 font-bold text-[#cc6822]">
-                  {rightSpecimen.commonName}
+                  {getSpecimenName(rightSpecimen, language)}
                 </th>
               </tr>
             </thead>

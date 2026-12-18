@@ -16,26 +16,19 @@ import {
 } from "lucide-react";
 import { getSpecimenById } from "@/data/insects";
 import {
+  getPhylumLabel,
+  getRegionLabel,
+  getSpecimenName,
+  UI_TEXT,
+} from "@/lib/i18n";
+import {
   CameraPreset,
   LightingPreset,
   useEntomologyStore,
 } from "@/store/useEntomologyStore";
 
-const CAMERA_PRESETS: { id: CameraPreset; label: string }[] = [
-  { id: "whole", label: "Whole" },
-  { id: "head", label: "Head" },
-  { id: "thorax", label: "Mid" },
-  { id: "abdomen", label: "Tail" },
-  { id: "dorsal", label: "Top" },
-];
-
-const LIGHTING_PRESETS: { id: LightingPreset; label: string }[] = [
-  { id: "museum", label: "Bench" },
-  { id: "cryo", label: "Studio" },
-  { id: "uv", label: "UV" },
-];
-
 export function ViewportHud() {
+  const language = useEntomologyStore((s) => s.language);
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
   const selectedPartId = useEntomologyStore((s) => s.selectedPartId);
   const hoveredPartId = useEntomologyStore((s) => s.hoveredPartId);
@@ -79,6 +72,19 @@ export function ViewportHud() {
   }, [zoomIn, zoomOut, selectPart, quizState.active]);
 
   const specimen = getSpecimenById(selectedInsectId);
+  const t = UI_TEXT[language];
+  const cameraPresetsLocalized: { id: CameraPreset; label: string }[] = [
+    { id: "whole", label: t.whole },
+    { id: "head", label: t.head },
+    { id: "thorax", label: t.mid },
+    { id: "abdomen", label: t.tail },
+    { id: "dorsal", label: t.top },
+  ];
+  const lightingPresetsLocalized: { id: LightingPreset; label: string }[] = [
+    { id: "museum", label: t.bench },
+    { id: "cryo", label: t.studio },
+    { id: "uv", label: t.uv },
+  ];
   const selectedPartIndex = specimen.parts.findIndex(
     (p) => p.id === selectedPartId
   );
@@ -105,8 +111,8 @@ export function ViewportHud() {
           }`}
         >
           {selectedPart && !quizState.active
-            ? `PART ${String(selectedPartIndex + 1).padStart(2, "0")} · ${selectedPart.region}`
-            : `${specimen.taxonomy.phylum} · ${specimen.taxonomy.order}`}
+            ? `PART ${String(selectedPartIndex + 1).padStart(2, "0")} · ${getRegionLabel(selectedPart.region, language)}`
+            : `${getPhylumLabel(specimen.taxonomy.phylum, language)} · ${specimen.taxonomy.order}`}
         </p>
 
         <h2
@@ -116,7 +122,7 @@ export function ViewportHud() {
         >
           {selectedPart && !quizState.active
             ? selectedPart.name
-            : specimen.commonName}
+            : getSpecimenName(specimen, language)}
         </h2>
 
         <p
@@ -173,7 +179,7 @@ export function ViewportHud() {
             className="absolute top-4 right-4 z-10 hidden items-center gap-1.5 rounded-full border border-[#d6d0c2] bg-[#faf8f3]/92 px-3 py-1.5 text-[11px] font-semibold text-[#3d5620] shadow-xs backdrop-blur-sm transition hover:bg-white cursor-pointer sm:flex"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#c96722]" />
-            <span>View UV Fluorescence</span>
+            <span>{t.viewUv}</span>
           </button>
         )}
 
@@ -191,7 +197,7 @@ export function ViewportHud() {
               </span>
             </div>
             <p className="mt-0.5 text-sm font-bold text-[#23211b]">
-              Click on the specimen:{" "}
+              {t.clickSpecimenPrompt}{" "}
               <span className="text-[#c96722]">{currentQuizTarget.name}</span>
             </p>
           </div>
@@ -226,7 +232,7 @@ export function ViewportHud() {
         <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#e2dcd0] bg-[#faf8f3]/90 px-2.5 py-1.5 shadow-md backdrop-blur-md">
           {/* Camera Angle Pills */}
           <div className="flex items-center rounded-full bg-[#ece7db] p-0.5">
-            {CAMERA_PRESETS.map((preset) => {
+            {cameraPresetsLocalized.map((preset) => {
               const active = cameraPreset === preset.id;
               return (
                 <button
@@ -253,7 +259,7 @@ export function ViewportHud() {
               }`}
             />
             <span className="text-[10px] font-semibold text-[#5e594d]">
-              X-Ray
+              {t.xray}
             </span>
             <input
               type="range"
@@ -270,7 +276,7 @@ export function ViewportHud() {
           {/* Lighting Preset (Bench / Studio / UV) */}
           <div className="hidden items-center gap-0.5 rounded-full bg-[#ece7db] p-0.5 md:flex">
             <Sun className="mx-1.5 h-3 w-3 text-[#c96722]" />
-            {LIGHTING_PRESETS.map((lp) => {
+            {lightingPresetsLocalized.map((lp) => {
               const active = lightingPreset === lp.id;
               return (
                 <button
@@ -310,7 +316,7 @@ export function ViewportHud() {
             ) : (
               <EyeOff className="h-3 w-3" />
             )}
-            <span className="hidden sm:inline">Pins</span>
+            <span className="hidden sm:inline">{t.pins}</span>
           </button>
 
           {/* Motion Toggle */}

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { ALL_SPECIMENS, getSpecimenById } from "@/data/insects";
+import { Language } from "@/lib/i18n";
 
 export type CameraPreset =
   | "whole"
@@ -44,6 +45,26 @@ interface PersistedMastery {
 }
 
 const STORAGE_KEY = "zoology_bench_mastery_v1";
+const LANG_STORAGE_KEY = "zoology_bench_lang_v1";
+
+function loadLanguage(): Language {
+  if (typeof window === "undefined") return "en";
+  try {
+    const val = window.localStorage.getItem(LANG_STORAGE_KEY);
+    return val === "bn" ? "bn" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function saveLanguage(lang: Language) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function loadMastery(): PersistedMastery {
   if (typeof window === "undefined") {
@@ -78,6 +99,7 @@ function saveMastery(data: PersistedMastery) {
 }
 
 interface EntomologyStore {
+  language: Language;
   workspaceMode: WorkspaceMode;
   selectedInsectId: string;
   compareRightId: string;
@@ -111,6 +133,8 @@ interface EntomologyStore {
 
   hydrateMastery: () => void;
   recordMysterySolved: () => void;
+  setLanguage: (lang: Language) => void;
+  toggleLanguage: () => void;
 
   setWorkspaceMode: (mode: WorkspaceMode) => void;
   setComparePair: (leftId: string, rightId: string) => void;
@@ -169,6 +193,7 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
+  language: "en",
   workspaceMode: "lab",
   selectedInsectId: ALL_SPECIMENS[0].id,
   compareRightId: "pandinus-imperator",
@@ -201,8 +226,21 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
 
   hydrateMastery: () => {
     const data = loadMastery();
-    set(data);
+    const language = loadLanguage();
+    set({ ...data, language });
   },
+
+  setLanguage: (language) => {
+    saveLanguage(language);
+    set({ language });
+  },
+
+  toggleLanguage: () =>
+    set((state) => {
+      const next: Language = state.language === "en" ? "bn" : "en";
+      saveLanguage(next);
+      return { language: next };
+    }),
 
   recordMysterySolved: () =>
     set((state) => {

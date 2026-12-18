@@ -40,6 +40,13 @@ import {
   stopBioacoustic,
 } from "@/lib/bioacoustics";
 import { exportPrintableLabSheet } from "@/lib/labReportExport";
+import {
+  getPhylumLabel,
+  getRegionLabel,
+  getSpecimenName,
+  RANK_BN,
+  UI_TEXT,
+} from "@/lib/i18n";
 import { DichotomousKeyLab } from "./DichotomousKeyLab";
 
 const REGION_CHIP: Record<BodyRegion, string> = {
@@ -56,6 +63,7 @@ export function AnatomyInspector() {
     null
   );
 
+  const language = useEntomologyStore((s) => s.language);
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
   const selectedPartId = useEntomologyStore((s) => s.selectedPartId);
   const hoveredPartId = useEntomologyStore((s) => s.hoveredPartId);
@@ -95,6 +103,8 @@ export function AnatomyInspector() {
   );
 
   const specimen = getSpecimenById(selectedInsectId);
+  const t = UI_TEXT[language];
+  const specimenTitle = getSpecimenName(specimen, language);
   const specimenIndex =
     ALL_SPECIMENS.findIndex((s) => s.id === specimen.id) + 1;
   const selectedPartIndex = specimen.parts.findIndex(
@@ -149,22 +159,22 @@ export function AnatomyInspector() {
     : null;
 
   const tabs: { id: InspectorTab; label: string; badge?: number }[] = [
-    { id: "anatomy", label: "Anatomy", badge: specimen.parts.length },
-    { id: "overview", label: "Overview", badge: specimen.lifeCycle.length },
-    { id: "quiz", label: "Quiz" },
+    { id: "anatomy", label: t.tabAnatomy, badge: specimen.parts.length },
+    { id: "overview", label: t.tabOverview, badge: specimen.lifeCycle.length },
+    { id: "quiz", label: t.tabQuiz },
   ];
 
   const sliceAxes: { id: SliceAxis; label: string }[] = [
-    { id: "off", label: "Off" },
-    { id: "x", label: "Sagittal X" },
-    { id: "y", label: "Coronal Y" },
-    { id: "z", label: "Transverse Z" },
+    { id: "off", label: t.off },
+    { id: "x", label: t.sagittal },
+    { id: "y", label: t.coronal },
+    { id: "z", label: t.transverse },
   ];
 
   const organItems: { key: keyof OrganLayers; label: string; dot: string }[] = [
-    { key: "circulatory", label: "Circulatory", dot: "bg-amber-500" },
-    { key: "digestive", label: "Digestive", dot: "bg-emerald-600" },
-    { key: "nervous", label: "Nervous", dot: "bg-sky-500" },
+    { key: "circulatory", label: t.circulatory, dot: "bg-amber-500" },
+    { key: "digestive", label: t.digestive, dot: "bg-emerald-600" },
+    { key: "nervous", label: t.nervous, dot: "bg-sky-500" },
   ];
 
   return (
@@ -173,7 +183,7 @@ export function AnatomyInspector() {
       <div className="px-5 pt-4 pb-3">
         <div className="flex items-center justify-between text-[10px] font-bold tracking-widest text-[#8c8678] uppercase">
           <span>
-            Specimen {String(specimenIndex).padStart(2, "0")} ·{" "}
+            {t.specimenLabel} {String(specimenIndex).padStart(2, "0")} ·{" "}
             {specimen.taxonomy.order}
           </span>
           <span className="font-mono text-[#6e695c]">
@@ -183,10 +193,11 @@ export function AnatomyInspector() {
         </div>
 
         <h2 className="mt-1 text-xl font-bold tracking-tight text-[#23211b]">
-          {specimen.commonName}
+          {specimenTitle}
         </h2>
         <p className="font-serif text-xs italic text-[#5e6e36]">
-          {specimen.scientificName} · {specimen.taxonomy.phylum}
+          {specimen.scientificName} ·{" "}
+          {getPhylumLabel(specimen.taxonomy.phylum, language)}
         </p>
         <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6b6659]">
           {specimen.ecologicalRole}
@@ -200,7 +211,7 @@ export function AnatomyInspector() {
             className="flex items-center justify-center gap-1 rounded-xl border border-[#e3ddd0] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#3f3c33] shadow-2xs transition hover:border-[#4a5a2b]/40 hover:text-[#4a5a2b] cursor-pointer"
           >
             <Eye className="h-3 w-3" />
-            <span>Whole</span>
+            <span>{t.whole}</span>
           </button>
           <button
             type="button"
@@ -212,7 +223,7 @@ export function AnatomyInspector() {
             }`}
           >
             <Layers className="h-3 w-3" />
-            <span>Explode</span>
+            <span>{t.explode}</span>
           </button>
           <button
             type="button"
@@ -224,7 +235,7 @@ export function AnatomyInspector() {
             }`}
           >
             <ScanEye className="h-3 w-3" />
-            <span>X-Ray</span>
+            <span>{t.xray}</span>
           </button>
         </div>
 
@@ -237,7 +248,7 @@ export function AnatomyInspector() {
             className="flex items-center justify-center gap-1 rounded-xl border border-[#e3ddd0] bg-white px-1.5 py-1.5 text-[10px] font-semibold text-[#3f3c33] transition hover:border-[#4a5a2b] hover:text-[#4a5a2b] cursor-pointer"
           >
             <Microscope className="h-3 w-3 text-[#4a5a2b]" />
-            <span>Scope</span>
+            <span>{t.scope}</span>
           </button>
           <button
             type="button"
@@ -254,7 +265,7 @@ export function AnatomyInspector() {
             ) : (
               <Volume2 className="h-3 w-3 text-[#cc6822]" />
             )}
-            <span>{audioPlaying ? "Stop" : "Audio"}</span>
+            <span>{audioPlaying ? t.stop : t.audio}</span>
           </button>
           <button
             type="button"
@@ -263,7 +274,7 @@ export function AnatomyInspector() {
             className="flex items-center justify-center gap-1 rounded-xl border border-[#e3ddd0] bg-white px-1.5 py-1.5 text-[10px] font-semibold text-[#3f3c33] transition hover:border-[#4a5a2b] hover:text-[#4a5a2b] cursor-pointer"
           >
             <FileText className="h-3 w-3 text-[#4a5a2b]" />
-            <span>PDF</span>
+            <span>{t.pdf}</span>
           </button>
           <button
             type="button"
@@ -276,7 +287,7 @@ export function AnatomyInspector() {
             }`}
           >
             <Scissors className="h-3 w-3" />
-            <span>Lab</span>
+            <span>{t.lab}</span>
             {labToolsOpen ? (
               <ChevronUp className="h-2.5 w-2.5" />
             ) : (
@@ -293,7 +304,7 @@ export function AnatomyInspector() {
               <div className="mb-1 flex items-center justify-between">
                 <span className="flex items-center gap-1 font-bold text-[#36441e]">
                   <Scissors className="h-3 w-3 text-[#cc6822]" />
-                  3D Dissection Plane
+                  {t.dissectionPlane}
                 </span>
                 {sliceAxis !== "off" && (
                   <span className="font-mono text-[10px] text-[#6e695c]">
@@ -335,7 +346,7 @@ export function AnatomyInspector() {
             <div>
               <span className="mb-1 flex items-center gap-1 font-bold text-[#36441e]">
                 <Activity className="h-3 w-3 text-[#4a5a2b]" />
-                Internal Organ Layers (X-Ray)
+                {t.organLayers}
               </span>
               <div className="grid grid-cols-3 gap-1">
                 {organItems.map((item) => {
@@ -369,7 +380,7 @@ export function AnatomyInspector() {
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1 font-bold text-[#36441e]">
                   <Gauge className="h-3 w-3 text-[#4a5a2b]" />
-                  Motion Speed
+                  {t.motionSpeed}
                 </span>
                 <span className="font-mono text-[10px] font-semibold text-[#4a5a2b]">
                   {motionSpeed.toFixed(1)}x
@@ -398,7 +409,7 @@ export function AnatomyInspector() {
                 >
                   <span className="flex items-center gap-1.5">
                     <Snowflake className="h-3.5 w-3.5 text-sky-600" />
-                    Winter Hibernation Torpor
+                    {t.hibernation}
                   </span>
                   <span className="font-mono">
                     {hibernationMode ? "8 bpm (Active)" : "45 bpm (Summer)"}
@@ -407,7 +418,7 @@ export function AnatomyInspector() {
               )}
 
               <p className="text-[10px] text-[#6e695c]">
-                <strong>Audio cue:</strong> {soundInfo.label} (
+                <strong>{t.audioCue}:</strong> {soundInfo.label} (
                 {soundInfo.frequencyInfo})
               </p>
             </div>
@@ -511,7 +522,7 @@ export function AnatomyInspector() {
                         REGION_CHIP[part.region]
                       }`}
                     >
-                      {part.region}
+                      {getRegionLabel(part.region, language)}
                     </span>
                   </button>
 
@@ -524,13 +535,15 @@ export function AnatomyInspector() {
                         {part.summary}
                       </p>
                       <p className="text-[11px] leading-relaxed text-[#6b6659]">
-                        <strong className="text-[#23211b]">Function:</strong>{" "}
+                        <strong className="text-[#23211b]">
+                          {t.functionLabel}:
+                        </strong>{" "}
                         {part.physiologicalFunction}
                       </p>
                       <div className="rounded-xl bg-[#fdf3e7] px-2.5 py-2 text-[11px] leading-relaxed text-[#7c3e12]">
                         <span className="mb-0.5 flex items-center gap-1 font-bold uppercase tracking-wider text-[9px] text-[#b55a1c]">
                           <Info className="h-3 w-3" />
-                          Exam Note
+                          {t.examNote}
                         </span>
                         {part.examNotes}
                       </div>
@@ -549,7 +562,7 @@ export function AnatomyInspector() {
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl border border-[#e6e0d3] bg-white p-2.5">
                 <span className="block text-[9px] font-bold tracking-wider text-[#8c8678] uppercase">
-                  Symmetry
+                  {t.symmetry}
                 </span>
                 <span className="mt-0.5 block text-xs font-semibold text-[#23211b]">
                   {specimen.symmetry}
@@ -557,7 +570,7 @@ export function AnatomyInspector() {
               </div>
               <div className="rounded-2xl border border-[#e6e0d3] bg-white p-2.5">
                 <span className="block text-[9px] font-bold tracking-wider text-[#8c8678] uppercase">
-                  Body Length
+                  {t.bodyLength}
                 </span>
                 <span className="mt-0.5 block font-mono text-xs font-semibold text-[#23211b]">
                   {specimen.averageLengthMm}
@@ -566,7 +579,7 @@ export function AnatomyInspector() {
               <div className="col-span-2 rounded-2xl border border-[#e6e0d3] bg-white p-2.5">
                 <span className="flex items-center gap-1 text-[9px] font-bold tracking-wider text-[#a64234] uppercase">
                   <HeartPulse className="h-3 w-3" />
-                  Circulation
+                  {t.circulation}
                 </span>
                 <span className="mt-0.5 block text-xs font-semibold text-[#23211b]">
                   {specimen.circulatorySystem}
@@ -575,7 +588,7 @@ export function AnatomyInspector() {
               <div className="col-span-2 rounded-2xl border border-[#e6e0d3] bg-white p-2.5">
                 <span className="flex items-center gap-1 text-[9px] font-bold tracking-wider text-[#4a5a2b] uppercase">
                   <Wind className="h-3 w-3" />
-                  Respiration
+                  {t.respiration}
                 </span>
                 <span className="mt-0.5 block text-xs font-semibold text-[#23211b]">
                   {specimen.respiratorySystem}
@@ -590,7 +603,10 @@ export function AnatomyInspector() {
                   {(
                     [
                       ["Kingdom", specimen.taxonomy.kingdom],
-                      ["Phylum", specimen.taxonomy.phylum],
+                      [
+                        "Phylum",
+                        getPhylumLabel(specimen.taxonomy.phylum, language),
+                      ],
                       ["Class", specimen.taxonomy.class],
                       ["Order", specimen.taxonomy.order],
                       ["Family", specimen.taxonomy.family],
@@ -599,8 +615,8 @@ export function AnatomyInspector() {
                     ] as const
                   ).map(([rank, val]) => (
                     <tr key={rank}>
-                      <td className="w-24 bg-[#f7f4ec] px-3 py-1.5 font-mono text-[10px] text-[#7a7467]">
-                        {rank}
+                      <td className="w-28 bg-[#f7f4ec] px-3 py-1.5 font-mono text-[10px] text-[#7a7467]">
+                        {language === "bn" ? (RANK_BN[rank] ?? rank) : rank}
                       </td>
                       <td
                         className={`px-3 py-1.5 text-[#23211b] ${
@@ -620,7 +636,7 @@ export function AnatomyInspector() {
             {/* Diagnostic Traits */}
             <div className="space-y-1.5">
               <h3 className="px-1 text-[10px] font-bold tracking-widest text-[#8c8678] uppercase">
-                Key Diagnostic Traits
+                {t.diagnosticTraits}
               </h3>
               {specimen.diagnosticTraits.map((trait, idx) => (
                 <div
@@ -637,7 +653,7 @@ export function AnatomyInspector() {
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1">
                 <h3 className="text-[10px] font-bold tracking-widest text-[#8c8678] uppercase">
-                  3D Life Cycle ({specimen.metamorphosis})
+                  {t.lifeCycle3d} ({specimen.metamorphosis})
                 </h3>
                 {lifeStageIndex >= 0 && (
                   <button
@@ -645,7 +661,7 @@ export function AnatomyInspector() {
                     onClick={() => setLifeStageIndex(-1)}
                     className="text-[10px] font-bold text-[#cc6822] underline cursor-pointer"
                   >
-                    Return to Adult
+                    {t.returnAdult}
                   </button>
                 )}
               </div>
@@ -675,7 +691,7 @@ export function AnatomyInspector() {
                             : "bg-[#f5ebd9] text-[#8c4b14]"
                         }`}
                       >
-                        {isActiveStage ? "On 3D Bench" : stage.duration}
+                        {isActiveStage ? t.on3dBench : stage.duration}
                       </span>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[#6b6659]">
@@ -702,7 +718,7 @@ export function AnatomyInspector() {
                     : "text-[#6e695c] hover:text-[#23211b]"
                 }`}
               >
-                3D Part Exam
+                {t.partExamTab}
               </button>
               <button
                 type="button"
@@ -713,7 +729,7 @@ export function AnatomyInspector() {
                     : "text-[#6e695c] hover:text-[#23211b]"
                 }`}
               >
-                Taxonomic Key
+                {t.taxonomicKeyTab}
               </button>
             </div>
 
@@ -727,29 +743,26 @@ export function AnatomyInspector() {
                   </div>
                   {bestScore !== undefined && (
                     <span className="rounded-full bg-[#e8efd9] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#36441e]">
-                      Best: {bestScore}%
+                      {t.bestScore}: {bestScore}%
                     </span>
                   )}
                 </div>
                 <h3 className="mt-3 text-base font-bold text-[#23211b]">
-                  3D Practical Lab Exam
+                  {t.practicalExamTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-[#6b6659]">
-                  Labels will hide on the bench. Click directly on the 3D{" "}
-                  <strong className="text-[#23211b]">
-                    {specimen.commonName}
-                  </strong>{" "}
-                  to identify each requested anatomical structure.
+                  {t.practicalExamDesc}{" "}
+                  <strong className="text-[#23211b]">({specimenTitle})</strong>
                 </p>
 
                 {specimen.category !== "Cellular" && (
                   <label className="mt-3.5 flex cursor-pointer items-center justify-between rounded-xl border border-[#e6e0d3] bg-[#faf8f3] px-3 py-2">
                     <div>
                       <span className="block text-xs font-semibold text-[#23211b]">
-                        Include Internal Anatomy
+                        {t.includeInternal}
                       </span>
                       <span className="block text-[10px] text-[#7a7467]">
-                        Auto-enables X-Ray cutaway
+                        {t.includeInternalDesc}
                       </span>
                     </div>
                     <input
@@ -767,7 +780,7 @@ export function AnatomyInspector() {
                   <Award className="h-6 w-6" />
                 </div>
                 <h3 className="mt-3 text-lg font-bold text-[#23211b]">
-                  Exam Complete!
+                  {t.examComplete}
                 </h3>
                 <div className="my-3 rounded-2xl bg-[#faf8f3] py-3">
                   <div className="font-mono text-3xl font-bold text-[#4a5a2b]">
@@ -788,7 +801,7 @@ export function AnatomyInspector() {
                   onClick={endQuiz}
                   className="text-xs font-semibold text-[#6b6659] underline hover:text-[#23211b] cursor-pointer"
                 >
-                  Exit Practical Mode
+                  {t.exitPractical}
                 </button>
               </div>
             ) : (
@@ -878,7 +891,7 @@ export function AnatomyInspector() {
                   onClick={endQuiz}
                   className="w-full rounded-xl border border-[#e3ddd0] bg-white py-1.5 text-[11px] font-medium text-[#6b6659] hover:text-[#23211b] cursor-pointer"
                 >
-                  End Quiz
+                  {t.endQuiz}
                 </button>
               </div>
             )}
@@ -897,9 +910,7 @@ export function AnatomyInspector() {
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>
-                {quizState.completed
-                  ? "Retake Practical Exam"
-                  : "Start Practical Exam"}
+                {quizState.completed ? t.retakeExam : t.startExam}
               </span>
             </button>
           ) : (
@@ -915,8 +926,8 @@ export function AnatomyInspector() {
             >
               <span>
                 {quizState.currentIndex + 1 >= quizState.questionPartIds.length
-                  ? "View Final Score"
-                  : "Next Structure"}
+                  ? t.viewFinalScore
+                  : t.nextStructure}
               </span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -928,9 +939,7 @@ export function AnatomyInspector() {
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#cc6822] px-4 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#b55a1a] cursor-pointer"
           >
             <span>
-              {selectedPartIndex >= 0
-                ? "Next Anatomy Structure"
-                : "Start Guided Anatomy Tour"}
+              {selectedPartIndex >= 0 ? t.nextAnatomy : t.startTour}
             </span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>

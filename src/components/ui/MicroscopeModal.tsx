@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Microscope, SlidersHorizontal, X } from "lucide-react";
 import { getSpecimenById } from "@/data/insects";
+import { getSpecimenName, UI_TEXT } from "@/lib/i18n";
 import { useEntomologyStore } from "@/store/useEntomologyStore";
 
 type Objective = "4x" | "10x" | "40x" | "100x";
@@ -86,9 +87,11 @@ function getSlideForSpecimen(specimenId: string, phylum: string): HistologySlide
 }
 
 export function MicroscopeModal() {
+  const language = useEntomologyStore((s) => s.language);
   const open = useEntomologyStore((s) => s.microscopeOpen);
   const setOpen = useEntomologyStore((s) => s.setMicroscopeOpen);
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
+  const t = UI_TEXT[language];
 
   const [objective, setObjective] = useState<Objective>("40x");
   const [focusOffset, setFocusOffset] = useState(0); // 0 = sharp focal plane
@@ -357,7 +360,7 @@ export function MicroscopeModal() {
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#23211b]">
-                Compound Light Microscope · {specimen.commonName}
+                {t.microscopeTitle} · {getSpecimenName(specimen, language)}
               </h3>
               <p className="text-[11px] text-[#6e695c]">{slide.stain}</p>
             </div>
@@ -432,7 +435,7 @@ export function MicroscopeModal() {
                 <span className="flex items-center justify-between text-[10px] font-semibold text-[#6e695c]">
                   <span className="flex items-center gap-1">
                     <SlidersHorizontal className="h-3 w-3" />
-                    Fine Focus Knob
+                    {t.fineFocus}
                   </span>
                   <span className="font-mono">
                     {Math.abs(focusOffset) < 0.4 ? "Sharp" : "Soft"}
@@ -451,7 +454,7 @@ export function MicroscopeModal() {
 
               <label className="flex flex-col gap-1">
                 <span className="flex items-center justify-between text-[10px] font-semibold text-[#6e695c]">
-                  <span>Condenser Lamp</span>
+                  <span>{t.condenserLamp}</span>
                   <span className="font-mono">
                     {Math.round(illumination * 100)}%
                   </span>

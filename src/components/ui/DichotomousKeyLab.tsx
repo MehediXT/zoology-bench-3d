@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { getSpecimenById } from "@/data/insects";
+import { getPhylumLabel, getSpecimenName, UI_TEXT } from "@/lib/i18n";
 import { useEntomologyStore } from "@/store/useEntomologyStore";
 
 interface KeyChoice {
@@ -498,9 +499,11 @@ const MYSTERIES: MysteryChallenge[] = [
 ];
 
 export function DichotomousKeyLab() {
+  const language = useEntomologyStore((s) => s.language);
   const openSpecimenInLab = useEntomologyStore((s) => s.openSpecimenInLab);
   const recordMysterySolved = useEntomologyStore((s) => s.recordMysterySolved);
   const mysteriesSolved = useEntomologyStore((s) => s.mysteriesSolved);
+  const t = UI_TEXT[language];
 
   const [mysteryIndex, setMysteryIndex] = useState(0);
   const [nodeId, setNodeId] = useState("root");
@@ -548,15 +551,15 @@ export function DichotomousKeyLab() {
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-[#4a5a2b] uppercase">
             <Compass className="h-3.5 w-3.5" />
-            Mystery Specimen #{(mysteryIndex % MYSTERIES.length) + 1}
+            {t.mysteryTitle} #{(mysteryIndex % MYSTERIES.length) + 1}
           </span>
           <span className="rounded-full bg-[#e8efd9] px-2 py-0.5 font-mono text-[10px] font-bold text-[#36441e]">
-            Solved: {mysteriesSolved}
+            {t.solved}: {mysteriesSolved}
           </span>
         </div>
 
         <p className="mt-1.5 text-[11px] font-semibold text-[#23211b]">
-          Field Observations:
+          {t.fieldObs}:
         </p>
         <ul className="mt-1.5 space-y-1">
           {mystery.clues.map((clue, idx) => (
@@ -578,14 +581,14 @@ export function DichotomousKeyLab() {
             <CheckCircle2 className="h-5 w-5 text-[#4a5a2b]" />
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#4a5a2b]">
-                Specimen Identified!
+                {t.identified}
               </p>
               <h4 className="font-serif text-base font-bold text-[#23211b]">
-                {solvedSpecimen.commonName}
+                {getSpecimenName(solvedSpecimen, language)}
               </h4>
               <p className="font-serif text-xs italic text-[#4a5a2b]">
-                {solvedSpecimen.scientificName} · Phylum{" "}
-                {solvedSpecimen.taxonomy.phylum}
+                {solvedSpecimen.scientificName} ·{" "}
+                {getPhylumLabel(solvedSpecimen.taxonomy.phylum, language)}
               </p>
             </div>
           </div>
@@ -596,7 +599,7 @@ export function DichotomousKeyLab() {
               onClick={() => openSpecimenInLab(solvedSpecimen.id)}
               className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#4a5a2b] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#3a4821] cursor-pointer"
             >
-              <span>Inspect in 3D</span>
+              <span>{t.inspectIn3d}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
             <button
@@ -605,7 +608,7 @@ export function DichotomousKeyLab() {
               className="flex items-center justify-center gap-1 rounded-xl border border-[#c8d8b2] bg-white px-3 py-2 text-xs font-bold text-[#36441e] transition hover:bg-[#faf8f3] cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Next</span>
+              <span>{t.nextBtn}</span>
             </button>
           </div>
         </div>
@@ -613,7 +616,7 @@ export function DichotomousKeyLab() {
         <div className="rounded-2xl border border-[#e3dccd] bg-white p-3.5">
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#cc6822]">
             <GitFork className="h-3.5 w-3.5" />
-            Couplet {node.stepNumber}
+            {t.couplet} {node.stepNumber}
           </div>
           <p className="mt-1 text-xs font-bold text-[#23211b]">
             {node.question}
@@ -655,14 +658,14 @@ export function DichotomousKeyLab() {
           <div className="mb-1.5 flex items-center justify-between">
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8c8678]">
               <HelpCircle className="h-3 w-3" />
-              Taxonomic Key Path
+              {t.keyPath}
             </span>
             <button
               type="button"
               onClick={nextMystery}
               className="text-[10px] font-semibold text-[#6e695c] underline hover:text-[#23211b] cursor-pointer"
             >
-              Skip Specimen
+              {t.skipSpecimen}
             </button>
           </div>
           <ol className="space-y-1 text-[10px] leading-relaxed text-[#544f44]">

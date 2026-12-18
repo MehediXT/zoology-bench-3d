@@ -7,6 +7,7 @@ import {
   Columns2,
   GitBranch,
   GraduationCap,
+  Languages,
   Layers,
   Leaf,
   Microscope,
@@ -14,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { ALL_SPECIMENS, getSpecimenById } from "@/data/insects";
+import { getSpecimenName, UI_TEXT } from "@/lib/i18n";
 import { ViewportCanvas } from "@/components/canvas/ViewportCanvas";
 import { SpecimenCatalog } from "@/components/ui/SpecimenCatalog";
 import { ViewportHud } from "@/components/ui/ViewportHud";
@@ -31,6 +33,7 @@ export function EntomologyWorkspace() {
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const language = useEntomologyStore((s) => s.language);
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
   const workspaceMode = useEntomologyStore((s) => s.workspaceMode);
   const activeInspectorTab = useEntomologyStore((s) => s.activeInspectorTab);
@@ -38,6 +41,7 @@ export function EntomologyWorkspace() {
   const customGlbName = useEntomologyStore((s) => s.customGlbName);
 
   const hydrateMastery = useEntomologyStore((s) => s.hydrateMastery);
+  const toggleLanguage = useEntomologyStore((s) => s.toggleLanguage);
   const setWorkspaceMode = useEntomologyStore((s) => s.setWorkspaceMode);
   const setActiveInspectorTab = useEntomologyStore(
     (s) => s.setActiveInspectorTab
@@ -49,6 +53,12 @@ export function EntomologyWorkspace() {
   }, [hydrateMastery]);
 
   const specimen = getSpecimenById(selectedInsectId);
+  const t = UI_TEXT[language];
+  const specimenTitle = getSpecimenName(specimen, language);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const handleGlbUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -68,7 +78,7 @@ export function EntomologyWorkspace() {
   }[] = [
     {
       id: "bench",
-      label: "Workbench",
+      label: t.navWorkbench,
       icon: <Microscope className="h-3.5 w-3.5" />,
       active: workspaceMode === "lab" && activeInspectorTab !== "quiz",
       onClick: () => {
@@ -78,28 +88,28 @@ export function EntomologyWorkspace() {
     },
     {
       id: "compare",
-      label: "Compare",
+      label: t.navCompare,
       icon: <Columns2 className="h-3.5 w-3.5" />,
       active: workspaceMode === "compare",
       onClick: () => setWorkspaceMode("compare"),
     },
     {
       id: "levels",
-      label: "Levels of Life",
+      label: t.navLevels,
       icon: <Layers className="h-3.5 w-3.5" />,
       active: workspaceMode === "levels",
       onClick: () => setWorkspaceMode("levels"),
     },
     {
       id: "phylogeny",
-      label: "Phylogeny",
+      label: t.navPhylogeny,
       icon: <GitBranch className="h-3.5 w-3.5" />,
       active: workspaceMode === "phylogeny",
       onClick: () => setWorkspaceMode("phylogeny"),
     },
     {
       id: "quiz",
-      label: "Quiz Lab",
+      label: t.navQuiz,
       icon: <GraduationCap className="h-3.5 w-3.5" />,
       active: workspaceMode === "lab" && activeInspectorTab === "quiz",
       onClick: () => {
@@ -133,14 +143,14 @@ export function EntomologyWorkspace() {
               <Leaf className="h-4 w-4" />
             </div>
             <span className="text-sm font-extrabold tracking-tight text-[#23211b]">
-              Zoology Bench
+              {t.brand}
             </span>
           </div>
           <span className="hidden h-4 w-px bg-[#d6cfc0] xl:block" />
           <span className="hidden font-serif text-xs italic text-[#6e695c] xl:block">
             {customGlbName
               ? `Custom Model: ${customGlbName}`
-              : `${specimen.commonName} (${specimen.scientificName})`}
+              : `${specimenTitle} (${specimen.scientificName})`}
           </span>
         </div>
 
@@ -163,8 +173,24 @@ export function EntomologyWorkspace() {
           ))}
         </nav>
 
-        {/* Right Custom .glb Upload + Mastery Counter + Mobile Study Trigger */}
-        <div className="flex items-center gap-2">
+        {/* Right Language Toggle + Custom .glb Upload + Mastery Counter + Mobile Study Trigger */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            title="Switch between English and Bangla (বাংলা)"
+            className="flex items-center gap-1 rounded-full border border-[#dfd8c8] bg-[#faf8f3] px-2.5 py-1 text-[11px] font-bold text-[#23211b] shadow-2xs transition hover:border-[#4a5a2b] cursor-pointer"
+          >
+            <Languages className="h-3.5 w-3.5 text-[#4a5a2b]" />
+            <span className={language === "en" ? "text-[#4a5a2b]" : "text-[#8c8678]"}>
+              EN
+            </span>
+            <span className="text-[#cfc7b6]">/</span>
+            <span className={language === "bn" ? "text-[#cc6822]" : "text-[#8c8678]"}>
+              বাংলা
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -172,7 +198,7 @@ export function EntomologyWorkspace() {
             className="hidden items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1 text-[11px] font-semibold text-[#3f3c33] shadow-2xs transition hover:border-[#4a5a2b] hover:text-[#4a5a2b] cursor-pointer md:flex"
           >
             <Upload className="h-3 w-3 text-[#cc6822]" />
-            <span>Import .glb</span>
+            <span>{t.importGlb}</span>
           </button>
 
           <div
@@ -181,7 +207,7 @@ export function EntomologyWorkspace() {
           >
             <Award className="h-3.5 w-3.5 text-[#cc6822]" />
             <span className="font-mono">{studiedPartIds.length}</span>
-            <span className="text-[#6e695c]">Studied</span>
+            <span className="text-[#6e695c]">{t.studied}</span>
           </div>
 
           {workspaceMode === "lab" && (
@@ -191,7 +217,7 @@ export function EntomologyWorkspace() {
               className="flex items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#23211b] shadow-2xs cursor-pointer lg:hidden"
             >
               <BookOpen className="h-3.5 w-3.5 text-[#4a5a2b]" />
-              <span>Study Guide</span>
+              <span>{t.studyGuide}</span>
             </button>
           )}
         </div>

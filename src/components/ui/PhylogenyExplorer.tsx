@@ -8,9 +8,12 @@ import {
   WILDLIFE_CASE_STUDIES,
 } from "@/data/insects";
 import { useEntomologyStore } from "@/store/useEntomologyStore";
+import { getPhylumLabel, UI_TEXT } from "@/lib/i18n";
 
 export function PhylogenyExplorer() {
+  const language = useEntomologyStore((s) => s.language);
   const openSpecimenInLab = useEntomologyStore((s) => s.openSpecimenInLab);
+  const t = UI_TEXT[language];
 
   return (
     <div className="h-full w-full overflow-y-auto bg-[#faf8f3] p-5 text-[#23211b] lg:p-8">
@@ -21,16 +24,14 @@ export function PhylogenyExplorer() {
             <div className="flex items-center gap-2 text-emerald-800">
               <GitBranch className="h-4 w-4" />
               <span className="font-mono text-xs font-bold tracking-widest uppercase">
-                Kingdom Animalia · Evolutionary Body Plans
+                {t.phylogenyKicker}
               </span>
             </div>
             <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-              Comparative Zoology &amp; Phylogeny Matrix
+              {t.phylogenyTitle}
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-stone-600 sm:text-sm">
-              Compare germ layers, symmetry, coelom architecture, skeletons,
-              circulation, and nervous systems across the major animal
-              phyla—then jump straight into any 3D natural specimen.
+              {t.phylogenySubtitle}
             </p>
           </div>
           <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 font-mono text-xs font-semibold text-stone-700 shadow-2xs">
@@ -100,7 +101,7 @@ export function PhylogenyExplorer() {
                   <ArrowUpRight className="h-3.5 w-3.5 text-stone-400 transition group-hover:text-emerald-700" />
                 </div>
                 <h3 className="mt-1.5 font-serif text-base font-bold text-stone-900">
-                  {node.phylum}
+                  {getPhylumLabel(node.phylum, language)}
                 </h3>
                 <p className="text-[11px] font-semibold text-stone-700">
                   {node.title}
@@ -111,7 +112,7 @@ export function PhylogenyExplorer() {
               </div>
               <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-800">
                 <Microscope className="h-3 w-3" />
-                <span>Inspect 3D Model</span>
+                <span>{t.inspect3d}</span>
               </div>
             </button>
           ))}

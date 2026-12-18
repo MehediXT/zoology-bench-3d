@@ -16,10 +16,19 @@ import {
   PHYLA_COMPARISON,
 } from "@/data/insects";
 import { useEntomologyStore } from "@/store/useEntomologyStore";
+import {
+  getPhylumLabel,
+  getSpecimenName,
+  LEVEL_NAMES_BN,
+  PHYLUM_BN,
+  UI_TEXT,
+} from "@/lib/i18n";
 
 export function LevelsOfLifeExplorer() {
   const [selectedLevel, setSelectedLevel] = useState(LEVELS_OF_LIFE[2]);
+  const language = useEntomologyStore((s) => s.language);
   const openSpecimenInLab = useEntomologyStore((s) => s.openSpecimenInLab);
+  const t = UI_TEXT[language];
 
   const linkedSpecimen = selectedLevel.linkedSpecimenId
     ? getSpecimenById(selectedLevel.linkedSpecimenId)
@@ -33,16 +42,13 @@ export function LevelsOfLifeExplorer() {
           <div className="flex items-center gap-2 text-[#4a5a2b]">
             <Layers className="h-4 w-4" />
             <span className="font-mono text-[11px] font-bold tracking-widest uppercase">
-              Biological Hierarchy · 12 Scales
+              {t.levelsKicker}
             </span>
           </div>
           <h2 className="mt-1 text-xl font-bold tracking-tight text-[#23211b]">
-            All Levels of Life
+            {t.levelsTitle}
           </h2>
-          <p className="mt-0.5 text-xs text-[#6e695c]">
-            Explore nature from subatomic biochemistry (10⁻¹⁰ m) all the way up
-            to Earth&apos;s biosphere (10⁷ m).
-          </p>
+          <p className="mt-0.5 text-xs text-[#6e695c]">{t.levelsSubtitle}</p>
         </div>
 
         <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
@@ -70,7 +76,9 @@ export function LevelsOfLifeExplorer() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-xs font-bold">
-                      {lvl.name}
+                      {language === "bn"
+                        ? (LEVEL_NAMES_BN[lvl.level]?.name ?? lvl.name)
+                        : lvl.name}
                     </span>
                     <span
                       className={`shrink-0 font-mono text-[10px] ${
@@ -85,7 +93,10 @@ export function LevelsOfLifeExplorer() {
                       active ? "text-[#e5ebd7]" : "text-[#6e695c]"
                     }`}
                   >
-                    {lvl.scientificDomain}
+                    {language === "bn"
+                      ? (LEVEL_NAMES_BN[lvl.level]?.domain ??
+                        lvl.scientificDomain)
+                      : lvl.scientificDomain}
                   </p>
                 </div>
               </button>
@@ -204,13 +215,13 @@ export function LevelsOfLifeExplorer() {
                   Connected 3D Natural Specimen
                 </div>
                 <h4 className="mt-1 font-serif text-lg font-bold text-stone-900">
-                  {linkedSpecimen.commonName}{" "}
+                  {getSpecimenName(linkedSpecimen, language)}{" "}
                   <span className="text-sm font-normal italic text-stone-600">
                     ({linkedSpecimen.scientificName})
                   </span>
                 </h4>
                 <p className="mt-0.5 text-xs text-stone-600">
-                  Phylum {linkedSpecimen.taxonomy.phylum} ·{" "}
+                  {getPhylumLabel(linkedSpecimen.taxonomy.phylum, language)} ·{" "}
                   {linkedSpecimen.taxonomy.class} ·{" "}
                   {linkedSpecimen.parts.length} interactive 3D structures
                 </p>
@@ -220,7 +231,7 @@ export function LevelsOfLifeExplorer() {
                 onClick={() => openSpecimenInLab(linkedSpecimen.id)}
                 className="flex shrink-0 items-center gap-2 rounded-2xl bg-[#cc6822] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#b55a1a] cursor-pointer"
               >
-                <span>Open on 3D Bench</span>
+                <span>{t.openOnBench}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -234,7 +245,7 @@ export function LevelsOfLifeExplorer() {
                   Kingdom Animalia · Grades of Organization
                 </span>
                 <h4 className="mt-0.5 text-base font-bold text-[#23211b]">
-                  All 9 Major Animal Phyla &amp; Key Identifying Characteristics
+                  {t.phylaTableTitle}
                 </h4>
               </div>
               <span className="rounded-full bg-[#eef4e4] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#4a5a2b]">
@@ -261,17 +272,25 @@ export function LevelsOfLifeExplorer() {
                       </td>
                       <td className="px-3 py-2.5 align-top">
                         <div className="font-bold text-[#23211b]">
-                          {row.phylum}
+                          {language === "bn"
+                            ? (PHYLUM_BN[row.phylum]?.name ?? row.phylum)
+                            : row.phylum}
                         </div>
                         <span className="mt-0.5 inline-block rounded bg-[#eef4e4] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#4a5a2b]">
                           {row.gradeOfOrganization}
                         </span>
                       </td>
                       <td className="px-3 py-2.5 align-top leading-relaxed text-[#4b473e]">
-                        {row.keyIdentifyingCharacteristics}
+                        {language === "bn"
+                          ? (PHYLUM_BN[row.phylum]?.traits ??
+                            row.keyIdentifyingCharacteristics)
+                          : row.keyIdentifyingCharacteristics}
                       </td>
                       <td className="px-3 py-2.5 align-top font-serif text-[11px] italic text-[#5e594d]">
-                        {row.commonExamples}
+                        {language === "bn"
+                          ? (PHYLUM_BN[row.phylum]?.examples ??
+                            row.commonExamples)
+                          : row.commonExamples}
                       </td>
                       <td className="px-3 py-2.5 text-right align-top">
                         {row.featuredSpecimenId && (

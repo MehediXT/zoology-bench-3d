@@ -18,6 +18,7 @@ A production-ready interactive 3D WebGL Zoology & Entomology studio built with *
 - **Compound Light Microscope (`4x/10x/40x/100x`) & Web Audio Bioacoustics**: Procedural brightfield histology slides with fine-focus blur & condenser brightness, plus browser-synthesized wingbeats, cicada tymbal choruses, stridulation, frog calls, and comparative heartbeats.
 - **3D Practical Lab Exam & Interactive Dichotomous Taxonomic Key**: Identify structures directly on 3D specimens or trace mystery specimens across all 9 animal phyla using classic binary couplets, with `localStorage`-persisted student mastery and **1-Click Printable Illustrated PDF Lab Worksheet Export**.
 - **Custom `.glb` Specimen Importer**: Upload any local `.glb` / `.gltf` 3D specimen directly onto the sunlit cork workbench with automatic scale & bounding-box normalization.
+- **Bilingual English & Bangla (`EN / বাংলা`) Support**: Instant top-bar language toggle with `Noto Sans Bengali` typography covering navigation, all 26 species names, all 9 animal phyla & textbook identifying characteristics, all 12 Levels of Life, dissection controls, comparative studio, microscope, and quiz lab.
 - **All 12 Levels of Life & Comparative Phylogeny**: Interactive 12-scale biological hierarchy ($10^{-10}\text{ m}$ to $10^7\text{ m}$), complete 9-phylum comparison matrix, and applied wildlife physiology case studies.
 
 ## Getting Started
