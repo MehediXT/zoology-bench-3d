@@ -29,6 +29,10 @@ export const SPECIMEN_NAMES_BN: Record<string, string> = {
   "fasciola-hepatica": "যকৃত কৃমি (ফ্যাসিওলা)",
   "ascaris-lumbricoides": "গোলকৃমি (অ্যাস্কারিস)",
   "metaphire-posthuma": "কেঁচো (মেটাফায়ার)",
+  "panthera-tigris": "রয়েল বেঙ্গল টাইগার",
+  "ophiophagus-hannah": "রাজ গোখরা (কিং কোবরা)",
+  "tursiops-truncatus": "বটলনোজ ডলফিন",
+  "macrobrachium-rosenbergii": "গলদা চিংড়ি (মিঠাপানির)",
 };
 
 export const PHYLUM_BN: Record<
@@ -88,18 +92,22 @@ export const PHYLUM_BN: Record<
 };
 
 export const LEVEL_NAMES_BN: Record<number, { name: string; domain: string }> = {
-  1: { name: "পরমাণু ও উপপারমাণবিক কণা", domain: "কোয়ান্টাম জৈব-রসায়ন" },
-  2: { name: "জৈব অণু ও ম্যাক্রোমলিকিউল", domain: "আণবিক জীববিজ্ঞান" },
-  3: { name: "কোষীয় অঙ্গাণু", domain: "অতি-আণবিক কোষতত্ত্ব" },
-  4: { name: "কোষ (জীবনের মূল একক)", domain: "কোষবিদ্যা (Cytology)" },
-  5: { name: "টিস্যু বা কলা", domain: "কলাবিদ্যা (Histology)" },
-  6: { name: "অঙ্গ (Organs)", domain: "অঙ্গসংস্থানবিদ্যা" },
-  7: { name: "অঙ্গতন্ত্র (Organ Systems)", domain: "শারীরবৃত্ত (Physiology)" },
-  8: { name: "জীবদেহ (Organism)", domain: "প্রাণিবিদ্যা (Zoology)" },
-  9: { name: "পপুলেশন (Population)", domain: "পপুলেশন বাস্তুবিদ্যা" },
-  10: { name: "কমিউনিটি (Community)", domain: "কমিউনিটি বাস্তুবিদ্যা" },
-  11: { name: "বাস্তুতন্ত্র (Ecosystem)", domain: "বাস্তুতন্ত্র বিজ্ঞান" },
-  12: { name: "জীবমণ্ডল (Biosphere)", domain: "পৃথিবী ও জীবমণ্ডল বিজ্ঞান" },
+  1: { name: "উপপারমাণবিক কণা", domain: "কোয়ান্টাম জৈব-পদার্থবিদ্যা" },
+  2: { name: "পরমাণু (জৈব মৌল)", domain: "জৈব-অজৈব রসায়ন" },
+  3: { name: "সরল অণু ও মেটাবোলাইট", domain: "বিপাকীয় জৈব-রসায়ন" },
+  4: { name: "জৈব অণু ও ম্যাক্রোমলিকিউল", domain: "আণবিক প্রাণিবিজ্ঞান" },
+  5: { name: "কোষীয় অঙ্গাণু", domain: "কোষীয় অতিগঠন" },
+  6: { name: "কোষ (জীবনের মূল একক)", domain: "কোষবিদ্যা (Cytology)" },
+  7: { name: "টিস্যু বা কলা", domain: "কলাবিদ্যা (Histology)" },
+  8: { name: "অঙ্গ (Organs)", domain: "কার্যকরী অঙ্গসংস্থানবিদ্যা" },
+  9: { name: "অঙ্গতন্ত্র (Organ Systems)", domain: "তুলনামূলক শারীরবৃত্ত" },
+  10: { name: "জীবদেহ (Organism)", domain: "প্রাণিবিদ্যা (Zoology)" },
+  11: { name: "পপুলেশন ও সুপারঅর্গানিজম", domain: "পপুলেশন ও আচরণবিজ্ঞান" },
+  12: { name: "জৈব কমিউনিটি", domain: "কমিউনিটি বাস্তুবিদ্যা" },
+  13: { name: "বাস্তুতন্ত্র (Ecosystem)", domain: "বাস্তুতন্ত্র বিজ্ঞান" },
+  14: { name: "ল্যান্ডস্কেপ ও ইকোরিজিয়ন", domain: "সংরক্ষণ বাস্তুবিদ্যা" },
+  15: { name: "বায়োম (Biome)", domain: "জীবভূগোল (Biogeography)" },
+  16: { name: "জীবমণ্ডল (Biosphere)", domain: "বৈশ্বিক জীববৈচিত্র্য বিজ্ঞান" },
 };
 
 export const CATEGORY_BN: Record<SpecimenCategory | "All", string> = {
@@ -226,10 +234,10 @@ export const UI_TEXT = {
     openOnBench: "Open on Bench",
     compareMatrixTitle: "Diagnostic Morphological & Physiological Matrix",
     traitCol: "Biological Trait",
-    levelsKicker: "Biological Hierarchy · 12 Scales",
-    levelsTitle: "All Levels of Life",
+    levelsKicker: "Biological Hierarchy · 16 Scales",
+    levelsTitle: "All 16 Levels of Life",
     levelsSubtitle:
-      "Explore nature from subatomic biochemistry (10⁻¹⁰ m) all the way up to Earth's biosphere (10⁷ m).",
+      "Explore nature from subatomic particles (10⁻¹⁵ m) all the way up to Earth's planetary biosphere (10⁷ m).",
     phylogenyKicker: "Kingdom Animalia · Evolutionary Body Plans",
     phylogenyTitle: "Comparative Zoology & Phylogeny Matrix",
     phylogenySubtitle:
@@ -329,10 +337,10 @@ export const UI_TEXT = {
     openOnBench: "বেঞ্চে খুলুন",
     compareMatrixTitle: "তুলনামূলক অঙ্গসংস্থান ও শারীরবৃত্তীয় ছক",
     traitCol: "জৈবিক বৈশিষ্ট্য",
-    levelsKicker: "জৈবিক ক্রমবিন্যাস · ১২টি স্তর",
-    levelsTitle: "জীবনের সকল স্তর",
+    levelsKicker: "জৈবিক ক্রমবিন্যাস · ১৬টি স্তর",
+    levelsTitle: "জীবনের ১৬টি স্তর",
     levelsSubtitle:
-      "পরমাণু ও জৈব-রসায়ন (10⁻¹⁰ মি.) থেকে শুরু করে পৃথিবীর জীবমণ্ডল (10⁷ মি.) পর্যন্ত প্রকৃতির স্তরবিন্যাস।",
+      "উপপারমাণবিক কণা (10⁻¹⁵ মি.) থেকে শুরু করে পৃথিবীর জীবমণ্ডল (10⁷ মি.) পর্যন্ত প্রকৃতির স্তরবিন্যাস।",
     phylogenyKicker: "প্রাণিজগৎ (Animalia) · বিবর্তনীয় শ্রেণিবিন্যাস",
     phylogenyTitle: "তুলনামূলক প্রাণিবিদ্যা ও ৯টি প্রধান পর্ব",
     phylogenySubtitle:

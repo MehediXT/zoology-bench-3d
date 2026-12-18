@@ -11,6 +11,7 @@ export type MetamorphosisType =
   | "Hemimetabolous"
   | "Ametabolous / Direct"
   | "Amphibian Metamorphosis"
+  | "Crustacean Larval Cycle"
   | "Planula-Medusa Cycle"
   | "Mitotic Cell Cycle";
 

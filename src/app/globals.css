@@ -117,6 +117,19 @@ input[type="range"]::-moz-range-thumb {
   );
 }
 
+@keyframes ecg-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ecg-trace {
+  animation: ecg-scroll 2.4s linear infinite;
+}
+
 /* Soft warm linen scrollbars */
 * {
   scrollbar-width: thin;

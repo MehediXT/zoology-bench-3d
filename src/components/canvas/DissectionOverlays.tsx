@@ -130,7 +130,8 @@ export function CirculatoryFlowParticles({
   const palette = useMemo(() => {
     if (
       specimen.id === "octopus-vulgaris" ||
-      specimen.id === "pandinus-imperator"
+      specimen.id === "pandinus-imperator" ||
+      specimen.id === "macrobrachium-rosenbergii"
     ) {
       // Copper-based hemocyanin: pale translucent grey-indigo (deoxygenated) -> vivid sapphire blue (oxygenated)
       return {
@@ -174,7 +175,7 @@ export function CirculatoryFlowParticles({
   const circuits = useMemo<VascularCircuit[]>(() => {
     const id = specimen.id;
 
-    if (id === "ursus-arctos") {
+    if (id === "ursus-arctos" || id === "panthera-tigris") {
       return [
         // 1. Systemic Body & Renal Loop: Left Ventricle -> Aortic Arch -> Dorsal Aorta -> Viscera/Kidneys -> Inferior Vena Cava -> Right Atrium
         {
@@ -484,6 +485,123 @@ export function CirculatoryFlowParticles({
           pulsatility: 1.2,
         },
       ];
+    }
+
+    if (id === "ophiophagus-hannah") {
+      return [
+        // Elongated serpentine systemic loop following the raised hood & S-coils
+        {
+          curve: makeCurve([
+            [0, 0.48, 0.36],
+            [0, 0.85, 0.56],
+            [0, 1.12, 0.72],
+            [-0.03, 0.78, 0.5],
+            [0.16, -0.12, 0.18],
+            [0.68, -0.34, -0.14],
+            [0.36, -0.38, -0.82],
+            [-0.45, -0.38, -0.84],
+            [-0.42, -0.4, -0.78],
+            [0.32, -0.4, -0.76],
+            [0.64, -0.36, -0.12],
+            [0.14, -0.14, 0.16],
+          ]),
+          weight: 0.65,
+          speed: 0.22,
+          lumenRadius: 0.011,
+          oxyRange: [0.0, 0.54],
+          pulsatility: 1.25,
+        },
+        // Asymmetric single elongated right lung oxygenation circuit
+        {
+          curve: makeCurve([
+            [0, 0.48, 0.36],
+            [0.08, 0.16, 0.28],
+            [0.45, -0.26, 0.04],
+            [0.64, -0.35, -0.35],
+            [0.36, -0.32, -0.18],
+            [0.05, 0.22, 0.26],
+          ]),
+          weight: 0.35,
+          speed: 0.3,
+          lumenRadius: 0.012,
+          oxyRange: [0.42, 0.96],
+          pulsatility: 1.05,
+        },
+      ];
+    }
+
+    if (id === "tursiops-truncatus") {
+      return [
+        // Cetacean systemic body loop (Aortic arch -> dorsal aorta -> flukes/viscera -> vena cava)
+        {
+          curve: makeCurve([
+            [0.03, 0.18, 0.56],
+            [0.02, 0.32, 0.42],
+            [0.01, 0.3, -0.35],
+            [0, 0.16, -1.45],
+            [-0.05, 0.08, -1.35],
+            [-0.06, 0.12, -0.3],
+            [-0.05, 0.18, 0.54],
+          ]),
+          weight: 0.48,
+          speed: 0.28,
+          lumenRadius: 0.015,
+          oxyRange: [0.0, 0.52],
+          pulsatility: 1.4,
+        },
+        // Cranial carotid perfusion to enlarged dolphin neocortex
+        {
+          curve: makeCurve([
+            [0.02, 0.32, 0.48],
+            [0.02, 0.36, 0.85],
+            [0.02, 0.4, 1.12],
+            [-0.04, 0.36, 1.06],
+            [-0.05, 0.26, 0.72],
+            [-0.05, 0.18, 0.54],
+          ]),
+          weight: 0.2,
+          speed: 0.36,
+          lumenRadius: 0.01,
+          oxyRange: [0.0, 0.48],
+          pulsatility: 1.35,
+        },
+        // Bilateral pulmonary lung oxygenation loops
+        ...([-1, 1] as const).map((side) => ({
+          curve: makeCurve([
+            [-0.03, 0.18, 0.54],
+            [side * 0.16, 0.24, 0.42],
+            [side * 0.2, 0.22, 0.2],
+            [side * 0.12, 0.18, 0.38],
+            [0.04, 0.16, 0.54],
+          ]),
+          weight: 0.16,
+          speed: 0.4,
+          lumenRadius: 0.012,
+          oxyRange: [0.44, 0.96] as [number, number],
+          pulsatility: 1.1,
+        })),
+      ];
+    }
+
+    if (id === "macrobrachium-rosenbergii") {
+      return ([-1, 1] as const).map((side) => ({
+        // Dorsal pericardial heart -> anterior/posterior aortas -> ventral sinus -> feathery gills (oxygenates blue!) -> heart ostia
+        curve: makeCurve([
+          [0, 0.32, 0.28],
+          [0, 0.3, 0.88],
+          [side * 0.14, 0.12, 0.65],
+          [side * 0.1, 0.14, -0.55],
+          [0, 0.08, -1.55],
+          [side * 0.14, 0.1, -0.35],
+          [side * 0.24, 0.16, 0.26], // Branchiostegite gills oxygenation!
+          [side * 0.2, 0.24, 0.46],
+        ]),
+        weight: 0.5,
+        speed: 0.3,
+        lumenRadius: 0.013,
+        oxyRange: [0.72, 0.42] as [number, number],
+        pulsatility: 1.25,
+      }));
     }
 
     if (id === "asterias-rubens") {

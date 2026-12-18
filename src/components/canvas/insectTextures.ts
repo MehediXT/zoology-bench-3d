@@ -1514,3 +1514,225 @@ export function createOrganAlbedoTexture(
   tex.needsUpdate = true;
   return tex;
 }
+
+/**
+ * Royal Bengal Tiger tawny-ochre pelage with irregular vertical black stripes and creamy belly.
+ */
+export function createTigerFurTexture(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const rand = makeRand(7701);
+    const base = ctx.createLinearGradient(0, 0, w, 0);
+    base.addColorStop(0, "#d46c1c");
+    base.addColorStop(0.28, "#e38226");
+    base.addColorStop(0.5, "#f4e6d0"); // creamy ventral belly
+    base.addColorStop(0.72, "#e38226");
+    base.addColorStop(1, "#d46c1c");
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+
+    // Organic tapered irregular black vertical tiger stripes wrapping flanks & dorsum
+    for (let i = 0; i < 16; i++) {
+      const yBase = (i / 16) * h + (rand() - 0.5) * 14;
+      const thick = 8 + rand() * 14;
+      ctx.fillStyle = "#191512";
+      // Left & right dorsal bands stopping before creamy belly
+      for (const side of [0, 1]) {
+        ctx.beginPath();
+        const x0 = side === 0 ? 0 : w;
+        const xTip = side === 0 ? w * (0.34 + rand() * 0.1) : w * (0.66 - rand() * 0.1);
+        ctx.moveTo(x0, yBase - thick * 0.5);
+        ctx.quadraticCurveTo(
+          (x0 + xTip) * 0.5,
+          yBase + (rand() - 0.5) * 26,
+          xTip,
+          yBase + (rand() - 0.5) * 14
+        );
+        ctx.quadraticCurveTo(
+          (x0 + xTip) * 0.5,
+          yBase + thick + (rand() - 0.5) * 22,
+          x0,
+          yBase + thick * 0.5
+        );
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Fine directional fur grain strokes
+    for (let i = 0; i < 3200; i++) {
+      const x = rand() * w;
+      const y = rand() * h;
+      ctx.strokeStyle =
+        rand() > 0.5 ? "rgba(255,232,190,0.14)" : "rgba(24,14,8,0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rand() - 0.5) * 4, y + 7 + rand() * 7);
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * King Cobra imbricate olive-bronze keratin diamond scales with pale cream chevron bands.
+ */
+export function createCobraScaleTexture(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.fillStyle = "#565a34";
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle pale golden chevron bands along the snake's length
+    for (let b = 0; b < 14; b++) {
+      const y = (b / 14) * h;
+      ctx.fillStyle = "rgba(222, 206, 148, 0.34)";
+      ctx.fillRect(0, y, w, 10);
+    }
+
+    // Overlapping diamond keratin scales
+    const cols = 24;
+    const rows = 32;
+    const cw = w / cols;
+    const ch = h / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cx = (c + (r % 2 === 0 ? 0 : 0.5)) * cw;
+        const cy = r * ch;
+        ctx.fillStyle =
+          (r + c) % 3 === 0
+            ? "rgba(62, 66, 36, 0.65)"
+            : "rgba(96, 98, 54, 0.55)";
+        ctx.strokeStyle = "rgba(26, 28, 16, 0.55)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - ch * 0.55);
+        ctx.lineTo(cx + cw * 0.52, cy);
+        ctx.lineTo(cx, cy + ch * 0.55);
+        ctx.lineTo(cx - cw * 0.52, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 6);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Bottlenose Dolphin sleek countershaded slate-blue dorsal skin fading to pearl-silver ventrum.
+ */
+export function createDolphinSkinTexture(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const rand = makeRand(8802);
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "#506478");
+    grad.addColorStop(0.24, "#6c8194");
+    grad.addColorStop(0.45, "#cfd9e2");
+    grad.addColorStop(0.55, "#dde5ec");
+    grad.addColorStop(0.76, "#6c8194");
+    grad.addColorStop(1, "#506478");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle organic marine mottling & delicate hydrodynamic rake marks
+    for (let i = 0; i < 380; i++) {
+      ctx.fillStyle =
+        rand() > 0.5 ? "rgba(255,255,255,0.06)" : "rgba(30,45,62,0.07)";
+      ctx.beginPath();
+      ctx.ellipse(
+        rand() * w,
+        rand() * h,
+        6 + rand() * 18,
+        3 + rand() * 8,
+        rand() * Math.PI,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Giant Freshwater Prawn (Macrobrachium rosenbergii) iridescent teal-blue & amber mottled calcified carapace.
+ */
+export function createPrawnShellTexture(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const rand = makeRand(8903);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#245c72");
+    grad.addColorStop(0.45, "#3a7f8c");
+    grad.addColorStop(0.78, "#588b82");
+    grad.addColorStop(1, "#847858");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle dark segmental bands + iridescent mineral speckles
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = "rgba(18, 42, 58, 0.28)";
+      ctx.fillRect(0, i * 84 + 34, w, 12);
+    }
+    for (let i = 0; i < 1200; i++) {
+      ctx.fillStyle =
+        rand() > 0.6
+          ? "rgba(125, 220, 232, 0.22)"
+          : rand() > 0.3
+            ? "rgba(232, 188, 102, 0.18)"
+            : "rgba(18, 36, 48, 0.25)";
+      ctx.beginPath();
+      ctx.arc(rand() * w, rand() * h, 1 + rand() * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}

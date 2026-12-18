@@ -39,20 +39,44 @@ interface ComparePreset {
 
 const COMPARE_PRESETS: ComparePreset[] = [
   {
+    label: "Shark vs. Dolphin",
+    tag: "Convergent Evolution",
+    leftId: "carcharodon-carcharias",
+    rightId: "tursiops-truncatus",
+    highlight:
+      "Classic convergent marine evolution: Shark (cartilage, gills, 2-chamber heart, VERTICAL tail fin) vs. Dolphin (mammal bone, blowhole lungs, 4-chamber heart, HORIZONTAL tail flukes).",
+  },
+  {
+    label: "Honey Bee vs. Prawn",
+    tag: "Insecta vs. Crustacea",
+    leftId: "apis-mellifera",
+    rightId: "macrobrachium-rosenbergii",
+    highlight:
+      "6 legs + 1 pair antennae + tracheae + golden hemolymph vs. 10 legs (Decapoda) + 2 pairs antennae + gills + blue copper hemocyanin.",
+  },
+  {
+    label: "Bengal Tiger vs. Brown Bear",
+    tag: "Digitigrade vs. Plantigrade",
+    leftId: "panthera-tigris",
+    rightId: "ursus-arctos",
+    highlight:
+      "Obligate felid hyper-carnivore (digitigrade toes, retractable claws, short gut) vs. omnivorous ursid (plantigrade soles, shoulder hump, 8 bpm winter hibernation).",
+  },
+  {
+    label: "King Cobra vs. Sea Turtle",
+    tag: "Squamata vs. Testudines",
+    leftId: "ophiophagus-hannah",
+    rightId: "chelonia-mydas",
+    highlight:
+      "Limbless venomous elapid with kinetic skull & single elongated right lung vs. armored marine herbivore with fused carapace & huge vaulted bilateral diving lungs.",
+  },
+  {
     label: "Shark vs. Trout",
     tag: "Cartilage vs. Bone",
     leftId: "carcharodon-carcharias",
     rightId: "salvelinus-malma",
     highlight:
       "Chondrichthyes (placoid denticles, naked gill slits, no swim bladder) vs. Actinopterygii (operculum, cycloid scales, bony endoskeleton).",
-  },
-  {
-    label: "Honey Bee vs. Scorpion",
-    tag: "Insecta vs. Arachnida",
-    leftId: "apis-mellifera",
-    rightId: "pandinus-imperator",
-    highlight:
-      "6 legs + 3 tagmata + antennae + wings vs. 8 legs + 2 tagmata (prosoma/opisthosoma) + chelicerae & pedipalps (no antennae).",
   },
   {
     label: "Liver Fluke vs. Roundworm",
@@ -69,22 +93,6 @@ const COMPARE_PRESETS: ComparePreset[] = [
     rightId: "metaphire-posthuma",
     highlight:
       "Pseudocoelomate non-segmented elastin cuticle vs. true eucoelomate metamerism with clitellum, setae, and closed blood vessels.",
-  },
-  {
-    label: "Monarch vs. Dragonfly",
-    tag: "Holo- vs. Hemimetabolous",
-    leftId: "danaus-plexippus",
-    rightId: "pachydiplax-longipennis",
-    highlight:
-      "Complete metamorphosis (pupa/chrysalis) & coiled proboscis vs. incomplete aquatic naiad metamorphosis & direct flight muscles.",
-  },
-  {
-    label: "Brown Bear vs. Secretary Bird",
-    tag: "Mammalia vs. Aves",
-    leftId: "ursus-arctos",
-    rightId: "sagittarius-serpentarius",
-    highlight:
-      "Plantigrade omnivore with fur, hibernation, & mammary glands vs. bipedal raptorial predator with feathers, keel sternum, & hollow bones.",
   },
 ];
 

@@ -19,6 +19,8 @@ const MARINE_IDS = new Set([
   "chelonia-mydas",
   "salvelinus-malma",
   "scypha-sponge",
+  "tursiops-truncatus",
+  "macrobrachium-rosenbergii",
 ]);
 
 export default function EntomologyScene() {

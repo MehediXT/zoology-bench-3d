@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import {
+  Activity,
   Crosshair,
   Eye,
   EyeOff,
@@ -27,6 +28,122 @@ import {
   useEntomologyStore,
 } from "@/store/useEntomologyStore";
 
+function getTelemetryProfile(
+  specimenId: string,
+  phylum: string,
+  hibernationMode: boolean
+) {
+  if (specimenId === "ursus-arctos") {
+    return {
+      bpm: hibernationMode ? 8 : 45,
+      circuit: "Closed · 4-Chamber Double",
+      pigment: "Hemoglobin (Fe²⁺)",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (specimenId === "panthera-tigris") {
+    return {
+      bpm: 65,
+      circuit: "Closed · 4-Chamber Double",
+      pigment: "Hemoglobin (Fe²⁺)",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (specimenId === "tursiops-truncatus") {
+    return {
+      bpm: 72,
+      circuit: "Closed · 4-Chamber Diving",
+      pigment: "Hemoglobin + Myoglobin",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (specimenId === "sagittarius-serpentarius") {
+    return {
+      bpm: 135,
+      circuit: "Closed · 4-Chamber Avian",
+      pigment: "Hemoglobin (Fe²⁺)",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (specimenId === "ophiophagus-hannah" || specimenId === "chelonia-mydas") {
+    return {
+      bpm: specimenId === "ophiophagus-hannah" ? 36 : 24,
+      circuit: "Closed · 3-Chamber Reptilian",
+      pigment: "Hemoglobin (Fe²⁺)",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (specimenId === "agalychnis-callidryas") {
+    return {
+      bpm: 58,
+      circuit: "Closed · 3-Chamber Pulmocutaneous",
+      pigment: "Hemoglobin (Fe²⁺)",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (specimenId === "carcharodon-carcharias" || specimenId === "salvelinus-malma") {
+    return {
+      bpm: specimenId === "carcharodon-carcharias" ? 42 : 68,
+      circuit: "Closed · 2-Chamber Single Gill",
+      pigment: "Hemoglobin (Fe²⁺)",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (
+    specimenId === "octopus-vulgaris" ||
+    specimenId === "pandinus-imperator" ||
+    specimenId === "macrobrachium-rosenbergii"
+  ) {
+    return {
+      bpm:
+        specimenId === "octopus-vulgaris"
+          ? 38
+          : specimenId === "macrobrachium-rosenbergii"
+            ? 85
+            : 54,
+      circuit:
+        specimenId === "octopus-vulgaris"
+          ? "Closed · 3-Heart Branchial"
+          : "Open · Dorsal Ostiate Heart",
+      pigment: "Hemocyanin (Cu²⁺)",
+      oxyHex: "#38bdf8",
+      deoxyHex: "#475569",
+    };
+  }
+  if (phylum === "Annelida") {
+    return {
+      bpm: 28,
+      circuit: "Closed · 5 Aortic Pseudohearts",
+      pigment: "Plasma Hemoglobin",
+      oxyHex: "#f42842",
+      deoxyHex: "#3b4d8a",
+    };
+  }
+  if (phylum === "Porifera" || phylum === "Echinodermata" || phylum === "Cnidaria") {
+    return {
+      bpm: 22,
+      circuit: "Hydraulic / Canal Circulation",
+      pigment: "Seawater / Coelomic Fluid",
+      oxyHex: "#38bdf8",
+      deoxyHex: "#0284c7",
+    };
+  }
+  return {
+    bpm: 92,
+    circuit: "Open · Peristaltic Dorsal Heart",
+    pigment: "Trehalose Hemolymph",
+    oxyHex: "#fbbf24",
+    deoxyHex: "#b45309",
+  };
+}
+
 export function ViewportHud() {
   const language = useEntomologyStore((s) => s.language);
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
@@ -35,6 +152,10 @@ export function ViewportHud() {
   const cameraPreset = useEntomologyStore((s) => s.cameraPreset);
   const showLabels = useEntomologyStore((s) => s.showLabels);
   const xrayOpacity = useEntomologyStore((s) => s.xrayOpacity);
+  const sliceAxis = useEntomologyStore((s) => s.sliceAxis);
+  const organLayers = useEntomologyStore((s) => s.organLayers);
+  const hibernationMode = useEntomologyStore((s) => s.hibernationMode);
+  const motionSpeed = useEntomologyStore((s) => s.motionSpeed);
   const autoRotate = useEntomologyStore((s) => s.autoRotate);
   const liveMotion = useEntomologyStore((s) => s.liveMotion);
   const lightingPreset = useEntomologyStore((s) => s.lightingPreset);
@@ -100,6 +221,19 @@ export function ViewportHud() {
       : null;
 
   const isUv = lightingPreset === "uv";
+  const showTelemetry =
+    !quizState.active &&
+    !customGlbName &&
+    specimen.category !== "Cellular" &&
+    organLayers.circulatory &&
+    (xrayOpacity < 0.85 || sliceAxis !== "off");
+  const telemetry = getTelemetryProfile(
+    specimen.id,
+    specimen.taxonomy.phylum,
+    hibernationMode
+  );
+  const effectiveBpm = Math.max(4, Math.round(telemetry.bpm * motionSpeed));
+  const ecgDurationSec = Math.max(0.7, Math.min(8, 120 / effectiveBpm));
 
   return (
     <>
@@ -194,6 +328,90 @@ export function ViewportHud() {
             </button>
           </div>
         )}
+
+      {/* Live Hemodynamic ECG & Oxygenation Telemetry Card (Visible during X-Ray or Dissection!) */}
+      {showTelemetry && (
+        <div
+          className={`pointer-events-none absolute top-4 right-4 z-10 hidden w-56 rounded-2xl p-3 sm:block ${
+            isUv
+              ? "border border-slate-700/80 bg-slate-900/86 text-slate-100 shadow-lg backdrop-blur-md"
+              : "museum-dock text-[#211e18]"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1.5 font-mono text-[9px] font-bold tracking-widest uppercase opacity-75">
+              <Activity
+                className="h-3 w-3"
+                style={{ color: telemetry.oxyHex }}
+              />
+              Live Hemodynamics
+            </span>
+            <span
+              className="font-mono text-xs font-bold tabular-nums"
+              style={{ color: telemetry.oxyHex }}
+            >
+              {effectiveBpm} BPM
+            </span>
+          </div>
+
+          {/* Real-Time Scrolling Cardiac ECG Waveform */}
+          <div
+            className={`mt-1.5 h-8 overflow-hidden rounded-lg border px-1 ${
+              isUv
+                ? "border-slate-700/80 bg-slate-950/75"
+                : "border-[#dfd8c8] bg-[#211d16]/94"
+            }`}
+          >
+            <svg
+              viewBox="0 0 240 32"
+              className={`h-full w-[200%] ${liveMotion ? "ecg-trace" : ""}`}
+              style={{ animationDuration: `${ecgDurationSec.toFixed(2)}s` }}
+            >
+              <path
+                d="M0 18 L18 18 L24 14 L29 18 L35 18 L39 22 L44 4 L49 27 L54 18 L64 18 L70 13 L77 18 L120 18 L138 18 L144 14 L149 18 L155 18 L159 22 L164 4 L169 27 L174 18 L184 18 L190 13 L197 18 L240 18"
+                fill="none"
+                stroke={telemetry.oxyHex}
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div className="mt-2 space-y-1 text-[10px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="opacity-70">Circuit</span>
+              <span className="truncate font-semibold">{telemetry.circuit}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="opacity-70">Pigment</span>
+              <span className="truncate font-semibold">{telemetry.pigment}</span>
+            </div>
+            <div className="flex items-center justify-between gap-1.5 pt-1">
+              <span className="flex items-center gap-1 text-[9px] font-medium opacity-80">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: telemetry.deoxyHex }}
+                />
+                Venous
+              </span>
+              <div
+                className="h-1 flex-1 rounded-full"
+                style={{
+                  background: `linear-gradient(90deg, ${telemetry.deoxyHex}, ${telemetry.oxyHex})`,
+                }}
+              />
+              <span className="flex items-center gap-1 text-[9px] font-medium opacity-80">
+                O₂ Arterial
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: telemetry.oxyHex }}
+                />
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* UV Scorpion Natural Fluorescence Discovery Chip */}
       {specimen.id === "pandinus-imperator" &&

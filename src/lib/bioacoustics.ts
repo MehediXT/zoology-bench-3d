@@ -47,6 +47,14 @@ export function getBioacousticInfo(
         label: hibernationMode ? "Hibernation Heart" : "Active Heartbeat",
         frequencyInfo: hibernationMode ? "8 bpm winter torpor" : "45 bpm awake",
       };
+    case "panthera-tigris":
+      return { label: "Resonant Growl", frequencyInfo: "18–110 Hz infrasonic" };
+    case "ophiophagus-hannah":
+      return { label: "Threat Hiss", frequencyInfo: "600 Hz tracheal resonance" };
+    case "tursiops-truncatus":
+      return { label: "Sonar & Whistle", frequencyInfo: "2–18 kHz echolocation" };
+    case "macrobrachium-rosenbergii":
+      return { label: "Pericardial Pulse", frequencyInfo: "~85 bpm hemocyanin" };
     default:
       return { label: "Cardiac Pulse", frequencyInfo: "Physiological rhythm" };
   }
@@ -174,6 +182,77 @@ export function playBioacoustic(
       osc.stop(start + 0.15);
     });
     durationSec = 1.9;
+  } else if (specimenId === "tursiops-truncatus") {
+    // Bottlenose Dolphin echolocation click train + rising signature whistle
+    for (let i = 0; i < 10; i++) {
+      const start = now + i * 0.085;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(3400 + i * 160, start);
+      env.gain.setValueAtTime(0.001, start);
+      env.gain.linearRampToValueAtTime(0.55, start + 0.005);
+      env.gain.exponentialRampToValueAtTime(0.001, start + 0.032);
+      osc.connect(env).connect(master);
+      osc.start(start);
+      osc.stop(start + 0.035);
+    }
+    const whistle = ctx.createOscillator();
+    const wEnv = ctx.createGain();
+    whistle.type = "sine";
+    whistle.frequency.setValueAtTime(2600, now + 0.95);
+    whistle.frequency.exponentialRampToValueAtTime(5200, now + 1.55);
+    whistle.frequency.exponentialRampToValueAtTime(3600, now + 2.15);
+    wEnv.gain.setValueAtTime(0.001, now + 0.95);
+    wEnv.gain.linearRampToValueAtTime(0.42, now + 1.12);
+    wEnv.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+    whistle.connect(wEnv).connect(master);
+    whistle.start(now + 0.95);
+    whistle.stop(now + 2.25);
+    durationSec = 2.3;
+  } else if (specimenId === "panthera-tigris") {
+    // Low resonant felid chuff / sub-bass growl (65 Hz sawtooth filtered low)
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(72, now);
+    osc.frequency.linearRampToValueAtTime(56, now + 2.1);
+    lfo.frequency.setValueAtTime(18, now);
+    lfoGain.gain.setValueAtTime(14, now);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(240, now);
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(0.85, now + 0.25);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+    lfo.connect(lfoGain).connect(osc.frequency);
+    osc.connect(filter).connect(env).connect(master);
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + 2.25);
+    lfo.stop(now + 2.25);
+    durationSec = 2.3;
+  } else if (specimenId === "ophiophagus-hannah") {
+    // Low tracheal King Cobra defensive hiss (bandpass-filtered white noise)
+    const bufLen = Math.floor(ctx.sampleRate * 2.1);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) ch[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(640, now);
+    filter.Q.setValueAtTime(2.8, now);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(0.65, now + 0.22);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+    src.connect(filter).connect(env).connect(master);
+    src.start(now);
+    durationSec = 2.1;
   } else {
     // Physiological lub-dub cardiac pulse (slower 8 bpm in bear hibernation!)
     const isSlow =

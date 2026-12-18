@@ -33,7 +33,7 @@ const notoBengali = Noto_Sans_Bengali({
 export const metadata: Metadata = {
   title: "Zoology Bench 3D — Interactive Entomology & Zoology Atlas (EN / বাংলা)",
   description:
-    "Interactive sunlit 3D natural history & zoology atlas featuring 26 realistic organisms across all 9 animal phyla, 12 Levels of Life, virtual 3D dissection, side-by-side comparison, compound microscope, dichotomous key, and English/Bangla support.",
+    "Interactive sunlit 3D natural history & zoology atlas featuring 30 realistic organisms across all 9 animal phyla, 16 Levels of Life, virtual 3D dissection with live ECG hemodynamics, side-by-side comparison, compound microscope, dichotomous key, and English/Bangla support.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

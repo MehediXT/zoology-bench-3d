@@ -2529,4 +2529,710 @@ export const ZOOLOGY_SPECIMENS: ZoologySpecimen[] = [
       },
     ],
   },
+  {
+    id: "panthera-tigris",
+    commonName: "Royal Bengal Tiger",
+    scientificName: "Panthera tigris",
+    category: "Vertebrates",
+    accentColor: "#d97706",
+    taxonomy: {
+      domain: "Eukarya",
+      kingdom: "Animalia",
+      phylum: "Chordata",
+      class: "Mammalia",
+      order: "Carnivora",
+      family: "Felidae",
+      genus: "Panthera",
+      species: "P. tigris",
+    },
+    metamorphosis: "Ametabolous / Direct",
+    symmetry: "Bilateral",
+    mouthparts: "Hyper-Carnivorous Dentition (Canines & Carnassials)",
+    wingType: "Apterous (Digitigrade Quadruped)",
+    respiratorySystem: "High-Capacity Alveolar Mammalian Lungs & Diaphragm",
+    circulatorySystem: "Closed — 4-Chambered Endothermic Double Circuit",
+    skeletonType: "Flexible Ossified Felid Endoskeleton & Retractable Claws",
+    averageLengthMm: "2,700–3,100 mm (with tail)",
+    habitat: "Sundarbans mangrove estuaries, tropical moist forests & tall grasslands",
+    ecologicalRole:
+      "Apex umbrella carnivore regulating ungulate herbivores across South Asian mangrove and forest ecosystems.",
+    diagnosticTraits: [
+      "Unique disruptive vertical black-on-ochre stripes extending even onto the underlying skin",
+      "Digitigrade posture (walks on padded toes) with spring-retractable keratinous claws",
+      "Massive 7.5 cm upper canines paired with scissor-like carnassial shearing premolars",
+      "Tapetum lucidum reflective eye layer grants 6× superior nocturnal ambush vision",
+    ],
+    lifeCycle: [
+      {
+        stage: "Altricial Blind Cubs",
+        duration: "0–3 months (103-day gestation)",
+        description:
+          "Born blind and helpless in sheltered mangrove/forest dens; completely reliant on maternal milk.",
+      },
+      {
+        stage: "Subadult Stalking Apprenticeship",
+        duration: "3–24 months",
+        description:
+          "Learns stealth ambush hunting, swimming across tidal creeks, and scent-marking territorial boundaries.",
+      },
+      {
+        stage: "Solitary Apex Adult",
+        duration: "10–15 years (wild)",
+        description:
+          "Establishes vast home ranges patrolled via infrasonic roars and territorial scrapes.",
+      },
+    ],
+    cameraPresets: {
+      whole: { position: [4.3, 2.2, 3.6], target: [0, 0.25, 0] },
+      head: { position: [1.5, 1.0, 2.9], target: [0, 0.55, 1.35] },
+      thorax: { position: [2.8, 1.2, 0.9], target: [0, 0.42, 0.35] },
+      abdomen: { position: [2.8, 1.3, -2.0], target: [0, 0.36, -0.85] },
+      dorsal: { position: [0.05, 5.8, 0.1], target: [0, 0.25, 0] },
+      ventral: { position: [0.2, -3.9, 1.2], target: [0, -0.1, 0] },
+    },
+    parts: [
+      {
+        id: "tg-skull",
+        meshId: "skull_head",
+        name: "Felid Skull & Binocular Eyes",
+        scientificTerm: "Cranium Felidae & Tapetum Lucidum",
+        region: "Head",
+        position: [0, 0.65, 1.42],
+        cameraOffset: [1.5, 0.7, 1.5],
+        summary:
+          "Shortened high-torque carnivore skull with forward-facing binocular amber eyes and rounded white-spotted ears.",
+        physiologicalFunction:
+          "Wide zygomatic arches anchor huge temporalis jaw muscles for a ~1,050 PSI bite; white ear ocelli signal cubs in dense cover.",
+        examNotes:
+          "Unlike omnivorous bears, obligate carnivores have shortened rostra that maximize mechanical leverage at the canines.",
+      },
+      {
+        id: "tg-jaws",
+        meshId: "jaws",
+        name: "Canines & Carnassial Shears",
+        scientificTerm: "Dentes Canini & Dentes Sectorii",
+        region: "Head",
+        position: [0, 0.48, 1.82],
+        cameraOffset: [1.4, 0.5, 1.3],
+        summary:
+          "Elongated pressure-sensing canine fangs and blade-like carnassial cheek teeth (P4/M1) lacking grinding surfaces.",
+        physiologicalFunction:
+          "Nerve-rich periodontal ligaments inside the canines feel intervertebral gaps to deliver a precise killing bite.",
+        examNotes:
+          "Carnassial teeth (upper 4th premolar + lower 1st molar) are the defining dental hallmark of Order Carnivora.",
+      },
+      {
+        id: "tg-torso",
+        meshId: "torso",
+        name: "Striped Disruptive Pelage",
+        scientificTerm: "Pelage & Camouflage Pigmentation",
+        region: "Thorax",
+        position: [0, 0.58, 0.1],
+        cameraOffset: [2.2, 0.9, 1.4],
+        summary:
+          "Tawny-orange coat patterned with individually unique vertical black stripes that break up the tiger's silhouette in vertical reeds.",
+        physiologicalFunction:
+          "Because deer prey are dichromatic (red-green colorblind), orange fur blends seamlessly into green forest foliage!",
+        examNotes:
+          "Great exam biology fact: Tigers look orange to trichromatic primates, but appear olive-green camouflaged to dichromatic ungulate prey.",
+      },
+      {
+        id: "tg-limbs",
+        meshId: "limbs",
+        name: "Digitigrade Limbs & Retractable Claws",
+        scientificTerm: "Pedes Digitigradi & Ungues Retractiles",
+        region: "Thorax",
+        position: [0.46, -0.45, 0.68],
+        cameraOffset: [1.8, 0.5, 1.4],
+        summary:
+          "Muscular forelimbs built for grappling prey, walking silently on digitigrade toe pads with elastic-sheathed razor claws.",
+        physiologicalFunction:
+          "Keeping claws retracted during stalking preserves needle-sharp tips and allows silent approach.",
+        examNotes:
+          "Contrast Bear (plantigrade = flat-footed) vs. Tiger (digitigrade = walking on toes) vs. Deer (unguligrade = hooves).",
+      },
+      {
+        id: "tg-tail",
+        meshId: "tail",
+        name: "Ringed Counterbalance Tail",
+        scientificTerm: "Cauda Felina",
+        region: "Abdomen",
+        position: [0, 0.52, -1.95],
+        cameraOffset: [1.8, 0.8, -1.4],
+        summary:
+          "Meter-long muscular ringed tail acting as a dynamic rudder during high-speed pounces and tight turns.",
+        physiologicalFunction:
+          "Shifts angular momentum mid-leap and communicates mood visually to conspecifics.",
+        examNotes:
+          "Notice the tiger's post-anal tail contains 20–26 caudal vertebrae—a classic retained Chordate synapomorphy.",
+      },
+      {
+        id: "tg-heart",
+        meshId: "dorsal_vessel",
+        name: "4-Chambered Carnivore Heart",
+        scientificTerm: "Cor Felinum (Double Circuit)",
+        region: "Internal",
+        position: [0.04, 0.34, 0.45],
+        cameraOffset: [1.5, 0.6, 1.1],
+        summary:
+          "Thick-walled endothermic 4-chambered heart driving complete pulmonary and systemic double circulation (~65 bpm resting).",
+        physiologicalFunction:
+          "Delivers pressurized oxygenated hemoglobin blood to explosive fast-twitch glycolytic skeletal muscles during sprints.",
+        examNotes:
+          "Complete interventricular septum prevents any mixing of oxygenated and deoxygenated blood.",
+      },
+      {
+        id: "tg-lungs",
+        meshId: "digestive_tract",
+        name: "Alveolar Lungs & Short Carnivore Gut",
+        scientificTerm: "Pulmones & Tractus Digestivus",
+        region: "Internal",
+        position: [0.22, 0.42, 0.25],
+        cameraOffset: [1.6, 0.7, 0.9],
+        summary:
+          "Multi-lobed spongy alveolar lungs paired with a compact, highly acidic stomach and short protein-digesting intestine.",
+        physiologicalFunction:
+          "Obligate carnivores digest nutrient-dense meat rapidly without needing bulky herbivore fermentation chambers.",
+        examNotes:
+          "Compare the Tiger's short carnivorous intestine with the Green Sea Turtle's long coiled herbivorous seagrass gut!",
+      },
+      {
+        id: "tg-spine",
+        meshId: "ventral_nerve_cord",
+        name: "Flexible Spine & Felid Cerebrum",
+        scientificTerm: "Columna Vertebralis & Encephalon",
+        region: "Internal",
+        position: [0, 0.62, -0.25],
+        cameraOffset: [1.8, 0.8, 0.6],
+        summary:
+          "Spring-like arched vertebral column with intervertebral discs and enlarged visual/motor cortex.",
+        physiologicalFunction:
+          "Flexes and extends like a coiled spring to double stride length during 60 km/h ambush bursts.",
+        examNotes:
+          "Felids possess a reduced, floating clavicle embedded in muscle, freeing the scapula for maximal forelimb reach.",
+      },
+    ],
+  },
+  {
+    id: "ophiophagus-hannah",
+    commonName: "King Cobra",
+    scientificName: "Ophiophagus hannah",
+    category: "Vertebrates",
+    accentColor: "#a16207",
+    taxonomy: {
+      domain: "Eukarya",
+      kingdom: "Animalia",
+      phylum: "Chordata",
+      class: "Reptilia",
+      order: "Squamata",
+      family: "Elapidae",
+      genus: "Ophiophagus",
+      species: "O. hannah",
+    },
+    metamorphosis: "Ametabolous / Direct",
+    symmetry: "Bilateral",
+    mouthparts: "Fixed Proteroglyphous Hollow Venom Fangs",
+    wingType: "Apterous (Limbless Serpentine Locomotion)",
+    respiratorySystem: "Elongated Single Functional Right Lung & Tracheal Lung",
+    circulatorySystem: "Closed — 3-Chambered Reptilian Incomplete Double Circuit",
+    skeletonType: "Hyper-Flexible Ossified Spine (~250+ Vertebrae & Mobile Ribs)",
+    averageLengthMm: "3,500–5,500 mm",
+    habitat: "South & Southeast Asian bamboo thickets, mangrove swamps & humid rainforests",
+    ecologicalRole:
+      "World's longest venomous snake and specialized ophiophagous (snake-eating) apex reptile predator.",
+    diagnosticTraits: [
+      "Flared cervical threat hood supported by elongated mobile anterior thoracic ribs",
+      "Fixed front hollow proteroglyphous fangs injecting potent postsynaptic neurotoxic venom",
+      "Forked chemosensory tongue delivering airborne scent molecules to the roof-of-mouth Jacobson's (vomeronasal) organ",
+      "Asymmetric serpentine viscera: elongated single functional right lung while the left lung is vestigial",
+    ],
+    lifeCycle: [
+      {
+        stage: "Leaf-Mound Egg Nest",
+        duration: "60–80 days incubation",
+        description:
+          "The ONLY snake species on Earth that constructs and aggressively guards an elevated dead-leaf nest mound!",
+      },
+      {
+        stage: "Banded Venomous Hatchling",
+        duration: "1–3 years",
+        description:
+          "Emerges ~50 cm long with bright yellow-and-black warning chevrons and fully potent neurotoxin.",
+      },
+      {
+        stage: "Adult Elapid Predator",
+        duration: "15–20 years",
+        description:
+          "Can rear one-third of its body upright to eye level while flaring its iconic banded hood.",
+      },
+    ],
+    cameraPresets: {
+      whole: { position: [3.8, 2.5, 3.8], target: [0, 0.35, 0] },
+      head: { position: [1.5, 1.45, 2.3], target: [0, 1.12, 0.62] },
+      thorax: { position: [2.2, 1.1, 1.8], target: [0, 0.72, 0.4] },
+      abdomen: { position: [2.6, 1.4, -1.6], target: [0, 0.0, -0.35] },
+      dorsal: { position: [0.05, 5.8, 0.15], target: [0, 0.2, 0] },
+      ventral: { position: [0.2, -3.5, 1.4], target: [0, 0.1, 0] },
+    },
+    parts: [
+      {
+        id: "kc-head",
+        meshId: "skull_head",
+        name: "Kinetic Skull & Proteroglyphous Fangs",
+        scientificTerm: "Cranium Kineticum & Venom Fangs",
+        region: "Head",
+        position: [0, 1.18, 0.78],
+        cameraOffset: [1.3, 0.5, 1.3],
+        summary:
+          "Loosely articulated kinetic skull with independent left/right lower mandibles and fixed anterior venom fangs.",
+        physiologicalFunction:
+          "Allows swallowing prey wider than the cobra's own head while injecting fast-acting alpha-neurotoxins.",
+        examNotes:
+          "Elapidae (Cobras, Mambas, Kraits) have fixed front proteroglyphous fangs—contrast with folding solenoglyphous viper fangs.",
+      },
+      {
+        id: "kc-tongue",
+        meshId: "jaws",
+        name: "Forked Chemosensory Tongue",
+        scientificTerm: "Lingua Bifurcata & Organum Vomeronasale",
+        region: "Head",
+        position: [0, 1.1, 1.14],
+        cameraOffset: [1.1, 0.4, 1.1],
+        summary:
+          "Bifurcated tongue flicking rapidly to sample stereo chemical scent trails in air and along the forest floor.",
+        physiologicalFunction:
+          "Each fork tip delivers molecules to separate left/right chambers of Jacobson's organ, enabling directional scent tracking.",
+        examNotes:
+          "Snakes have no external ears or movable eyelids (eyes are sealed beneath a clear keratinous spectacle scale shed during ecdysis).",
+      },
+      {
+        id: "kc-hood",
+        meshId: "hood",
+        name: "Flared Cervical Threat Hood",
+        scientificTerm: "Costae Cervicales Extensae",
+        region: "Thorax",
+        position: [0, 0.78, 0.56],
+        cameraOffset: [1.6, 0.6, 1.4],
+        summary:
+          "Wide laterally flattened neck hood spread by rotating elongated cervical ribs outward beneath banded keratin scales.",
+        physiologicalFunction:
+          "Intimidates rival predators and displays high-contrast pale ventral chevrons before resorting to costly venom strikes.",
+        examNotes:
+          "Reptilian scales are epidermal keratin folds—unlike fish dermal bony scales—minimizing terrestrial water loss.",
+      },
+      {
+        id: "kc-coils",
+        meshId: "torso",
+        name: "Imbricate Scales & Serpentine Coils",
+        scientificTerm: "Squamae Imbricatae & Ventral Scutes",
+        region: "Abdomen",
+        position: [0.55, -0.18, -0.35],
+        cameraOffset: [2.0, 1.0, 1.2],
+        summary:
+          "Overlapping olive-bronze dorsal scales paired with broad transverse belly scutes driving lateral undulation.",
+        physiologicalFunction:
+          "Ventral scales catch microscopic ground irregularities so S-wave muscular waves propel the limbless body silently.",
+        examNotes:
+          "Squamata periodically shed their entire keratinous epidermis in one piece (ecdysis) to grow and remove ectoparasites.",
+      },
+      {
+        id: "kc-heart",
+        meshId: "dorsal_vessel",
+        name: "3-Chambered Serpentine Heart",
+        scientificTerm: "Cor Triloculare (Squamata)",
+        region: "Internal",
+        position: [0, 0.48, 0.36],
+        cameraOffset: [1.5, 0.6, 1.2],
+        summary:
+          "Mobile 3-chambered reptilian heart positioned roughly 20–25% down the body length to maintain cranial blood pressure when rearing upright.",
+        physiologicalFunction:
+          "Diverts blood dynamically between pulmonary and systemic arches and shifts slightly aside as bulky prey passes down the esophagus.",
+        examNotes:
+          "Rearing arboreal & cobra species evolved hearts closer to the head to prevent fainting against gravity!",
+      },
+      {
+        id: "kc-lung",
+        meshId: "digestive_tract",
+        name: "Elongated Right Lung & Linear Viscera",
+        scientificTerm: "Pulmo Dexter Elongatus & Hepar",
+        region: "Internal",
+        position: [0.22, -0.16, 0.05],
+        cameraOffset: [1.8, 0.8, 1.2],
+        summary:
+          "Single highly elongated right lung extending down the body cavity alongside a linear liver and stretchable stomach.",
+        physiologicalFunction:
+          "Cylindrical serpentine anatomy packs paired organs asymmetrically in tandem; the left lung is reduced or absent.",
+        examNotes:
+          "Classic comparative anatomy exam question: Why do snakes usually have only one functional lung? To fit inside a narrow tubular body!",
+      },
+      {
+        id: "kc-spine",
+        meshId: "ventral_nerve_cord",
+        name: "250+ Articulated Vertebrae & Venom Glands",
+        scientificTerm: "Columna Vertebralis & Glandulae Veneniferae",
+        region: "Internal",
+        position: [-0.35, -0.14, -0.55],
+        cameraOffset: [1.8, 0.9, 0.8],
+        summary:
+          "Hundreds of ball-and-socket procoelous vertebrae paired with modified parotid salivary venom glands behind the eyes.",
+        physiologicalFunction:
+          "Zygosphene-zygantrum accessory joints prevent axial twisting while allowing extreme lateral S-coiling.",
+        examNotes:
+          "Snake venom glands are evolutionarily modified salivary glands (Duvernoy's / parotid homologs).",
+      },
+    ],
+  },
+  {
+    id: "tursiops-truncatus",
+    commonName: "Bottlenose Dolphin",
+    scientificName: "Tursiops truncatus",
+    category: "Vertebrates",
+    accentColor: "#0284c7",
+    taxonomy: {
+      domain: "Eukarya",
+      kingdom: "Animalia",
+      phylum: "Chordata",
+      class: "Mammalia",
+      order: "Artiodactyla (Cetacea)",
+      family: "Delphinidae",
+      genus: "Tursiops",
+      species: "T. truncatus",
+    },
+    metamorphosis: "Ametabolous / Direct",
+    symmetry: "Bilateral",
+    mouthparts: "Homodont Conical Peg-Like Fish-Gripping Teeth",
+    wingType: "Hydrofoil Pectoral Flippers & Horizontal Tail Flukes",
+    respiratorySystem: "Dorsal Blowhole & High-Myoglobin Collapsible Alveolar Lungs",
+    circulatorySystem: "Closed — 4-Chambered Diving Heart (Bradycardia Reflex)",
+    skeletonType: "Ossified Marine Mammalian Endoskeleton (Pentadactyl Flippers)",
+    averageLengthMm: "2,500–3,800 mm",
+    habitat: "Warm-temperate & tropical coastal shelves, estuaries & pelagic oceans",
+    ecologicalRole:
+      "Highly social echolocating marine mammal predator; textbook model of convergent evolution with sharks.",
+    diagnosticTraits: [
+      "Horizontal muscular tail flukes beat UP-AND-DOWN (contrast with a Shark's vertical side-to-side tail!)",
+      "Fat-filled acoustic forehead Melon focuses ultrasonic echolocation clicks up to 150 kHz",
+      "Single dorsal muscular Blowhole (migrated nostril) enabling 80%+ lung gas exchange in 0.3 seconds",
+      "Pectoral flippers conceal 5-fingered mammalian pentadactyl hand bones—proof of terrestrial ancestry",
+    ],
+    lifeCycle: [
+      {
+        stage: "Tail-First Neonatal Calf",
+        duration: "0–18 months nursing (12-month gestation)",
+        description:
+          "Born tail-first so the mother can lift the newborn to the surface for its very first breath.",
+      },
+      {
+        stage: "Pod Juvenile & Acoustic Learning",
+        duration: "2–8 years",
+        description:
+          "Develops a lifelong unique 'signature whistle' name and learns cooperative mud-ring herding.",
+      },
+      {
+        stage: "Adult Echolocating Cetacean",
+        duration: "40–50+ years",
+        description:
+          "Sleeps unihemispherically—resting half the brain at a time while the other half surfaces to breathe!",
+      },
+    ],
+    cameraPresets: {
+      whole: { position: [4.2, 2.1, 3.6], target: [0, 0.2, 0] },
+      head: { position: [1.8, 1.0, 3.1], target: [0, 0.25, 1.45] },
+      thorax: { position: [2.7, 1.3, 1.0], target: [0, 0.25, 0.25] },
+      abdomen: { position: [2.8, 1.3, -2.5], target: [0, 0.15, -1.4] },
+      dorsal: { position: [0.05, 5.9, 0.1], target: [0, 0.15, 0] },
+      ventral: { position: [0.2, -4.0, 1.2], target: [0, -0.1, 0] },
+    },
+    parts: [
+      {
+        id: "dl-melon",
+        meshId: "melon_head",
+        name: "Acoustic Melon & Rostrum",
+        scientificTerm: "Organum Melonis & Rostrum",
+        region: "Head",
+        position: [0, 0.36, 1.52],
+        cameraOffset: [1.5, 0.7, 1.5],
+        summary:
+          "Specialized lipid-lens forehead (melon) above an elongated beak containing 80–100 conical interlocking teeth.",
+        physiologicalFunction:
+          "Focuses nasal phonic-lip clicks into a directional sonar beam; returning echoes travel via the fat-filled lower jaw to the inner ear.",
+        examNotes:
+          "Cetacean echolocation is a classic convergent bio-sonar parallel with microbats.",
+      },
+      {
+        id: "dl-blowhole",
+        meshId: "blowhole",
+        name: "Dorsal Muscular Blowhole",
+        scientificTerm: "Spiraculum (Naris Dorsalis)",
+        region: "Head",
+        position: [0, 0.56, 1.08],
+        cameraOffset: [1.4, 0.9, 1.2],
+        summary:
+          "Migrated nasal opening atop the cranium sealed tightly by a muscular plug during dives.",
+        physiologicalFunction:
+          "Completely separates airway from esophagus so dolphins can swallow fish underwater without aspirating seawater.",
+        examNotes:
+          "Odontocetes (toothed whales/dolphins) have 1 blowhole; Mysticetes (baleen whales) have paired 2 blowholes.",
+      },
+      {
+        id: "dl-dorsal",
+        meshId: "dorsal_fin",
+        name: "Falcate Dorsal Fin",
+        scientificTerm: "Pinna Dorsalis (Fibrous Keel)",
+        region: "Thorax",
+        position: [0, 0.94, -0.05],
+        cameraOffset: [1.8, 0.9, 1.2],
+        summary:
+          "Swept-back bone-free fibrous connective-tissue keel housing countercurrent heat-exchange blood vessels.",
+        physiologicalFunction:
+          "Prevents roll instability during turns and radiates excess metabolic heat after rapid swims.",
+        examNotes:
+          "Dolphin dorsal fin vs. Shark dorsal fin is the textbook example of Analogous Structures (convergent evolution)!",
+      },
+      {
+        id: "dl-flippers",
+        meshId: "pectoral_fins",
+        name: "Pentadactyl Pectoral Flippers",
+        scientificTerm: "Pinnae Pectorales (Homologous Forelimb)",
+        region: "Thorax",
+        position: [0.85, -0.18, 0.55],
+        cameraOffset: [1.8, 0.6, 1.3],
+        summary:
+          "Curved hydrofoil steering flippers containing humerus, radius, ulna, and 5 finger digits inside blubber-wrapped skin.",
+        physiologicalFunction:
+          "Provides pitch, banking, and braking control while revealing evolutionary homology with land-mammal arms.",
+        examNotes:
+          "Dolphin flipper, Bat wing, and Human hand are HOMOLOGOUS structures (shared tetrapod ancestor, divergent functions).",
+      },
+      {
+        id: "dl-flukes",
+        meshId: "caudal_fin",
+        name: "Horizontal Tail Flukes",
+        scientificTerm: "Pinna Caudalis Horizontalis",
+        region: "Abdomen",
+        position: [0, 0.08, -2.25],
+        cameraOffset: [1.9, 0.9, -1.6],
+        summary:
+          "Broad horizontal collagenous tail blades powered by massive dorsal-ventral spinal muscles.",
+        physiologicalFunction:
+          "Beats vertically (reflecting ancestral galloping mammal spine flexion) to propel dolphins past 35 km/h.",
+        examNotes:
+          "Instant Shark vs. Dolphin ID: Sharks have VERTICAL tail fins; Dolphins/Whales have HORIZONTAL tail flukes!",
+      },
+      {
+        id: "dl-heart",
+        meshId: "dorsal_vessel",
+        name: "4-Chambered Diving Heart",
+        scientificTerm: "Cor Cetaceum (Mammalian Dive Reflex)",
+        region: "Internal",
+        position: [0.02, 0.14, 0.58],
+        cameraOffset: [1.5, 0.6, 1.1],
+        summary:
+          "Large endothermic 4-chambered heart that slows sharply during deep dives (diving bradycardia) to conserve brain oxygen.",
+        physiologicalFunction:
+          "Shunts oxygenated blood preferentially to the massive brain and heart while peripheral muscles draw on myoglobin stores.",
+        examNotes:
+          "Compare the Dolphin's 4-chambered double-circuit heart with the Shark's 2-chambered single-circuit gill heart in Compare Studio!",
+      },
+      {
+        id: "dl-lungs",
+        meshId: "digestive_tract",
+        name: "Collapsible Lungs & Multi-Chambered Stomach",
+        scientificTerm: "Pulmones & Gaster Cetacea",
+        region: "Internal",
+        position: [0.2, 0.24, 0.25],
+        cameraOffset: [1.6, 0.7, 0.9],
+        summary:
+          "Cartilage-reinforced bronchioles and collapsible alveoli that prevent nitrogen decompression sickness ('the bends') on deep dives.",
+        physiologicalFunction:
+          "Exchanges 80–90% of lung air per breath (vs. ~15% in humans) and digests whole fish via a 3-compartment stomach.",
+        examNotes:
+          "Dolphins are air-breathing mammals with lungs—never gills!",
+      },
+      {
+        id: "dl-brain",
+        meshId: "ventral_nerve_cord",
+        name: "Encephalized Neocortex & Spine",
+        scientificTerm: "Neocortex Gyrencephalicus",
+        region: "Internal",
+        position: [0, 0.42, 1.1],
+        cameraOffset: [1.5, 0.7, 1.2],
+        summary:
+          "One of the highest brain-to-body encephalization quotients in Animalia, featuring deeply folded acoustic & social cortices.",
+        physiologicalFunction:
+          "Supports self-recognition, tool use, vocal mimicry, and unihemispheric slow-wave sleep.",
+        examNotes:
+          "Dolphin neocortex surface area exceeds that of humans via dense gyrification, specialized for 3D sonar processing.",
+      },
+    ],
+  },
+  {
+    id: "macrobrachium-rosenbergii",
+    commonName: "Giant Freshwater Prawn",
+    scientificName: "Macrobrachium rosenbergii",
+    category: "Invertebrates",
+    accentColor: "#0d9488",
+    taxonomy: {
+      domain: "Eukarya",
+      kingdom: "Animalia",
+      phylum: "Arthropoda",
+      class: "Malacostraca (Crustacea)",
+      order: "Decapoda",
+      family: "Palaemonidae",
+      genus: "Macrobrachium",
+      species: "M. rosenbergii",
+    },
+    metamorphosis: "Crustacean Larval Cycle",
+    symmetry: "Bilateral",
+    mouthparts: "Mandibles, Maxillae & 3 Pairs of Maxillipeds",
+    wingType: "Apterous (Aquatic Decapod Swimmerets & Tail Fan)",
+    respiratorySystem: "Feathery Thoracic Gills beneath Branchiostegite Carapace",
+    circulatorySystem: "Open — Dorsal Pericardial Heart & Blue Hemocyanin",
+    skeletonType: "Calcified Chitinous Crustacean Exoskeleton (Carapace)",
+    averageLengthMm: "250–320 mm",
+    habitat: "South & Southeast Asian freshwater rivers & brackish tidal estuaries (Galda Chingri)",
+    ecologicalRole:
+      "Omnivorous benthic macro-crustacean (locally iconic 'Galda Chingri') linking estuarine larval nurseries with freshwater river ecosystems.",
+    diagnosticTraits: [
+      "TWO pairs of antennae (antennules + sweeping long antennae) — diagnostic Crustacean vs. Insect (1 pair) & Arachnid (0)!",
+      "Decapod body plan: 5 pairs of thoracic walking legs (10 legs) with greatly enlarged bright-blue 2nd chelipeds",
+      "Fused cephalothorax shielded by a calcified carapace extending forward into a serrated rostrum",
+      "Segmented muscular abdomen (pleon) carrying swimming pleopods and a rapid-escape uropod/telson tail fan",
+    ],
+    lifeCycle: [
+      {
+        stage: "Berried Eggs on Pleopods",
+        duration: "18–21 days",
+        description:
+          "Females migrate toward brackish estuaries carrying 30,000–80,000 aerated golden eggs beneath abdominal swimmerets.",
+      },
+      {
+        stage: "Brackish Zoea Larvae (11 Stages)",
+        duration: "25–35 days",
+        description:
+          "Planktonic zoea larvae require saline estuarine water and molt 11 times before metamorphosing into post-larvae.",
+      },
+      {
+        stage: "Freshwater Adult Decapod",
+        duration: "2–4 years",
+        description:
+          "Post-larvae migrate upriver into freshwater habitats; dominant 'blue-claw' males defend territories.",
+      },
+    ],
+    cameraPresets: {
+      whole: { position: [4.1, 2.3, 3.6], target: [0, 0.15, 0] },
+      head: { position: [1.7, 1.1, 3.0], target: [0, 0.22, 1.15] },
+      thorax: { position: [2.5, 1.4, 1.1], target: [0, 0.22, 0.35] },
+      abdomen: { position: [2.5, 1.4, -2.0], target: [0, 0.18, -1.0] },
+      dorsal: { position: [0.05, 5.7, 0.15], target: [0, 0.15, 0] },
+      ventral: { position: [0.2, -3.7, 1.3], target: [0, -0.1, 0] },
+    },
+    parts: [
+      {
+        id: "pr-rostrum",
+        meshId: "rostrum_eyes",
+        name: "Serrated Rostrum & Stalked Eyes",
+        scientificTerm: "Rostrum & Oculi Pedunculati",
+        region: "Head",
+        position: [0, 0.34, 1.38],
+        cameraOffset: [1.4, 0.7, 1.4],
+        summary:
+          "Upward-curved toothed frontal spine flanked by movable 360° stalked compound eyes.",
+        physiologicalFunction:
+          "Protects the delicate eye stalks and provides hydrodynamic pitch stability while swimming.",
+        examNotes:
+          "Stalked compound eyes (ommatidia) allow prawns to scan predators in turbid river water without turning their body.",
+      },
+      {
+        id: "pr-antennae",
+        meshId: "antennae",
+        name: "Two Pairs of Antennae (Biramous)",
+        scientificTerm: "Antennulae & Antennae Secundae",
+        region: "Head",
+        position: [0.45, 0.24, 1.65],
+        cameraOffset: [1.6, 0.8, 1.6],
+        summary:
+          "Short sensory antennules paired with extraordinarily long whip-like second antennae exceeding body length.",
+        physiologicalFunction:
+          "Detects dissolved amino acids (chemoreception), balance (statocysts at base), and hydrodynamic predator wakes.",
+        examNotes:
+          "Exam gold: Crustacea = 2 pairs of antennae; Insecta = 1 pair; Arachnida = 0 pairs!",
+      },
+      {
+        id: "pr-chelipeds",
+        meshId: "chelipeds",
+        name: "Elongated Blue Chelipeds (Pincers)",
+        scientificTerm: "Chelipedes (2nd Pereiopods)",
+        region: "Thorax",
+        position: [0.75, 0.02, 1.6],
+        cameraOffset: [1.8, 0.8, 1.6],
+        summary:
+          "Hypertrophied, spine-studded cobalt-blue second walking legs ending in grasping pincers (chelae).",
+        physiologicalFunction:
+          "Used by dominant males to capture benthic prey, defend shelter, and signal dominance during courtship.",
+        examNotes:
+          "Decapoda literally means 'ten-footed' (5 pairs of thoracic pereiopods, with the anterior pairs modified into chelipeds).",
+      },
+      {
+        id: "pr-carapace",
+        meshId: "carapace",
+        name: "Calcified Cephalothorax Carapace",
+        scientificTerm: "Carapax & Branchiostegites",
+        region: "Thorax",
+        position: [0, 0.32, 0.45],
+        cameraOffset: [1.8, 0.8, 1.2],
+        summary:
+          "Calcium-carbonate hardened chitin shield fusing head and thorax while enclosing the lateral gill chambers.",
+        physiologicalFunction:
+          "Shields the heart, gills, and hepatopancreas; periodically shed during ecdysis to permit somatic growth.",
+        examNotes:
+          "Crustaceans reinforce chitin with CaCO₃ salts—making their cuticle heavier and harder than terrestrial insect chitin.",
+      },
+      {
+        id: "pr-pleon",
+        meshId: "abdomen",
+        name: "Segmented Pleon & Tail Fan",
+        scientificTerm: "Pleon, Pleopodes & Uropodes",
+        region: "Abdomen",
+        position: [0, 0.22, -1.05],
+        cameraOffset: [1.8, 0.8, -1.2],
+        summary:
+          "Six articulated muscular abdominal somites bearing rhythmic swimming pleopods and a broad uropod-telson tail fan.",
+        physiologicalFunction:
+          "Giant motor axons trigger an explosive 'caridoid escape reaction' tail-flip shooting the prawn backward from danger.",
+        examNotes:
+          "Notice biramous (two-branched) appendages—a foundational anatomical feature of Subphylum Crustacea.",
+      },
+      {
+        id: "pr-heart",
+        meshId: "dorsal_vessel",
+        name: "Pericardial Heart & Branchial Gills",
+        scientificTerm: "Cor Pericardiale & Branchiae",
+        region: "Internal",
+        position: [0, 0.3, 0.3],
+        cameraOffset: [1.5, 0.7, 1.0],
+        summary:
+          "Dorsal ostiate heart pumping blue copper-based hemocyanin across feathery phyllobranchiate gills hidden under the carapace.",
+        physiologicalFunction:
+          "Scaphognathite 'gill bailers' continuously pump oxygenated river water forward across gill filaments.",
+        examNotes:
+          "Like the Octopus and Scorpion, Prawns use copper-based HEMOCYANIN (blue when oxygenated) rather than red hemoglobin.",
+      },
+      {
+        id: "pr-gut",
+        meshId: "digestive_tract",
+        name: "Hepatopancreas & Cardiac Stomach",
+        scientificTerm: "Hepatopancreas & Gastric Mill",
+        region: "Internal",
+        position: [0, 0.18, 0.55],
+        cameraOffset: [1.5, 0.6, 1.0],
+        summary:
+          "Chitin-toothed gastric mill stomach paired with a large greenish-gold hepatopancreas (midgut digestive gland).",
+        physiologicalFunction:
+          "Grinds hard detritus internally and stores lipids/glycogen needed to fuel upcoming molting cycles.",
+        examNotes:
+          "Crustaceans excrete ammonia mainly across their gills and via specialized antennal 'green glands' at the base of the antennae.",
+      },
+    ],
+  },
 ];

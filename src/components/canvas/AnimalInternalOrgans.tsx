@@ -547,6 +547,104 @@ export function AnimalInternalOrgans({
       24
     );
 
+    // Cobra elongated serpentine lung, aorta & liver following the coil
+    const cobraRightLung = makeTube(
+      [
+        [0, 0.56, 0.42],
+        [0.08, 0.16, 0.28],
+        [0.45, -0.26, 0.04],
+        [0.64, -0.35, -0.35],
+        [0.32, -0.37, -0.78],
+      ],
+      0.044,
+      28
+    );
+    const cobraAorta = makeTube(
+      [
+        [0, 1.12, 0.7],
+        [0, 0.72, 0.48],
+        [0, 0.48, 0.36],
+        [0.16, -0.12, 0.18],
+        [0.68, -0.34, -0.14],
+        [0.36, -0.38, -0.82],
+        [-0.45, -0.38, -0.84],
+      ],
+      0.02,
+      36
+    );
+    const cobraVena = makeTube(
+      [
+        [-0.42, -0.4, -0.82],
+        [0.32, -0.4, -0.78],
+        [0.64, -0.36, -0.14],
+        [0.14, -0.14, 0.16],
+        [-0.03, 0.46, 0.34],
+      ],
+      0.018,
+      32
+    );
+
+    // Dolphin dorsal aorta, vena cava & carotid
+    const dolphinAorta = makeTube(
+      [
+        [0.03, 0.18, 0.56],
+        [0.02, 0.32, 0.42],
+        [0.01, 0.3, -0.35],
+        [0, 0.16, -1.45],
+      ],
+      0.03,
+      26
+    );
+    const dolphinVena = makeTube(
+      [
+        [-0.05, 0.08, -1.35],
+        [-0.06, 0.12, -0.3],
+        [-0.05, 0.18, 0.54],
+      ],
+      0.028,
+      24
+    );
+    const dolphinCarotid = makeTube(
+      [
+        [0.02, 0.32, 0.48],
+        [0.02, 0.36, 0.85],
+        [0.02, 0.4, 1.1],
+      ],
+      0.018,
+      14
+    );
+
+    // Prawn long dorsal aorta + straight abdominal gut
+    const prawnGut = makeTube(
+      [
+        [0, 0.22, 0.85],
+        [0, 0.24, 0.25],
+        [0, 0.28, -0.68],
+        [0, 0.18, -1.35],
+        [0, 0.0, -1.82],
+      ],
+      0.036,
+      26
+    );
+    const prawnAorta = makeTube(
+      [
+        [0, 0.32, 0.34],
+        [0, 0.3, 0.88],
+      ],
+      0.018,
+      12
+    );
+    const prawnPosteriorAorta = makeTube(
+      [
+        [0, 0.32, 0.24],
+        [0, 0.34, -0.75],
+        [0, 0.23, -1.35],
+        [0, 0.05, -1.75],
+      ],
+      0.018,
+      22
+    );
+
     return {
       bearAorta,
       bearCarotid,
@@ -591,6 +689,15 @@ export function AnimalInternalOrgans({
       wormGut,
       flukeGutL,
       flukeGutR,
+      cobraRightLung,
+      cobraAorta,
+      cobraVena,
+      dolphinAorta,
+      dolphinVena,
+      dolphinCarotid,
+      prawnGut,
+      prawnAorta,
+      prawnPosteriorAorta,
     };
   }, []);
 
@@ -718,9 +825,9 @@ export function AnimalInternalOrgans({
   };
 
   /* =========================================================================
-     1. SCANDINAVIAN BROWN BEAR (Ursus arctos — Class Mammalia)
+     1. SCANDINAVIAN BROWN BEAR & ROYAL BENGAL TIGER (Class Mammalia — Carnivora)
      ========================================================================= */
-  if (specimenId === "ursus-arctos") {
+  if (specimenId === "ursus-arctos" || specimenId === "panthera-tigris") {
     return (
       <group name="bear_internal_organs">
         {/* 4-Chambered Mammalian Heart + Complete Arterial/Venous Dual-Circuit Vascular Tree */}
@@ -2191,6 +2298,311 @@ export function AnimalInternalOrgans({
                 </mesh>
               ));
             })}
+          </group>
+        )}
+      </group>
+    );
+  }
+
+  /* =========================================================================
+     14. KING COBRA (Ophiophagus hannah — Asymmetric Serpentine Reptilian Viscera)
+     ========================================================================= */
+  if (specimenId === "ophiophagus-hannah") {
+    return (
+      <group name="cobra_internal_organs">
+        {/* Elevated 3-Chambered Serpentine Heart + Linear Aorta & Vena Cava */}
+        {organLayers.circulatory && (
+          <group {...makeHandlers("dorsal_vessel")}>
+            <group ref={heartRef} position={[0, 0.48, 0.36]}>
+              <mesh scale={[0.07, 0.1, 0.07]}>
+                <sphereGeometry args={[1, 16, 14]} />
+                <meshPhysicalMaterial
+                  {...organMat("dorsal_vessel", "#961e2c", "vascular", {
+                    albedo: "heart",
+                    clearcoat: 0.94,
+                  })}
+                />
+              </mesh>
+            </group>
+            <mesh geometry={curvedGeos.cobraAorta}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#be2538", "vascular", {
+                  opacityScale: 0.62,
+                })}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.cobraVena}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#3a5585", "vascular", {
+                  opacityScale: 0.56,
+                })}
+              />
+            </mesh>
+          </group>
+        )}
+
+        {/* Elongated Single Functional Right Lung, Linear Liver & Stretchable Stomach */}
+        {organLayers.digestive && (
+          <group {...makeHandlers("digestive_tract")}>
+            <group ref={lungsRef}>
+              <mesh geometry={curvedGeos.cobraRightLung}>
+                <meshPhysicalMaterial
+                  {...organMat("digestive_tract", "#cf7380", "alveolar", {
+                    albedo: "lung",
+                    opacityScale: 0.88,
+                  })}
+                />
+              </mesh>
+            </group>
+            <mesh position={[0.48, -0.34, -0.18]} scale={[0.1, 0.06, 0.24]}>
+              <sphereGeometry args={[1, 14, 12]} />
+              <meshPhysicalMaterial
+                {...organMat("digestive_tract", "#682c24", "vascular", {
+                  albedo: "liver",
+                })}
+              />
+            </mesh>
+          </group>
+        )}
+
+        {/* Twin Cranial Venom Glands & Articulated Serpentine Vertebrae */}
+        {organLayers.nervous && (
+          <group {...makeHandlers("ventral_nerve_cord")}>
+            {[-0.1, 0.1].map((x) => (
+              <mesh key={x} position={[x, 1.18, 0.64]} scale={[0.048, 0.042, 0.088]}>
+                <sphereGeometry args={[1, 12, 10]} />
+                <meshPhysicalMaterial
+                  {...organMat("ventral_nerve_cord", "#c9a632", "alveolar")}
+                />
+              </mesh>
+            ))}
+            {[
+              [0, 1.0, 0.6],
+              [0, 0.72, 0.48],
+              [0, 0.36, 0.32],
+              [0.2, -0.14, 0.18],
+              [0.64, -0.34, -0.12],
+              [0.36, -0.38, -0.78],
+              [-0.4, -0.38, -0.82],
+              [-0.84, -0.38, -0.22],
+            ].map((pos, idx) => (
+              <mesh key={idx} position={pos as [number, number, number]}>
+                <sphereGeometry args={[0.04, 10, 8]} />
+                <meshPhysicalMaterial
+                  {...organMat("ventral_nerve_cord", "#ece3cc", "neural", {
+                    roughness: 0.52,
+                    clearcoat: 0.22,
+                  })}
+                />
+              </mesh>
+            ))}
+          </group>
+        )}
+      </group>
+    );
+  }
+
+  /* =========================================================================
+     15. BOTTLENOSE DOLPHIN (Tursiops truncatus — Cetacean Diving Mammalia)
+     ========================================================================= */
+  if (specimenId === "tursiops-truncatus") {
+    return (
+      <group name="dolphin_internal_organs">
+        {/* 4-Chambered Diving Heart + Aortic Arch, Carotids & Vena Cava */}
+        {organLayers.circulatory && (
+          <group {...makeHandlers("dorsal_vessel")}>
+            <group ref={heartRef} position={[0.02, 0.14, 0.56]}>
+              <mesh scale={[0.135, 0.175, 0.145]}>
+                <sphereGeometry args={[1, 20, 16]} />
+                <meshPhysicalMaterial
+                  {...organMat("dorsal_vessel", "#961e2c", "vascular", {
+                    albedo: "heart",
+                    clearcoat: 0.94,
+                  })}
+                />
+              </mesh>
+            </group>
+            {[curvedGeos.dolphinAorta, curvedGeos.dolphinCarotid].map((g, i) => (
+              <mesh key={`da-${i}`} geometry={g}>
+                <meshPhysicalMaterial
+                  {...organMat("dorsal_vessel", "#be2538", "vascular", {
+                    opacityScale: 0.58,
+                  })}
+                />
+              </mesh>
+            ))}
+            <mesh geometry={curvedGeos.dolphinVena}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#3a5585", "vascular", {
+                  opacityScale: 0.56,
+                })}
+              />
+            </mesh>
+          </group>
+        )}
+
+        {/* Collapsible High-Myoglobin Alveolar Lungs, Liver & Multi-Chambered Stomach */}
+        {organLayers.digestive && (
+          <group {...makeHandlers("digestive_tract")}>
+            <group ref={lungsRef}>
+              {[-0.19, 0.19].map((x) => (
+                <mesh key={x} position={[x, 0.22, 0.26]} scale={[0.15, 0.18, 0.36]}>
+                  <sphereGeometry args={[1, 18, 16]} />
+                  <meshPhysicalMaterial
+                    {...organMat("digestive_tract", "#c8717e", "alveolar", {
+                      albedo: "lung",
+                      opacityScale: 0.88,
+                    })}
+                  />
+                </mesh>
+              ))}
+            </group>
+            <mesh position={[0, 0.08, -0.18]} scale={[0.2, 0.14, 0.18]}>
+              <sphereGeometry args={[1, 16, 14]} />
+              <meshPhysicalMaterial
+                {...organMat("digestive_tract", "#682c24", "vascular", {
+                  albedo: "liver",
+                })}
+              />
+            </mesh>
+            <mesh position={[0, 0.02, -0.58]} scale={[0.16, 0.12, 0.28]}>
+              <sphereGeometry args={[1, 16, 14]} />
+              <meshPhysicalMaterial
+                {...organMat("digestive_tract", "#b68572", "mucosa", {
+                  albedo: "gut",
+                })}
+              />
+            </mesh>
+          </group>
+        )}
+
+        {/* Encephalized Convoluted Neocortex, Acoustic Melon Lipid Lens & Cetacean Spine */}
+        {organLayers.nervous && (
+          <group {...makeHandlers("ventral_nerve_cord")}>
+            <group position={[0, 0.32, 1.08]}>
+              {[-0.08, 0.08].map((x) => (
+                <mesh key={x} position={[x, 0, 0]} scale={[0.1, 0.11, 0.14]}>
+                  <sphereGeometry args={[1, 18, 16]} />
+                  <meshPhysicalMaterial
+                    {...organMat("ventral_nerve_cord", "#e2beb6", "neural", {
+                      albedo: "brain",
+                      bumpScale: 0.035,
+                    })}
+                  />
+                </mesh>
+              ))}
+            </group>
+            {/* Acoustic Melon Lipid Lens in Forehead */}
+            <mesh position={[0, 0.26, 1.44]} scale={[0.16, 0.12, 0.18]}>
+              <sphereGeometry args={[1, 16, 14]} />
+              <meshPhysicalMaterial
+                {...organMat("ventral_nerve_cord", "#f2d282", "alveolar", {
+                  opacityScale: 0.72,
+                })}
+              />
+            </mesh>
+            {Array.from({ length: 18 }, (_, i) => {
+              const z = 0.85 - i * 0.16;
+              const s = 1 - i * 0.032;
+              return (
+                <mesh
+                  key={i}
+                  position={[0, 0.34 - i * 0.015, z]}
+                  rotation={[Math.PI / 2, 0, 0]}
+                >
+                  <cylinderGeometry args={[0.045 * s, 0.042 * s, 0.11, 10]} />
+                  <meshPhysicalMaterial
+                    {...organMat("ventral_nerve_cord", "#ebe3ce", "neural", {
+                      roughness: 0.5,
+                      clearcoat: 0.24,
+                    })}
+                  />
+                </mesh>
+              );
+            })}
+          </group>
+        )}
+      </group>
+    );
+  }
+
+  /* =========================================================================
+     16. GIANT FRESHWATER PRAWN (Macrobrachium rosenbergii — Crustacea)
+     ========================================================================= */
+  if (specimenId === "macrobrachium-rosenbergii") {
+    return (
+      <group name="prawn_internal_organs">
+        {/* Pericardial Blue-Hemocyanin Dorsal Heart, Aortas & Feathery Branchiostegite Gills */}
+        {organLayers.circulatory && (
+          <group {...makeHandlers("dorsal_vessel")}>
+            <group ref={heartRef} position={[0, 0.32, 0.28]}>
+              <mesh scale={[0.1, 0.085, 0.13]}>
+                <sphereGeometry args={[1, 16, 14]} />
+                <meshPhysicalMaterial
+                  {...organMat("dorsal_vessel", "#2282b5", "vascular", {
+                    albedo: "hemocyanin",
+                    clearcoat: 0.94,
+                  })}
+                />
+              </mesh>
+            </group>
+            <mesh geometry={curvedGeos.prawnAorta}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#2c99cc", "vascular", {
+                  opacityScale: 0.65,
+                })}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.prawnPosteriorAorta}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#2c99cc", "vascular", {
+                  opacityScale: 0.65,
+                })}
+              />
+            </mesh>
+            {/* Paired Feathery Phyllobranchiate Gills beneath Carapace */}
+            {[-0.24, 0.24].map((x) =>
+              [0.58, 0.42, 0.26, 0.1].map((z, gi) => (
+                <mesh
+                  key={`${x}-${gi}`}
+                  position={[x, 0.16, z]}
+                  rotation={[0.25, 0, x > 0 ? -0.35 : 0.35]}
+                  scale={[0.045, 0.14, 0.055]}
+                >
+                  <capsuleGeometry args={[0.7, 0.8, 6, 10]} />
+                  <meshPhysicalMaterial
+                    {...organMat("dorsal_vessel", "#c97988", "alveolar")}
+                  />
+                </mesh>
+              ))
+            )}
+          </group>
+        )}
+
+        {/* Gastric Mill Cardiac Stomach, Golden-Green Hepatopancreas & Pleon Gut */}
+        {organLayers.digestive && (
+          <group {...makeHandlers("digestive_tract")}>
+            <mesh position={[0, 0.26, 0.68]} scale={[0.12, 0.1, 0.14]}>
+              <sphereGeometry args={[1, 14, 12]} />
+              <meshPhysicalMaterial
+                {...organMat("digestive_tract", "#b68b66", "mucosa", {
+                  albedo: "gut",
+                })}
+              />
+            </mesh>
+            <mesh position={[0, 0.2, 0.34]} scale={[0.17, 0.12, 0.22]}>
+              <sphereGeometry args={[1, 16, 14]} />
+              <meshPhysicalMaterial
+                {...organMat("digestive_tract", "#8b8c3e", "alveolar")}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.prawnGut}>
+              <meshPhysicalMaterial
+                {...organMat("digestive_tract", "#9c8762", "mucosa", {
+                  albedo: "gut",
+                })}
+              />
+            </mesh>
           </group>
         )}
       </group>

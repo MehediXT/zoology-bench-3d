@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   Atom,
   BookOpen,
@@ -25,10 +26,19 @@ import {
 } from "@/lib/i18n";
 
 export function LevelsOfLifeExplorer() {
-  const [selectedLevel, setSelectedLevel] = useState(LEVELS_OF_LIFE[2]);
+  const [selectedLevel, setSelectedLevel] = useState(LEVELS_OF_LIFE[5]); // Start at Level 6: Cells
   const language = useEntomologyStore((s) => s.language);
   const openSpecimenInLab = useEntomologyStore((s) => s.openSpecimenInLab);
   const t = UI_TEXT[language];
+
+  const currentIdx = LEVELS_OF_LIFE.findIndex((l) => l.id === selectedLevel.id);
+  const stepLevel = (delta: number) => {
+    const nextIdx = Math.min(
+      LEVELS_OF_LIFE.length - 1,
+      Math.max(0, currentIdx + delta)
+    );
+    setSelectedLevel(LEVELS_OF_LIFE[nextIdx]);
+  };
 
   const linkedSpecimen = selectedLevel.linkedSpecimenId
     ? getSpecimenById(selectedLevel.linkedSpecimenId)
@@ -111,52 +121,92 @@ export function LevelsOfLifeExplorer() {
           <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                {selectedLevel.level <= 3 ? (
+                {selectedLevel.level <= 5 ? (
                   <Atom className="h-4 w-4 text-teal-700" />
                 ) : (
                   <Globe className="h-4 w-4 text-emerald-700" />
                 )}
                 <span className="font-mono text-xs font-semibold tracking-wider text-stone-500 uppercase">
-                  Level {selectedLevel.level} of 12 ·{" "}
+                  Level {selectedLevel.level} of {LEVELS_OF_LIFE.length} ·{" "}
                   {selectedLevel.scientificDomain}
                 </span>
               </div>
-              <span
-                className="rounded-full px-3 py-0.5 font-mono text-xs font-bold text-white shadow-2xs"
-                style={{ backgroundColor: selectedLevel.color }}
-              >
-                {selectedLevel.scaleLabel} ({selectedLevel.scaleMeters})
-              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className="rounded-full px-3 py-0.5 font-mono text-xs font-bold text-white shadow-2xs"
+                  style={{ backgroundColor: selectedLevel.color }}
+                >
+                  {selectedLevel.scaleLabel} ({selectedLevel.scaleMeters})
+                </span>
+                <div className="flex items-center overflow-hidden rounded-full border border-[#dfd8c8] bg-[#faf8f3]">
+                  <button
+                    type="button"
+                    disabled={currentIdx <= 0}
+                    onClick={() => stepLevel(-1)}
+                    aria-label="Zoom into smaller biological level"
+                    className="px-2 py-1 text-[#4a5a2b] transition hover:bg-[#e8efd9] disabled:opacity-35 cursor-pointer"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="h-3.5 w-px bg-[#dfd8c8]" />
+                  <button
+                    type="button"
+                    disabled={currentIdx >= LEVELS_OF_LIFE.length - 1}
+                    onClick={() => stepLevel(1)}
+                    aria-label="Zoom out to larger biological level"
+                    className="px-2 py-1 text-[#4a5a2b] transition hover:bg-[#e8efd9] disabled:opacity-35 cursor-pointer"
+                  >
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
             </div>
 
             <h3 className="mt-3 font-serif text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-              {selectedLevel.name}
+              {language === "bn"
+                ? (LEVEL_NAMES_BN[selectedLevel.level]?.name ?? selectedLevel.name)
+                : selectedLevel.name}
             </h3>
 
-            {/* Interactive Scale Ribbon */}
-            <div className="mt-4 flex items-center gap-1">
-              {LEVELS_OF_LIFE.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={`L${item.level}: ${item.name}`}
-                  onClick={() => setSelectedLevel(item)}
-                  className="h-2.5 flex-1 rounded-full transition-all cursor-pointer hover:opacity-100"
-                  style={{
-                    backgroundColor: item.color,
-                    opacity: item.level === selectedLevel.level ? 1 : 0.25,
-                    transform:
-                      item.level === selectedLevel.level
-                        ? "scaleY(1.35)"
-                        : "none",
-                  }}
-                />
-              ))}
+            {/* Interactive Logarithmic Scale Scrubber (10^-15 m to 10^7 m) */}
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center gap-1">
+                {LEVELS_OF_LIFE.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={`L${item.level}: ${item.name} (${item.scaleMeters})`}
+                    onClick={() => setSelectedLevel(item)}
+                    className="h-2.5 flex-1 rounded-full transition-all cursor-pointer hover:opacity-100"
+                    style={{
+                      backgroundColor: item.color,
+                      opacity: item.level === selectedLevel.level ? 1 : 0.28,
+                      transform:
+                        item.level === selectedLevel.level
+                          ? "scaleY(1.45)"
+                          : "none",
+                    }}
+                  />
+                ))}
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={LEVELS_OF_LIFE.length - 1}
+                step={1}
+                value={currentIdx}
+                onChange={(e) =>
+                  setSelectedLevel(LEVELS_OF_LIFE[parseInt(e.target.value, 10)])
+                }
+                aria-label="Scrub across 16 biological levels of organization"
+                className="w-full cursor-pointer"
+              />
             </div>
-            <div className="mt-1.5 flex justify-between font-mono text-[10px] text-stone-400">
-              <span>10⁻¹⁰ m (Atoms)</span>
+            <div className="mt-1 flex justify-between font-mono text-[10px] text-stone-400">
+              <span>10⁻¹⁵ m (Quarks/Protons)</span>
+              <span>10⁻⁸ m (DNA/Chitin)</span>
               <span>10⁻⁵ m (Cells)</span>
-              <span>10⁰ m (Organisms)</span>
+              <span>10⁰ m (Animals)</span>
               <span>10⁷ m (Biosphere)</span>
             </div>
 

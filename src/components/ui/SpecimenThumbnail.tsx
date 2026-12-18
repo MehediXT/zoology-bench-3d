@@ -283,6 +283,62 @@ export function SpecimenThumbnail({ specimenId }: SpecimenThumbnailProps) {
         </svg>
       );
 
+    case "panthera-tigris":
+      return (
+        <svg viewBox="0 0 40 40" className="h-8 w-8">
+          <circle cx="11" cy="12" r="4" fill="#1e1915" />
+          <circle cx="29" cy="12" r="4" fill="#1e1915" />
+          <circle cx="11" cy="12" r="1.6" fill="#f7efe0" />
+          <circle cx="29" cy="12" r="1.6" fill="#f7efe0" />
+          <ellipse cx="20" cy="22" rx="11.5" ry="10.5" fill="#e27c22" />
+          <ellipse cx="12" cy="24" rx="4" ry="3.2" fill="#f6ecda" />
+          <ellipse cx="28" cy="24" rx="4" ry="3.2" fill="#f6ecda" />
+          <path d="M17 12 L20 16 L23 12 M11 19 L15 20 M29 19 L25 20 M12 24 L15 24 M28 24 L25 24" stroke="#1b1612" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <circle cx="15.5" cy="19.5" r="1.6" fill="#f5b82e" />
+          <circle cx="24.5" cy="19.5" r="1.6" fill="#f5b82e" />
+          <circle cx="15.5" cy="19.5" r="0.8" fill="#111" />
+          <circle cx="24.5" cy="19.5" r="0.8" fill="#111" />
+          <ellipse cx="20" cy="25.5" rx="4.5" ry="3.4" fill="#f6ecda" />
+          <polygon points="18,23.5 22,23.5 20,25.6" fill="#b85a52" />
+        </svg>
+      );
+
+    case "ophiophagus-hannah":
+      return (
+        <svg viewBox="0 0 40 40" className="h-8 w-8">
+          <path d="M12 31 C8 28 32 28 28 31 C24 34 14 34 12 31 Z" fill="#545934" />
+          <path d="M20 11 C28 13 30 22 24 27 L16 27 C10 22 12 13 20 11 Z" fill="#5e6338" stroke="#36391e" strokeWidth="1.1" />
+          <ellipse cx="20" cy="20" rx="4.5" ry="6.2" fill="#e6d39a" />
+          <ellipse cx="20" cy="12" rx="4.2" ry="3" fill="#4f542f" />
+          <circle cx="18" cy="11.5" r="1" fill="#eab308" />
+          <circle cx="22" cy="11.5" r="1" fill="#eab308" />
+          <path d="M20 14 L20 17 M20 17 L18.5 19 M20 17 L21.5 19" stroke="#dc2626" strokeWidth="1" fill="none" strokeLinecap="round" />
+        </svg>
+      );
+
+    case "tursiops-truncatus":
+      return (
+        <svg viewBox="0 0 40 40" className="h-8 w-8">
+          <path d="M7 22 C11 13 22 12 30 19 L35 20 L31 23 C24 25 14 27 8 24 Z" fill="#5b7388" />
+          <path d="M13 23 C19 23 26 22 30 21 C25 25 17 26 13 23 Z" fill="#dbe5ee" />
+          <path d="M19 15 Q21 9 25 10 Q23 13 23 16 Z" fill="#4c6276" />
+          <path d="M8 23 L4 19 L6 24 L4 28 Z" fill="#4c6276" />
+          <circle cx="28.5" cy="19.5" r="1" fill="#0f172a" />
+        </svg>
+      );
+
+    case "macrobrachium-rosenbergii":
+      return (
+        <svg viewBox="0 0 40 40" className="h-8 w-8">
+          <path d="M16 14 Q9 8 5 15 M24 14 Q31 8 35 15" stroke="#4795ad" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          <path d="M15 17 L10 10 L13 6 M25 17 L30 10 L27 6" stroke="#1b5ea8" strokeWidth="2.1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="20" cy="21" rx="5.5" ry="7.5" fill="#2f7588" />
+          <path d="M16 28 L20 34 L24 28 Z" fill="#215a70" />
+          <circle cx="17" cy="14" r="1.4" fill="#111827" />
+          <circle cx="23" cy="14" r="1.4" fill="#111827" />
+        </svg>
+      );
+
     default:
       // Eukaryotic Animal Cell
       return (

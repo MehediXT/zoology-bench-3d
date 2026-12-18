@@ -7,10 +7,14 @@ import {
   createAirfoilWingGeometry,
   createBearFurTexture,
   createChitinBumpTexture,
+  createCobraScaleTexture,
   createCurvedLimbGeometry,
+  createDolphinSkinTexture,
   createFrogSkinTexture,
   createOctopusSkinTexture,
+  createPrawnShellTexture,
   createSharkSkinTexture,
+  createTigerFurTexture,
   createTroutSkinTexture,
   createTurtleShellTexture,
 } from "./insectTextures";
@@ -72,6 +76,14 @@ export function ProceduralZoologySpecimen({
       specimenId === "agalychnis-callidryas" ? createFrogSkinTexture() : null;
     const sharkSkin =
       specimenId === "carcharodon-carcharias" ? createSharkSkinTexture() : null;
+    const tigerFur =
+      specimenId === "panthera-tigris" ? createTigerFurTexture() : null;
+    const cobraScale =
+      specimenId === "ophiophagus-hannah" ? createCobraScaleTexture() : null;
+    const dolphinSkin =
+      specimenId === "tursiops-truncatus" ? createDolphinSkinTexture() : null;
+    const prawnShell =
+      specimenId === "macrobrachium-rosenbergii" ? createPrawnShellTexture() : null;
     return {
       chitinBump,
       spinyBump,
@@ -82,6 +94,10 @@ export function ProceduralZoologySpecimen({
       bearFur,
       frogSkin,
       sharkSkin,
+      tigerFur,
+      cobraScale,
+      dolphinSkin,
+      prawnShell,
     };
   }, [specimenId]);
 
@@ -458,6 +474,329 @@ export function ProceduralZoologySpecimen({
     return { bodyGeo: geo, curve };
   }, [specimenId]);
 
+  // Sleek Royal Bengal Tiger sculpted athletic feline body, digitigrade legs & curved tail
+  const tigerGeos = useMemo(() => {
+    if (specimenId !== "panthera-tigris") return null;
+    const pts: THREE.Vector2[] = [
+      new THREE.Vector2(0.02, -1.45),
+      new THREE.Vector2(0.36, -1.24),
+      new THREE.Vector2(0.49, -0.78),
+      new THREE.Vector2(0.52, -0.18),
+      new THREE.Vector2(0.59, 0.45), // powerful deep felid chest
+      new THREE.Vector2(0.54, 0.96),
+      new THREE.Vector2(0.36, 1.24),
+      new THREE.Vector2(0.02, 1.32),
+    ];
+    const bodyGeo = new THREE.LatheGeometry(pts, 32);
+    bodyGeo.rotateX(Math.PI / 2);
+    bodyGeo.scale(0.86, 0.96, 1);
+    bodyGeo.computeVertexNormals();
+
+    const foreLegGeo = createCurvedLimbGeometry(
+      [
+        [0, 0.14, 0],
+        [0, -0.32, 0.08],
+        [0, -0.78, -0.02],
+        [0, -1.04, 0.12],
+      ],
+      0.19,
+      0.11,
+      14,
+      20
+    );
+    const hindLegGeo = createCurvedLimbGeometry(
+      [
+        [0, 0.16, 0],
+        [0, -0.28, -0.22],
+        [0, -0.72, -0.18],
+        [0, -1.04, 0.06],
+      ],
+      0.22,
+      0.11,
+      14,
+      20
+    );
+    const tailGeo = createCurvedLimbGeometry(
+      [
+        [0, 0.48, -1.35],
+        [0.06, 0.34, -1.85],
+        [0.14, 0.38, -2.35],
+        [0.1, 0.62, -2.68],
+      ],
+      0.088,
+      0.042,
+      12,
+      24
+    );
+    const craniumGeo = new THREE.SphereGeometry(1, 24, 20);
+    return { bodyGeo, foreLegGeo, hindLegGeo, tailGeo, craniumGeo };
+  }, [specimenId]);
+
+  const tigerFurRegions = useMemo<{
+    torso: FurRegion[];
+    head: FurRegion[];
+  } | null>(() => {
+    if (specimenId !== "panthera-tigris" || !tigerGeos) return null;
+    return {
+      torso: [
+        {
+          geometry: tigerGeos.bodyGeo,
+          position: [0, 0.42, 0],
+          count: 2600,
+          length: [0.042, 0.078],
+          width: 0.0072,
+          colors: ["#df7c24", "#1b1714", "#f2e2c8", "#c86218"],
+          colorMap: textures.tigerFur,
+          colorMapMix: 0.9,
+          comb: [0, -0.3, -0.94],
+          combStrength: 0.84,
+          jitter: 0.15,
+          curl: 0.16,
+          seed: 7717,
+        },
+      ],
+      head: [
+        {
+          geometry: tigerGeos.craniumGeo,
+          position: [0, 0.64, 1.38],
+          scale: [0.39, 0.36, 0.41],
+          count: 680,
+          length: [0.032, 0.062],
+          width: 0.0065,
+          colors: ["#e07e26", "#f5e8d2", "#1b1714"],
+          colorMap: textures.tigerFur,
+          colorMapMix: 0.85,
+          comb: [0, 0.0, -1],
+          combStrength: 0.82,
+          jitter: 0.16,
+          curl: 0.16,
+          filter: (p) => p.z < 0.65,
+          seed: 7729,
+        },
+      ],
+    };
+  }, [specimenId, tigerGeos, textures.tigerFur]);
+
+  // Sculpted King Cobra S-coiled serpentine body + flared cervical threat hood
+  const cobraGeos = useMemo(() => {
+    if (specimenId !== "ophiophagus-hannah") return null;
+    const bodyGeo = createCurvedLimbGeometry(
+      [
+        [0, 1.15, 0.68],
+        [0, 0.86, 0.56],
+        [0, 0.44, 0.36],
+        [0.18, -0.14, 0.18],
+        [0.72, -0.34, -0.12],
+        [0.42, -0.38, -0.82],
+        [-0.45, -0.38, -0.88],
+        [-0.92, -0.38, -0.25],
+        [-0.52, -0.4, 0.45],
+        [0.18, -0.42, 0.82],
+        [0.82, -0.43, 0.52],
+        [1.18, -0.44, -0.18],
+      ],
+      0.13,
+      0.028,
+      16,
+      72,
+      0.045
+    );
+    const hoodShape = new THREE.Shape();
+    hoodShape.moveTo(0, -0.45);
+    hoodShape.bezierCurveTo(0.46, -0.32, 0.54, 0.16, 0.24, 0.44);
+    hoodShape.bezierCurveTo(0.08, 0.54, -0.08, 0.54, -0.24, 0.44);
+    hoodShape.bezierCurveTo(-0.54, 0.16, -0.46, -0.32, 0, -0.45);
+    hoodShape.closePath();
+    const hoodGeo = new THREE.ExtrudeGeometry(hoodShape, {
+      depth: 0.075,
+      bevelEnabled: true,
+      bevelThickness: 0.032,
+      bevelSize: 0.028,
+      bevelSegments: 4,
+    });
+    hoodGeo.translate(0, 0, -0.038);
+    hoodGeo.computeVertexNormals();
+    return { bodyGeo, hoodGeo };
+  }, [specimenId]);
+
+  // Sculpted Bottlenose Dolphin fusiform cetacean body, falcate dorsal fin, flippers & horizontal tail flukes
+  const dolphinGeos = useMemo(() => {
+    if (specimenId !== "tursiops-truncatus") return null;
+    const pts: THREE.Vector2[] = [
+      new THREE.Vector2(0.01, -2.2),
+      new THREE.Vector2(0.11, -1.8),
+      new THREE.Vector2(0.24, -1.25),
+      new THREE.Vector2(0.42, -0.55),
+      new THREE.Vector2(0.51, 0.2),
+      new THREE.Vector2(0.48, 0.85),
+      new THREE.Vector2(0.39, 1.32), // acoustic melon forehead bulge
+      new THREE.Vector2(0.19, 1.62), // sharp melon-to-rostrum step
+      new THREE.Vector2(0.12, 2.02),
+      new THREE.Vector2(0.02, 2.25), // bottlenose beak tip
+    ];
+    const bodyGeo = new THREE.LatheGeometry(pts, 36);
+    bodyGeo.rotateX(Math.PI / 2);
+    bodyGeo.scale(0.88, 1.0, 1);
+    bodyGeo.computeVertexNormals();
+
+    // Falcate dorsal fin
+    const dShape = new THREE.Shape();
+    dShape.moveTo(0, 0);
+    dShape.bezierCurveTo(0.14, 0.36, 0.34, 0.62, 0.52, 0.68);
+    dShape.bezierCurveTo(0.32, 0.42, 0.28, 0.16, 0.46, 0);
+    dShape.closePath();
+    const dorsalGeo = new THREE.ExtrudeGeometry(dShape, {
+      depth: 0.055,
+      bevelEnabled: true,
+      bevelThickness: 0.022,
+      bevelSize: 0.018,
+      bevelSegments: 4,
+    });
+    dorsalGeo.translate(-0.22, 0, -0.028);
+    dorsalGeo.rotateY(Math.PI / 2);
+    dorsalGeo.computeVertexNormals();
+
+    // Swept hydrofoil pectoral flipper
+    const fShape = new THREE.Shape();
+    fShape.moveTo(0, 0);
+    fShape.bezierCurveTo(0.26, 0.14, 0.64, 0.05, 0.92, -0.18);
+    fShape.bezierCurveTo(0.62, -0.24, 0.24, -0.2, 0, -0.12);
+    fShape.closePath();
+    const flipperGeo = new THREE.ExtrudeGeometry(fShape, {
+      depth: 0.04,
+      bevelEnabled: true,
+      bevelThickness: 0.018,
+      bevelSize: 0.014,
+      bevelSegments: 3,
+    });
+    flipperGeo.translate(0, 0, -0.02);
+    flipperGeo.computeVertexNormals();
+
+    // Horizontal tail flukes (iconic cetacean horizontal plane!)
+    const flShape = new THREE.Shape();
+    flShape.moveTo(0, 0.16);
+    flShape.bezierCurveTo(0.28, 0.12, 0.68, -0.04, 0.88, -0.28);
+    flShape.bezierCurveTo(0.52, -0.26, 0.16, -0.14, 0, -0.06);
+    flShape.bezierCurveTo(-0.16, -0.14, -0.52, -0.26, -0.88, -0.28);
+    flShape.bezierCurveTo(-0.68, -0.04, -0.28, 0.12, 0, 0.16);
+    flShape.closePath();
+    const flukeGeo = new THREE.ExtrudeGeometry(flShape, {
+      depth: 0.036,
+      bevelEnabled: true,
+      bevelThickness: 0.016,
+      bevelSize: 0.012,
+      bevelSegments: 3,
+    });
+    flukeGeo.rotateX(Math.PI / 2);
+    flukeGeo.computeVertexNormals();
+
+    return { bodyGeo, dorsalGeo, flipperGeo, flukeGeo };
+  }, [specimenId]);
+
+  // Sculpted Giant Freshwater Prawn (Macrobrachium rosenbergii) decapod crustacean
+  const prawnGeos = useMemo(() => {
+    if (specimenId !== "macrobrachium-rosenbergii") return null;
+    const cPts: THREE.Vector2[] = [
+      new THREE.Vector2(0.02, -0.25),
+      new THREE.Vector2(0.36, -0.12),
+      new THREE.Vector2(0.41, 0.32),
+      new THREE.Vector2(0.35, 0.78),
+      new THREE.Vector2(0.2, 1.08),
+      new THREE.Vector2(0.04, 1.56), // serrated rostrum tip
+    ];
+    const carapaceGeo = new THREE.LatheGeometry(cPts, 28);
+    carapaceGeo.rotateX(Math.PI / 2);
+    carapaceGeo.scale(0.84, 0.88, 1);
+    carapaceGeo.computeVertexNormals();
+
+    const pleonGeo = createCurvedLimbGeometry(
+      [
+        [0, 0.24, -0.18],
+        [0, 0.28, -0.78],
+        [0, 0.18, -1.38],
+        [0, 0.0, -1.86],
+      ],
+      0.32,
+      0.11,
+      16,
+      28
+    );
+
+    // Iconic elongated cobalt-blue 2nd chelipeds (pincer arms)
+    const chelipeds = [-1, 1].map((side) =>
+      createCurvedLimbGeometry(
+        [
+          [side * 0.26, 0.02, 0.65],
+          [side * 0.66, -0.04, 1.12],
+          [side * 0.84, -0.02, 1.65],
+          [side * 0.64, 0.04, 2.15],
+        ],
+        0.056,
+        0.068,
+        10,
+        24
+      )
+    );
+
+    // 4 remaining walking leg pairs (total 10 decapod legs!)
+    const legs: THREE.BufferGeometry[] = [];
+    [0.75, 0.48, 0.22, -0.02].forEach((z, idx) => {
+      [-1, 1].forEach((side) => {
+        legs.push(
+          createCurvedLimbGeometry(
+            [
+              [side * 0.28, 0.0, z],
+              [side * (0.64 + idx * 0.04), 0.04, z + 0.1 - idx * 0.08],
+              [side * (0.86 + idx * 0.05), -0.34, z - idx * 0.14],
+              [side * (0.94 + idx * 0.04), -0.62, z - idx * 0.18],
+            ],
+            0.032,
+            0.012,
+            8,
+            16
+          )
+        );
+      });
+    });
+
+    // Two pairs of sweeping antennae (short antennules + ultra-long 2nd antennae)
+    const antennae: THREE.BufferGeometry[] = [];
+    [-1, 1].forEach((side) => {
+      // Long sweeping 2nd antenna
+      antennae.push(
+        createCurvedLimbGeometry(
+          [
+            [side * 0.14, 0.2, 1.06],
+            [side * 0.45, 0.32, 1.56],
+            [side * 1.05, 0.36, 1.12],
+            [side * 1.48, 0.24, 0.18],
+            [side * 1.52, 0.18, -0.82],
+          ],
+          0.02,
+          0.004,
+          7,
+          28
+        )
+      );
+      // Shorter anterior 1st antennule
+      antennae.push(
+        createCurvedLimbGeometry(
+          [
+            [side * 0.08, 0.26, 1.12],
+            [side * 0.22, 0.34, 1.52],
+            [side * 0.38, 0.38, 1.88],
+          ],
+          0.013,
+          0.003,
+          6,
+          14
+        )
+      );
+    });
+
+    return { carapaceGeo, pleonGeo, chelipeds, legs, antennae };
+  }, [specimenId]);
+
   useEffect(() => {
     return () => {
       document.body.style.cursor = "auto";
@@ -470,6 +809,10 @@ export function ProceduralZoologySpecimen({
       textures.bearFur?.dispose();
       textures.frogSkin?.dispose();
       textures.sharkSkin?.dispose();
+      textures.tigerFur?.dispose();
+      textures.cobraScale?.dispose();
+      textures.dolphinSkin?.dispose();
+      textures.prawnShell?.dispose();
       octopusArmGeos?.forEach((a) => a.geo.dispose());
       sharkBodyGeo?.dispose();
       scorpionGeos?.legGeos.forEach((g) => g.dispose());
@@ -484,6 +827,22 @@ export function ProceduralZoologySpecimen({
       bearGeos?.hindLegGeo.dispose();
       bearGeos?.humpGeo.dispose();
       bearGeos?.craniumGeo.dispose();
+      tigerGeos?.bodyGeo.dispose();
+      tigerGeos?.foreLegGeo.dispose();
+      tigerGeos?.hindLegGeo.dispose();
+      tigerGeos?.tailGeo.dispose();
+      tigerGeos?.craniumGeo.dispose();
+      cobraGeos?.bodyGeo.dispose();
+      cobraGeos?.hoodGeo.dispose();
+      dolphinGeos?.bodyGeo.dispose();
+      dolphinGeos?.dorsalGeo.dispose();
+      dolphinGeos?.flipperGeo.dispose();
+      dolphinGeos?.flukeGeo.dispose();
+      prawnGeos?.carapaceGeo.dispose();
+      prawnGeos?.pleonGeo.dispose();
+      prawnGeos?.chelipeds.forEach((g) => g.dispose());
+      prawnGeos?.legs.forEach((g) => g.dispose());
+      prawnGeos?.antennae.forEach((g) => g.dispose());
       sweptFinGeo?.dispose();
       frogGeos?.torsoGeo.dispose();
       frogGeos?.foreGeos.forEach((g) => g.dispose());
@@ -501,6 +860,10 @@ export function ProceduralZoologySpecimen({
     troutBodyGeo,
     birdGeos,
     bearGeos,
+    tigerGeos,
+    cobraGeos,
+    dolphinGeos,
+    prawnGeos,
     sweptFinGeo,
     frogGeos,
     spongeGeo,
@@ -652,6 +1015,27 @@ export function ProceduralZoologySpecimen({
       // Calm mammalian chest breathing
       const br = 1 + Math.sin(t * 1.4) * 0.018;
       animGroupRef.current.scale.set(br, br, 1);
+    } else if (specimenId === "panthera-tigris" && animGroupRef.current) {
+      // Athletic feline breathing + subtle tail counterbalance sway
+      const br = 1 + Math.sin(t * 1.9) * 0.016;
+      animGroupRef.current.scale.set(br, br, 1);
+      if (secondaryAnimRef.current) {
+        secondaryAnimRef.current.rotation.y = Math.sin(t * 1.5) * 0.14;
+      }
+    } else if (specimenId === "ophiophagus-hannah" && animGroupRef.current) {
+      // Subtle serpentine threat sway + rapid flicking forked tongue
+      animGroupRef.current.rotation.z = Math.sin(t * 1.4) * 0.035;
+      if (secondaryAnimRef.current) {
+        const flick = Math.sin(t * 5.2) > 0.45 ? 1 : 0.01;
+        secondaryAnimRef.current.scale.set(1, 1, flick);
+        secondaryAnimRef.current.rotation.x = Math.sin(t * 28) * 0.18;
+      }
+    } else if (specimenId === "tursiops-truncatus" && secondaryAnimRef.current) {
+      // Iconic cetacean VERTICAL up-and-down tail fluke stroke (opposite of Shark horizontal sculling!)
+      secondaryAnimRef.current.rotation.x = Math.sin(t * 3.2) * 0.22;
+    } else if (specimenId === "macrobrachium-rosenbergii" && secondaryAnimRef.current) {
+      // Gentle crustacean antennae & swimmeret undulation
+      secondaryAnimRef.current.rotation.x = Math.sin(t * 2.8) * 0.06;
     } else if (specimenId === "octopus-vulgaris" && animGroupRef.current) {
       // Gentle benthic mantle breathing
       const b = 1 + Math.sin(t * 1.8) * 0.04;
@@ -2662,7 +3046,668 @@ export function ProceduralZoologySpecimen({
   }
 
   /* =====================================================================
-     15. EUKARYOTIC ANIMAL CELL (Cellula animalis — Level 3 of Life)
+     15. ROYAL BENGAL TIGER (Panthera tigris — Class Mammalia, Order Carnivora)
+     ===================================================================== */
+  if (specimenId === "panthera-tigris" && tigerGeos) {
+    return (
+      <group ref={rootRef}>
+        <group ref={animGroupRef}>
+          {/* Athletic Striped Feline Torso + Combed Striped Pelage */}
+          <group {...makeHandlers("torso")}>
+            <mesh
+              geometry={tigerGeos.bodyGeo}
+              position={[0, 0.42, 0]}
+              castShadow
+              receiveShadow
+              raycast={outerRaycast}
+            >
+              <meshPhysicalMaterial
+                map={textures.tigerFur}
+                {...pbr("torso", "#ffffff", {
+                  roughness: 0.88,
+                  clearcoat: 0.04,
+                  bump: "fuzzy",
+                })}
+              />
+            </mesh>
+            {tigerFurRegions && (
+              <SetaeFur
+                regions={tigerFurRegions.torso}
+                visible={xrayOpacity > 0.62}
+                highlight={
+                  selectedMeshId === "torso"
+                    ? "selected"
+                    : hoveredMeshId === "torso"
+                      ? "hovered"
+                      : null
+                }
+                roughness={0.84}
+              />
+            )}
+          </group>
+
+          {/* Sculpted Felid Skull, White Cheek Ruffs, Rounded Ears & Binocular Amber Eyes */}
+          <group
+            position={[0, 0, explodeOffset * 0.55]}
+            {...makeHandlers("skull_head")}
+          >
+            <mesh
+              geometry={tigerGeos.craniumGeo}
+              position={[0, 0.64, 1.38]}
+              scale={[0.39, 0.36, 0.41]}
+              castShadow
+            >
+              <meshPhysicalMaterial
+                map={textures.tigerFur}
+                {...pbr("skull_head", "#ffffff", {
+                  roughness: 0.86,
+                  clearcoat: 0.05,
+                })}
+              />
+            </mesh>
+            {tigerFurRegions && (
+              <SetaeFur
+                regions={tigerFurRegions.head}
+                visible={xrayOpacity > 0.62}
+                highlight={
+                  selectedMeshId === "skull_head"
+                    ? "selected"
+                    : hoveredMeshId === "skull_head"
+                      ? "hovered"
+                      : null
+                }
+                roughness={0.84}
+              />
+            )}
+            {/* Characteristic White Felid Cheek Ruffs */}
+            {[-1, 1].map((side) => (
+              <mesh
+                key={`ruff-${side}`}
+                position={[side * 0.34, 0.54, 1.44]}
+                scale={[0.16, 0.14, 0.14]}
+              >
+                <sphereGeometry args={[1, 14, 12]} />
+                <meshPhysicalMaterial
+                  {...pbr("skull_head", "#f7efe0", { roughness: 0.9, clearcoat: 0 })}
+                />
+              </mesh>
+            ))}
+            {/* Rounded Black Ears with Iconic White Eye-Spot Ocelli on the Back */}
+            {[-1, 1].map((side) => (
+              <group key={`ear-${side}`} position={[side * 0.28, 0.96, 1.25]}>
+                <mesh scale={[0.11, 0.13, 0.07]}>
+                  <sphereGeometry args={[1, 14, 12]} />
+                  <meshPhysicalMaterial
+                    {...pbr("skull_head", "#1c1815", { roughness: 0.9 })}
+                  />
+                </mesh>
+                <mesh position={[0, 0.01, -0.055]} scale={[0.055, 0.055, 0.02]}>
+                  <sphereGeometry args={[1, 10, 10]} />
+                  <meshPhysicalMaterial
+                    {...pbr("skull_head", "#f9f6ee", { roughness: 0.88 })}
+                  />
+                </mesh>
+              </group>
+            ))}
+            {/* Forward-Facing Binocular Amber Eyes */}
+            {[-1, 1].map((side) => (
+              <group key={`eye-${side}`} position={[side * 0.17, 0.7, 1.72]}>
+                <mesh>
+                  <sphereGeometry args={[0.048, 16, 14]} />
+                  <meshPhysicalMaterial
+                    {...pbr("skull_head", "#d9911a", {
+                      roughness: 0.06,
+                      clearcoat: 1,
+                    })}
+                  />
+                </mesh>
+                <mesh position={[0, 0, 0.038]}>
+                  <sphereGeometry args={[0.022, 10, 10]} />
+                  <meshBasicMaterial color="#0b0907" />
+                </mesh>
+              </group>
+            ))}
+          </group>
+
+          {/* Shortened High-Torque Muzzle, Pink-Black Nose & Carnivore Canines */}
+          <group position={[0, 0, explodeOffset * 0.7]} {...makeHandlers("jaws")}>
+            <mesh
+              position={[0, 0.52, 1.78]}
+              scale={[0.21, 0.16, 0.24]}
+              castShadow
+            >
+              <sphereGeometry args={[1, 18, 16]} />
+              <meshPhysicalMaterial
+                {...pbr("jaws", "#f4e6d0", { roughness: 0.85, clearcoat: 0.06 })}
+              />
+            </mesh>
+            {/* Rose-Terracotta Felid Rhinarium (Nose) */}
+            <mesh position={[0, 0.57, 1.98]} scale={[0.09, 0.065, 0.06]}>
+              <sphereGeometry args={[1, 14, 12]} />
+              <meshPhysicalMaterial
+                {...pbr("jaws", "#b55852", { roughness: 0.22, clearcoat: 0.88 })}
+              />
+            </mesh>
+            {/* Upper 7.5 cm Carnivore Canine Tips */}
+            {[-0.08, 0.08].map((x) => (
+              <mesh
+                key={x}
+                position={[x, 0.4, 1.9]}
+                rotation={[Math.PI, 0, 0]}
+              >
+                <coneGeometry args={[0.02, 0.11, 8]} />
+                <meshPhysicalMaterial
+                  {...pbr("jaws", "#f6f0df", { roughness: 0.22, clearcoat: 0.8 })}
+                />
+              </mesh>
+            ))}
+          </group>
+
+          {/* Muscular Digitigrade Limbs & Padded Paws */}
+          <group position={[0, -explodeOffset * 0.35, 0]} {...makeHandlers("limbs")}>
+            {[
+              [-0.4, 0.68, true],
+              [0.4, 0.68, true],
+              [-0.38, -0.78, false],
+              [0.38, -0.78, false],
+            ].map(([x, z, isFore], idx) => (
+              <group key={idx} position={[x as number, 0.06, z as number]}>
+                <mesh
+                  geometry={isFore ? tigerGeos.foreLegGeo : tigerGeos.hindLegGeo}
+                  castShadow
+                >
+                  <meshPhysicalMaterial
+                    map={textures.tigerFur}
+                    {...pbr("limbs", "#ffffff", {
+                      roughness: 0.88,
+                      clearcoat: 0.04,
+                      bump: "fuzzy",
+                    })}
+                  />
+                </mesh>
+                <mesh
+                  position={[0, -1.04, 0.14]}
+                  scale={[0.17, 0.09, 0.22]}
+                  castShadow
+                >
+                  <sphereGeometry args={[1, 16, 14]} />
+                  <meshPhysicalMaterial
+                    {...pbr("limbs", "#efe0c6", { roughness: 0.88 })}
+                  />
+                </mesh>
+              </group>
+            ))}
+          </group>
+
+          {/* Long Muscular Ringed Counterbalance Tail */}
+          <group
+            ref={secondaryAnimRef}
+            position={[0, 0, -explodeOffset * 0.45]}
+            {...makeHandlers("tail")}
+          >
+            <mesh geometry={tigerGeos.tailGeo} castShadow>
+              <meshPhysicalMaterial
+                map={textures.tigerFur}
+                {...pbr("tail", "#ffffff", {
+                  roughness: 0.86,
+                  clearcoat: 0.04,
+                  bump: "fuzzy",
+                })}
+              />
+            </mesh>
+          </group>
+
+          <AnimalInternalOrgans
+            specimenId={specimenId}
+            selectedMeshId={selectedMeshId}
+            hoveredMeshId={hoveredMeshId}
+            xrayOpacity={xrayOpacity}
+            forceVisible={forceOrgansVisible}
+            liveMotion={liveMotion}
+            motionSpeed={motionSpeed}
+            organLayers={organLayers}
+            onSelectMesh={onSelectMesh}
+            onHoverMesh={onHoverMesh}
+          />
+        </group>
+      </group>
+    );
+  }
+
+  /* =====================================================================
+     16. KING COBRA (Ophiophagus hannah — Class Reptilia, Order Squamata)
+     ===================================================================== */
+  if (specimenId === "ophiophagus-hannah" && cobraGeos) {
+    return (
+      <group ref={rootRef}>
+        <group ref={animGroupRef}>
+          {/* Sinuous Coiled Serpentine Body with Imbricate Scales */}
+          <group {...makeHandlers("torso")}>
+            <mesh
+              geometry={cobraGeos.bodyGeo}
+              castShadow
+              receiveShadow
+              raycast={outerRaycast}
+            >
+              <meshPhysicalMaterial
+                map={textures.cobraScale}
+                {...pbr("torso", "#ffffff", {
+                  roughness: 0.34,
+                  clearcoat: 0.62,
+                  bump: "chitin",
+                })}
+              />
+            </mesh>
+          </group>
+
+          {/* Flared Cervical Threat Hood with Pale Ventral Chevrons */}
+          <group
+            position={[0, 0.78, 0.52]}
+            rotation={[-0.24, 0, 0]}
+            {...makeHandlers("hood")}
+          >
+            <mesh
+              geometry={cobraGeos.hoodGeo}
+              castShadow
+              receiveShadow
+              raycast={outerRaycast}
+            >
+              <meshPhysicalMaterial
+                map={textures.cobraScale}
+                {...pbr("hood", "#ffffff", {
+                  roughness: 0.34,
+                  clearcoat: 0.6,
+                  bump: "chitin",
+                })}
+              />
+            </mesh>
+            {/* Pale Cream-Gold Ventral Threat Throat Shield */}
+            <mesh position={[0, -0.02, 0.052]} scale={[0.32, 0.38, 0.04]}>
+              <sphereGeometry args={[1, 18, 16]} />
+              <meshPhysicalMaterial
+                {...pbr("hood", "#e6d298", { roughness: 0.42, clearcoat: 0.35 })}
+              />
+            </mesh>
+          </group>
+
+          {/* Angular Elapid Head, Golden Spectacle Eyes & Proteroglyphous Fangs */}
+          <group
+            position={[0, 1.18 + explodeOffset * 0.28, 0.74 + explodeOffset * 0.25]}
+            {...makeHandlers("skull_head")}
+          >
+            <mesh scale={[0.17, 0.11, 0.29]} castShadow>
+              <sphereGeometry args={[1, 20, 16]} />
+              <meshPhysicalMaterial
+                map={textures.cobraScale}
+                {...pbr("skull_head", "#ffffff", {
+                  roughness: 0.3,
+                  clearcoat: 0.68,
+                })}
+              />
+            </mesh>
+            {[-1, 1].map((side) => (
+              <group key={side} position={[side * 0.12, 0.03, 0.12]}>
+                <mesh>
+                  <sphereGeometry args={[0.038, 14, 12]} />
+                  <meshPhysicalMaterial
+                    {...pbr("skull_head", "#d49b24", {
+                      roughness: 0.05,
+                      clearcoat: 1,
+                    })}
+                  />
+                </mesh>
+                <mesh position={[side * 0.015, 0, 0.03]}>
+                  <sphereGeometry args={[0.018, 10, 10]} />
+                  <meshBasicMaterial color="#0c0b09" />
+                </mesh>
+              </group>
+            ))}
+            {/* Fixed Anterior Hollow Venom Fangs */}
+            {[-0.045, 0.045].map((x) => (
+              <mesh
+                key={x}
+                position={[x, -0.08, 0.22]}
+                rotation={[Math.PI, 0, 0]}
+              >
+                <coneGeometry args={[0.012, 0.09, 8]} />
+                <meshPhysicalMaterial
+                  {...pbr("skull_head", "#f7f3e8", { roughness: 0.18, clearcoat: 0.9 })}
+                />
+              </mesh>
+            ))}
+          </group>
+
+          {/* Animated Flicking Forked Crimson Tongue */}
+          <group
+            ref={secondaryAnimRef}
+            position={[0, 1.12, 1.0]}
+            {...makeHandlers("jaws")}
+          >
+            <mesh position={[0, 0, 0.11]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.009, 0.012, 0.22, 8]} />
+              <meshPhysicalMaterial
+                {...pbr("jaws", "#be1e38", { roughness: 0.2, clearcoat: 0.9 })}
+              />
+            </mesh>
+            {[-1, 1].map((side) => (
+              <mesh
+                key={side}
+                position={[side * 0.03, 0, 0.25]}
+                rotation={[Math.PI / 2, 0, side * 0.42]}
+              >
+                <cylinderGeometry args={[0.005, 0.008, 0.1, 6]} />
+                <meshPhysicalMaterial
+                  {...pbr("jaws", "#be1e38", { roughness: 0.2, clearcoat: 0.9 })}
+                />
+              </mesh>
+            ))}
+          </group>
+
+          <AnimalInternalOrgans
+            specimenId={specimenId}
+            selectedMeshId={selectedMeshId}
+            hoveredMeshId={hoveredMeshId}
+            xrayOpacity={xrayOpacity}
+            forceVisible={forceOrgansVisible}
+            liveMotion={liveMotion}
+            motionSpeed={motionSpeed}
+            organLayers={organLayers}
+            onSelectMesh={onSelectMesh}
+            onHoverMesh={onHoverMesh}
+          />
+        </group>
+      </group>
+    );
+  }
+
+  /* =====================================================================
+     17. BOTTLENOSE DOLPHIN (Tursiops truncatus — Class Mammalia, Order Cetacea)
+     ===================================================================== */
+  if (specimenId === "tursiops-truncatus" && dolphinGeos) {
+    return (
+      <group ref={rootRef} position={[0, 0.2, 0]}>
+        {/* Fusiform Hydrodynamic Cetacean Body & Acoustic Melon */}
+        <group {...makeHandlers("melon_head")}>
+          <mesh
+            geometry={dolphinGeos.bodyGeo}
+            castShadow
+            receiveShadow
+            raycast={outerRaycast}
+          >
+            <meshPhysicalMaterial
+              map={textures.dolphinSkin}
+              {...pbr("melon_head", "#ffffff", {
+                roughness: 0.16,
+                clearcoat: 0.96,
+                bump: "none",
+              })}
+            />
+          </mesh>
+          {/* Dark Cetacean Eyes */}
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[side * 0.28, 0.08, 1.38]}>
+              <sphereGeometry args={[0.042, 14, 12]} />
+              <meshPhysicalMaterial
+                {...pbr("melon_head", "#14181e", { roughness: 0.06, clearcoat: 1 })}
+              />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Dorsal Muscular Blowhole */}
+        <group {...makeHandlers("blowhole")}>
+          <mesh position={[0, 0.46, 1.05]} rotation={[0.15, 0, 0]} scale={[0.09, 0.025, 0.055]}>
+            <sphereGeometry args={[1, 14, 12]} />
+            <meshPhysicalMaterial
+              {...pbr("blowhole", "#1f2937", { roughness: 0.25, clearcoat: 0.85 })}
+            />
+          </mesh>
+        </group>
+
+        {/* Falcate Dorsal Fin */}
+        <group
+          position={[0, 0.44 + explodeOffset * 0.35, -0.05]}
+          {...makeHandlers("dorsal_fin")}
+        >
+          <mesh geometry={dolphinGeos.dorsalGeo} castShadow>
+            <meshPhysicalMaterial
+              {...pbr("dorsal_fin", "#556a7e", {
+                roughness: 0.16,
+                clearcoat: 0.95,
+                bump: "none",
+              })}
+            />
+          </mesh>
+        </group>
+
+        {/* Pentadactyl Curved Pectoral Flippers */}
+        <group
+          position={[0, -0.18 - explodeOffset * 0.25, 0.62]}
+          {...makeHandlers("pectoral_fins")}
+        >
+          {[-1, 1].map((side) => (
+            <mesh
+              key={side}
+              geometry={dolphinGeos.flipperGeo}
+              position={[side * 0.36, 0, 0]}
+              scale={[side, 1, 1]}
+              rotation={[0.2, -side * 0.35, -side * 0.22]}
+              castShadow
+            >
+              <meshPhysicalMaterial
+                {...pbr("pectoral_fins", "#566b7f", {
+                  roughness: 0.16,
+                  clearcoat: 0.95,
+                  bump: "none",
+                })}
+              />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Horizontal Tail Flukes (Animated Vertical Up-and-Down Stroke!) */}
+        <group
+          ref={secondaryAnimRef}
+          position={[0, 0.02, -2.08 - explodeOffset * 0.45]}
+          {...makeHandlers("caudal_fin")}
+        >
+          <mesh geometry={dolphinGeos.flukeGeo} castShadow>
+            <meshPhysicalMaterial
+              {...pbr("caudal_fin", "#506478", {
+                roughness: 0.16,
+                clearcoat: 0.95,
+                bump: "none",
+              })}
+            />
+          </mesh>
+        </group>
+
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
+      </group>
+    );
+  }
+
+  /* =====================================================================
+     18. GIANT FRESHWATER PRAWN (Macrobrachium rosenbergii — Subphylum Crustacea)
+     ===================================================================== */
+  if (specimenId === "macrobrachium-rosenbergii" && prawnGeos) {
+    return (
+      <group ref={rootRef} position={[0, 0.08, 0]}>
+        {/* Calcified Cephalothorax Carapace */}
+        <group {...makeHandlers("carapace")}>
+          <mesh
+            geometry={prawnGeos.carapaceGeo}
+            position={[0, 0.22, 0]}
+            castShadow
+            receiveShadow
+            raycast={outerRaycast}
+          >
+            <meshPhysicalMaterial
+              map={textures.prawnShell}
+              {...pbr("carapace", "#ffffff", {
+                roughness: 0.22,
+                clearcoat: 0.92,
+                iridescence: 0.55,
+                bump: "chitin",
+              })}
+            />
+          </mesh>
+        </group>
+
+        {/* Serrated Rostrum Ridge & Movable Stalked Compound Eyes */}
+        <group
+          position={[0, 0, explodeOffset * 0.35]}
+          {...makeHandlers("rostrum_eyes")}
+        >
+          {[1.02, 1.15, 1.28, 1.4].map((z, idx) => (
+            <mesh key={idx} position={[0, 0.32 - idx * 0.015, z]} rotation={[0.4, 0, 0]}>
+              <coneGeometry args={[0.022, 0.075, 6]} />
+              <meshPhysicalMaterial
+                {...pbr("rostrum_eyes", "#2d6f82", { roughness: 0.26, clearcoat: 0.85 })}
+              />
+            </mesh>
+          ))}
+          {[-1, 1].map((side) => (
+            <group key={side} position={[side * 0.16, 0.32, 1.08]}>
+              <mesh rotation={[0.25, 0, -side * 0.5]}>
+                <cylinderGeometry args={[0.022, 0.016, 0.14, 10]} />
+                <meshPhysicalMaterial
+                  {...pbr("rostrum_eyes", "#3b7f8c", { roughness: 0.3 })}
+                />
+              </mesh>
+              <mesh position={[side * 0.055, 0.055, 0.035]}>
+                <sphereGeometry args={[0.068, 16, 14]} />
+                <meshPhysicalMaterial
+                  {...pbr("rostrum_eyes", "#12161c", { roughness: 0.06, clearcoat: 1 })}
+                />
+              </mesh>
+            </group>
+          ))}
+        </group>
+
+        {/* Two Pairs of Sweeping Biramous Antennae */}
+        <group ref={secondaryAnimRef} {...makeHandlers("antennae")}>
+          {prawnGeos.antennae.map((geo, idx) => (
+            <mesh key={idx} geometry={geo} castShadow>
+              <meshPhysicalMaterial
+                {...pbr("antennae", idx % 2 === 0 ? "#4795ad" : "#98b8c0", {
+                  roughness: 0.35,
+                  clearcoat: 0.6,
+                })}
+              />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Iconic Elongated Cobalt-Blue Chelipeds (2nd Pereiopods) + 4 Walking Leg Pairs */}
+        <group position={[0, -explodeOffset * 0.3, 0]} {...makeHandlers("chelipeds")}>
+          {prawnGeos.chelipeds.map((geo, idx) => (
+            <mesh key={`ch-${idx}`} geometry={geo} castShadow>
+              <meshPhysicalMaterial
+                {...pbr("chelipeds", "#1b5ea8", {
+                  roughness: 0.24,
+                  clearcoat: 0.9,
+                  iridescence: 0.65,
+                  bump: "chitin",
+                })}
+              />
+            </mesh>
+          ))}
+          {/* Twin Grasping Chela Pincer Fingers at tips */}
+          {[-1, 1].map((side) => (
+            <group key={`claw-${side}`} position={[side * 0.64, 0.04, 2.1]}>
+              <mesh position={[side * 0.036, 0, 0.12]} rotation={[Math.PI / 2, 0, -side * 0.2]}>
+                <coneGeometry args={[0.046, 0.3, 10]} />
+                <meshPhysicalMaterial
+                  {...pbr("chelipeds", "#14498a", { roughness: 0.2, clearcoat: 0.92 })}
+                />
+              </mesh>
+              <mesh position={[-side * 0.036, 0, 0.12]} rotation={[Math.PI / 2, 0, side * 0.2]}>
+                <coneGeometry args={[0.038, 0.28, 10]} />
+                <meshPhysicalMaterial
+                  {...pbr("chelipeds", "#226ec2", { roughness: 0.2, clearcoat: 0.92 })}
+                />
+              </mesh>
+            </group>
+          ))}
+          {prawnGeos.legs.map((geo, idx) => (
+            <mesh key={`leg-${idx}`} geometry={geo} castShadow>
+              <meshPhysicalMaterial
+                {...pbr("chelipeds", "#397a88", { roughness: 0.32, clearcoat: 0.7 })}
+              />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Segmented Muscular Pleon & Broad Uropod-Telson Tail Fan */}
+        <group position={[0, 0, -explodeOffset * 0.4]} {...makeHandlers("abdomen")}>
+          <mesh
+            geometry={prawnGeos.pleonGeo}
+            castShadow
+            receiveShadow
+            raycast={outerRaycast}
+          >
+            <meshPhysicalMaterial
+              map={textures.prawnShell}
+              {...pbr("abdomen", "#ffffff", {
+                roughness: 0.22,
+                clearcoat: 0.9,
+                iridescence: 0.5,
+                bump: "chitin",
+              })}
+            />
+          </mesh>
+          {/* Tail Fan (Central Telson + Paired Lateral Uropods) */}
+          <group position={[0, -0.02, -1.94]} rotation={[-0.25, 0, 0]}>
+            {[-0.36, -0.18, 0, 0.18, 0.36].map((rot, idx) => (
+              <mesh
+                key={idx}
+                position={[Math.sin(rot) * 0.2, 0, -0.22]}
+                rotation={[0, rot, 0]}
+                scale={[0.13, 0.025, 0.32]}
+                castShadow
+              >
+                <sphereGeometry args={[1, 14, 10]} />
+                <meshPhysicalMaterial
+                  {...pbr("abdomen", idx === 2 ? "#215a70" : "#2f7c91", {
+                    roughness: 0.24,
+                    clearcoat: 0.88,
+                  })}
+                />
+              </mesh>
+            ))}
+          </group>
+        </group>
+
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
+      </group>
+    );
+  }
+
+  /* =====================================================================
+     19. EUKARYOTIC ANIMAL CELL (Cellula animalis — Level 6 of Life)
      ===================================================================== */
   return (
     <group ref={rootRef}>
