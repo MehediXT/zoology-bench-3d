@@ -1188,7 +1188,7 @@ export function createSharkSkinTexture(): THREE.CanvasTexture {
 export function createOrganTissueTexture(
   kind: "vascular" | "alveolar" | "mucosa" | "neural" = "vascular"
 ): THREE.CanvasTexture {
-  const size = 256;
+  const size = 512;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -1208,88 +1208,105 @@ export function createOrganTissueTexture(
     if (kind === "alveolar") {
       ctx.fillStyle = "#8a8a8a";
       ctx.fillRect(0, 0, size, size);
-      for (let i = 0; i < 190; i++) {
+      // Polygonal secondary pulmonary lobule honeycomb
+      for (let i = 0; i < 340; i++) {
         const x = rand() * size;
         const y = rand() * size;
-        const r = 6 + rand() * 14;
-        const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
-        grad.addColorStop(0, "#d8d8d8");
-        grad.addColorStop(0.75, "#9c9c9c");
-        grad.addColorStop(1, "#4a4a4a");
+        const r = 10 + rand() * 24;
+        const grad = ctx.createRadialGradient(x, y, 2, x, y, r);
+        grad.addColorStop(0, "#e6e6e6");
+        grad.addColorStop(0.7, "#a4a4a4");
+        grad.addColorStop(1, "#3d3d3d");
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (kind === "mucosa") {
-      ctx.fillStyle = "#7a7a7a";
+      ctx.fillStyle = "#7c7c7c";
       ctx.fillRect(0, 0, size, size);
-      for (let y = 0; y < size; y += 10) {
-        const g = ctx.createLinearGradient(0, y, 0, y + 10);
-        g.addColorStop(0, "#505050");
-        g.addColorStop(0.5, "#cccccc");
-        g.addColorStop(1, "#505050");
+      // Transverse pleated intestinal haustra & rugae folds
+      for (let y = 0; y < size; y += 16) {
+        const g = ctx.createLinearGradient(0, y, 0, y + 16);
+        g.addColorStop(0, "#484848");
+        g.addColorStop(0.45, "#d8d8d8");
+        g.addColorStop(0.6, "#c8c8c8");
+        g.addColorStop(1, "#484848");
         ctx.fillStyle = g;
-        ctx.fillRect(0, y, size, 10);
+        ctx.fillRect(0, y, size, 16);
       }
-      for (let i = 0; i < 65; i++) {
-        ctx.strokeStyle = "rgba(40,40,40,0.28)";
-        ctx.lineWidth = 1 + rand() * 1.8;
+      for (let i = 0; i < 110; i++) {
+        ctx.strokeStyle = "rgba(35,35,35,0.28)";
+        ctx.lineWidth = 1.2 + rand() * 2.4;
         ctx.beginPath();
         const sx = rand() * size;
         const sy = rand() * size;
         ctx.moveTo(sx, sy);
         ctx.bezierCurveTo(
-          sx + (rand() - 0.5) * 40,
-          sy + (rand() - 0.5) * 30,
-          sx + (rand() - 0.5) * 40,
-          sy + (rand() - 0.5) * 30,
-          sx + (rand() - 0.5) * 60,
-          sy + (rand() - 0.5) * 50
+          sx + (rand() - 0.5) * 70,
+          sy + (rand() - 0.5) * 55,
+          sx + (rand() - 0.5) * 70,
+          sy + (rand() - 0.5) * 55,
+          sx + (rand() - 0.5) * 110,
+          sy + (rand() - 0.5) * 90
         );
         ctx.stroke();
       }
     } else if (kind === "neural") {
-      ctx.fillStyle = "#8c8c8c";
+      ctx.fillStyle = "#929292";
       ctx.fillRect(0, 0, size, size);
-      for (let i = 0; i < 42; i++) {
-        ctx.strokeStyle = i % 2 === 0 ? "#464646" : "#d4d4d4";
-        ctx.lineWidth = 2.5 + rand() * 3.5;
+      // Deep winding cerebral sulci & raised cortical gyri
+      for (let i = 0; i < 68; i++) {
+        ctx.strokeStyle = i % 2 === 0 ? "#383838" : "#e2e2e2";
+        ctx.lineWidth = 4 + rand() * 6;
         ctx.lineCap = "round";
         ctx.beginPath();
         const sx = rand() * size;
         const sy = rand() * size;
         ctx.moveTo(sx, sy);
         ctx.quadraticCurveTo(
-          sx + (rand() - 0.5) * 65,
-          sy + (rand() - 0.5) * 65,
-          sx + (rand() - 0.5) * 90,
-          sy + (rand() - 0.5) * 90
+          sx + (rand() - 0.5) * 120,
+          sy + (rand() - 0.5) * 120,
+          sx + (rand() - 0.5) * 170,
+          sy + (rand() - 0.5) * 170
         );
         ctx.stroke();
       }
     } else {
-      ctx.fillStyle = "#888888";
+      // Striated myocardial / visceral capillary relief
+      ctx.fillStyle = "#848484";
       ctx.fillRect(0, 0, size, size);
-      for (let i = 0; i < 240; i++) {
-        ctx.fillStyle =
-          rand() > 0.5 ? "rgba(220,220,220,0.18)" : "rgba(40,40,40,0.18)";
+      // Fine muscle fiber striations
+      for (let i = 0; i < 420; i++) {
+        ctx.strokeStyle =
+          rand() > 0.5 ? "rgba(215,215,215,0.16)" : "rgba(42,42,42,0.16)";
+        ctx.lineWidth = 1.2 + rand() * 1.6;
+        const y = rand() * size;
         ctx.beginPath();
-        ctx.arc(rand() * size, rand() * size, 3 + rand() * 10, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(
+          size * 0.33,
+          y + (rand() - 0.5) * 24,
+          size * 0.66,
+          y + (rand() - 0.5) * 24,
+          size,
+          y + (rand() - 0.5) * 18
+        );
+        ctx.stroke();
       }
-      for (let i = 0; i < 34; i++) {
+      // Raised branching epicardial coronary arteries
+      for (let i = 0; i < 42; i++) {
         let x = rand() * size;
         let y = rand() * size;
         let angle = rand() * Math.PI * 2;
-        ctx.strokeStyle = "rgba(245,245,245,0.45)";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(248,248,248,0.55)";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(x, y);
-        for (let step = 0; step < 7; step++) {
-          angle += (rand() - 0.5) * 0.9;
-          x += Math.cos(angle) * 14;
-          y += Math.sin(angle) * 14;
+        for (let step = 0; step < 9; step++) {
+          angle += (rand() - 0.5) * 0.85;
+          x += Math.cos(angle) * 22;
+          y += Math.sin(angle) * 22;
           ctx.lineTo(x, y);
         }
         ctx.stroke();
@@ -1298,6 +1315,199 @@ export function createOrganTissueTexture(
   }
 
   const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates rich photorealistic wet-visceral color albedo maps with branching surface
+ * capillaries, coronary vessels, pulmonary lobules, hepatic mottling, and cortical sulci.
+ */
+export function createOrganAlbedoTexture(
+  kind: "heart" | "lung" | "liver" | "gut" | "brain" | "hemocyanin"
+): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const seedMap = {
+      heart: 6101,
+      lung: 6202,
+      liver: 6303,
+      gut: 6404,
+      brain: 6505,
+      hemocyanin: 6606,
+    };
+    const rand = makeRand(seedMap[kind]);
+
+    const drawCapillaries = (
+      branches: number,
+      mainColor: string,
+      fineColor: string,
+      maxWidth: number
+    ) => {
+      for (let i = 0; i < branches; i++) {
+        let x = rand() * size;
+        let y = rand() * size;
+        let angle = rand() * Math.PI * 2;
+        ctx.strokeStyle = mainColor;
+        ctx.lineWidth = maxWidth * (0.65 + rand() * 0.55);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let step = 0; step < 10; step++) {
+          angle += (rand() - 0.5) * 0.78;
+          const nx = x + Math.cos(angle) * (16 + rand() * 14);
+          const ny = y + Math.sin(angle) * (16 + rand() * 14);
+          ctx.lineTo(nx, ny);
+          if (step % 2 === 1) {
+            // Fine bifurcation twig
+            const bAngle = angle + (rand() > 0.5 ? 0.65 : -0.65);
+            ctx.save();
+            ctx.strokeStyle = fineColor;
+            ctx.lineWidth = maxWidth * 0.35;
+            ctx.beginPath();
+            ctx.moveTo(nx, ny);
+            ctx.lineTo(
+              nx + Math.cos(bAngle) * 20,
+              ny + Math.sin(bAngle) * 20
+            );
+            ctx.stroke();
+            ctx.restore();
+          }
+          x = nx;
+          y = ny;
+        }
+        ctx.stroke();
+      }
+    };
+
+    if (kind === "heart") {
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#7c1824");
+      grad.addColorStop(0.5, "#9c2231");
+      grad.addColorStop(1, "#6c131e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Striated myocardial muscle fibers
+      for (let i = 0; i < 480; i++) {
+        ctx.strokeStyle =
+          rand() > 0.45
+            ? "rgba(185, 58, 72, 0.22)"
+            : "rgba(72, 10, 18, 0.26)";
+        ctx.lineWidth = 1.4;
+        const y = rand() * size;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.quadraticCurveTo(size * 0.5, y + (rand() - 0.5) * 32, size, y);
+        ctx.stroke();
+      }
+      // Subtle pale-yellow epicardial fat marbling along coronary grooves
+      for (let i = 0; i < 16; i++) {
+        ctx.strokeStyle = "rgba(235, 198, 128, 0.16)";
+        ctx.lineWidth = 5 + rand() * 6;
+        ctx.beginPath();
+        const sx = rand() * size;
+        const sy = rand() * size;
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(sx + 40, sy + 60, sx + 95, sy + 110);
+        ctx.stroke();
+      }
+      // Arterial coronary tree + dark venous coronary tributaries
+      drawCapillaries(28, "rgba(225, 42, 62, 0.72)", "rgba(245, 76, 92, 0.48)", 2.8);
+      drawCapillaries(18, "rgba(56, 36, 92, 0.52)", "rgba(78, 56, 125, 0.35)", 2.2);
+    } else if (kind === "lung") {
+      ctx.fillStyle = "#ce7985";
+      ctx.fillRect(0, 0, size, size);
+      // Polygonal secondary pulmonary lobules with dark septal lines
+      for (let i = 0; i < 360; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const r = 10 + rand() * 22;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+        g.addColorStop(0, "rgba(238, 166, 176, 0.58)");
+        g.addColorStop(0.75, "rgba(196, 106, 120, 0.42)");
+        g.addColorStop(1, "rgba(120, 52, 68, 0.48)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawCapillaries(26, "rgba(168, 42, 64, 0.38)", "rgba(210, 74, 94, 0.25)", 1.8);
+    } else if (kind === "liver") {
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#5e221b");
+      grad.addColorStop(0.5, "#742e25");
+      grad.addColorStop(1, "#4e1b15");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      // Fine hepatic lobule stippling
+      for (let i = 0; i < 950; i++) {
+        ctx.fillStyle =
+          rand() > 0.5 ? "rgba(148, 66, 52, 0.2)" : "rgba(56, 16, 12, 0.24)";
+        ctx.beginPath();
+        ctx.arc(rand() * size, rand() * size, 2 + rand() * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawCapillaries(22, "rgba(122, 34, 38, 0.42)", "rgba(92, 24, 30, 0.28)", 1.8);
+    } else if (kind === "gut") {
+      ctx.fillStyle = "#b88773";
+      ctx.fillRect(0, 0, size, size);
+      // Haustral mucosal bands
+      for (let y = 0; y < size; y += 18) {
+        const g = ctx.createLinearGradient(0, y, 0, y + 18);
+        g.addColorStop(0, "rgba(128, 82, 66, 0.38)");
+        g.addColorStop(0.5, "rgba(222, 178, 158, 0.36)");
+        g.addColorStop(1, "rgba(128, 82, 66, 0.38)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, y, size, 18);
+      }
+      // Fine mesenteric capillary beds wrapping the gut wall
+      drawCapillaries(30, "rgba(182, 46, 56, 0.46)", "rgba(205, 72, 82, 0.3)", 1.6);
+    } else if (kind === "brain") {
+      ctx.fillStyle = "#e2bfb4";
+      ctx.fillRect(0, 0, size, size);
+      // Winding pial sulci grooves
+      for (let i = 0; i < 72; i++) {
+        ctx.strokeStyle =
+          i % 2 === 0 ? "rgba(138, 72, 68, 0.48)" : "rgba(248, 222, 212, 0.52)";
+        ctx.lineWidth = 4 + rand() * 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        const sx = rand() * size;
+        const sy = rand() * size;
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(
+          sx + (rand() - 0.5) * 110,
+          sy + (rand() - 0.5) * 110,
+          sx + (rand() - 0.5) * 160,
+          sy + (rand() - 0.5) * 160
+        );
+        ctx.stroke();
+      }
+      drawCapillaries(24, "rgba(188, 48, 62, 0.45)", "rgba(212, 84, 96, 0.3)", 1.3);
+    } else {
+      // Copper-rich hemocyanin myocardium (Octopus / Scorpion)
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#1c638c");
+      grad.addColorStop(0.5, "#2682b2");
+      grad.addColorStop(1, "#164e70");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      drawCapillaries(28, "rgba(56, 189, 248, 0.55)", "rgba(125, 211, 252, 0.35)", 2.2);
+      drawCapillaries(16, "rgba(18, 48, 76, 0.45)", "rgba(28, 72, 108, 0.3)", 1.8);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(2, 2);

@@ -918,6 +918,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -1055,6 +1056,7 @@ export function ProceduralZoologySpecimen({
             hoveredMeshId={hoveredMeshId}
             xrayOpacity={xrayOpacity}
             forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
             motionSpeed={motionSpeed}
             organLayers={organLayers}
             onSelectMesh={onSelectMesh}
@@ -1322,6 +1324,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -1490,6 +1493,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -1626,6 +1630,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -1734,6 +1739,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -1987,6 +1993,7 @@ export function ProceduralZoologySpecimen({
             hoveredMeshId={hoveredMeshId}
             xrayOpacity={xrayOpacity}
             forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
             motionSpeed={motionSpeed}
             hibernationMode={hibernationMode}
             organLayers={organLayers}
@@ -2175,6 +2182,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -2365,6 +2373,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -2461,6 +2470,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -2518,6 +2528,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}
@@ -2574,6 +2585,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           ascarisGeo={ascarisGeo}
@@ -2639,6 +2651,7 @@ export function ProceduralZoologySpecimen({
           hoveredMeshId={hoveredMeshId}
           xrayOpacity={xrayOpacity}
           forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           organLayers={organLayers}
           onSelectMesh={onSelectMesh}

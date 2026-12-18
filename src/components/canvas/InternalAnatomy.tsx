@@ -4,7 +4,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrganLayers } from "@/store/useEntomologyStore";
-import { createOrganTissueTexture } from "./insectTextures";
+import {
+  createOrganAlbedoTexture,
+  createOrganTissueTexture,
+} from "./insectTextures";
 
 interface InternalAnatomyProps {
   insectId: string;
@@ -12,6 +15,8 @@ interface InternalAnatomyProps {
   hoveredMeshId: string | null;
   xrayOpacity: number;
   forceVisible?: boolean;
+  liveMotion?: boolean;
+  motionSpeed?: number;
   organLayers?: OrganLayers;
   onSelectMesh: (meshId: string) => void;
   onHoverMesh: (meshId: string | null) => void;
@@ -33,12 +38,17 @@ export function InternalAnatomy({
   hoveredMeshId,
   xrayOpacity,
   forceVisible = false,
+  liveMotion = true,
+  motionSpeed = 1,
   organLayers = { circulatory: true, digestive: true, nervous: true },
   onSelectMesh,
   onHoverMesh,
 }: InternalAnatomyProps) {
   const heartChambersRef = useRef<THREE.Group>(null);
+  const alaryRef = useRef<THREE.Group>(null);
+  const midgutRingsRef = useRef<THREE.Group>(null);
   const airSacsRef = useRef<THREE.Group>(null);
+  const nerveImpulsesRef = useRef<THREE.Group>(null);
 
   const dims = useMemo(() => {
     switch (insectId) {
@@ -71,6 +81,9 @@ export function InternalAnatomy({
       vascular: createOrganTissueTexture("vascular"),
       mucosa: createOrganTissueTexture("mucosa"),
       neural: createOrganTissueTexture("neural"),
+      heartAlbedo: createOrganAlbedoTexture("heart"),
+      gutAlbedo: createOrganAlbedoTexture("gut"),
+      brainAlbedo: createOrganAlbedoTexture("brain"),
     };
   }, []);
 
@@ -79,6 +92,9 @@ export function InternalAnatomy({
       textures.vascular.dispose();
       textures.mucosa.dispose();
       textures.neural.dispose();
+      textures.heartAlbedo.dispose();
+      textures.gutAlbedo.dispose();
+      textures.brainAlbedo.dispose();
       document.body.style.cursor = "auto";
     };
   }, [textures]);
@@ -243,18 +259,50 @@ export function InternalAnatomy({
     };
   }, [geos]);
 
-  // Travelling peristaltic dorsal heart wave + gentle tracheal air-sac breathing
+  // Posterior-to-anterior peristaltic cardiac wave, alary tension, gut peristalsis, breathing & neural firing
   useFrame((state) => {
-    const t = state.clock.elapsedTime;
+    if (!liveMotion) return;
+    const t = state.clock.elapsedTime * motionSpeed;
     if (heartChambersRef.current) {
+      const n = heartChambersRef.current.children.length;
       heartChambersRef.current.children.forEach((child, idx) => {
-        const wave = 1 + Math.sin(t * 5.8 - idx * 0.85) * 0.14;
-        child.scale.set(wave, wave, 1.38);
+        // Real insects pump posterior (higher idx) -> anterior (idx 0) toward the head aorta!
+        const revIdx = n - 1 - idx;
+        const phase = t * 5.6 - revIdx * 0.72;
+        const systole = Math.pow(Math.max(0, Math.sin(phase)), 2.2);
+        const swell = 1.0 + systole * 0.22 - Math.max(0, -Math.sin(phase)) * 0.08;
+        child.scale.set(swell * 1.12, swell * 1.02, 1.36 - systole * 0.14);
+      });
+    }
+    if (alaryRef.current) {
+      const n = alaryRef.current.children.length;
+      alaryRef.current.children.forEach((child, idx) => {
+        const revIdx = n - 1 - idx;
+        const pull = 1 + Math.sin(t * 5.6 - revIdx * 0.72 + Math.PI * 0.8) * 0.08;
+        child.scale.set(pull, 1, 1);
+      });
+    }
+    if (midgutRingsRef.current) {
+      midgutRingsRef.current.children.forEach((child, idx) => {
+        const peristalsis = 1 + Math.sin(t * 2.1 - idx * 0.85) * 0.075;
+        child.scale.x = (1.18 - Math.abs(idx - 2) * 0.11) * peristalsis;
+        child.scale.y = (1.18 - Math.abs(idx - 2) * 0.11) * 0.94 * peristalsis;
       });
     }
     if (airSacsRef.current) {
-      const breath = 1 + Math.sin(t * 2.2) * 0.065;
-      airSacsRef.current.scale.set(breath, breath, 1);
+      const breath = 1 + Math.sin(t * 2.4) * 0.075;
+      airSacsRef.current.scale.set(breath, breath, 1 + (breath - 1) * 0.35);
+    }
+    if (nerveImpulsesRef.current) {
+      nerveImpulsesRef.current.children.forEach((pulse, i) => {
+        const u = ((t * 0.85 + i * 0.33) % 1);
+        const z = THREE.MathUtils.lerp(dims.zStart - 0.14, dims.zEnd + 0.25, u);
+        const y = u < 0.18 ? THREE.MathUtils.lerp(0.08, -0.14, u / 0.18) * dims.yScale : -0.15 * dims.yScale;
+        const x = (i % 2 === 0 ? -1 : 1) * dims.radius * 0.5;
+        pulse.position.set(x, y, z);
+        const glow = 0.75 + Math.sin(u * Math.PI) * 0.65;
+        pulse.scale.setScalar(glow);
+      });
     }
   });
 
@@ -323,66 +371,95 @@ export function InternalAnatomy({
           {/* Anterior curved thoracic aorta */}
           <mesh geometry={geos.aortaGeo}>
             <meshPhysicalMaterial
-              color="#9a2632"
+              map={textures.heartAlbedo}
+              color="#d4727c"
               bumpMap={textures.vascular}
-              bumpScale={0.014}
+              bumpScale={0.018}
               emissive={heartEm.color}
               emissiveIntensity={heartEm.intensity}
-              roughness={0.34}
-              clearcoat={0.78}
-              clearcoatRoughness={0.22}
+              roughness={0.28}
+              clearcoat={0.86}
+              clearcoatRoughness={0.16}
+              sheen={0.25}
+              sheenColor="#ffccd2"
               transparent
-              opacity={internalOpacity}
+              opacity={internalOpacity * 0.9}
             />
           </mesh>
 
-          {/* Pulsating ostiate heart chambers */}
+          {/* Pulsating ostiate heart chambers with lateral valve ostia */}
           <group ref={heartChambersRef}>
             {chamberPositions.map((z, idx) => (
-              <mesh
+              <group
                 key={idx}
                 position={[0, 0.22 * yScale, z]}
-                scale={[1.15, 1.05, 1.38]}
+                scale={[1.12, 1.02, 1.36]}
               >
-                <sphereGeometry args={[radius * 0.96, 16, 14]} />
-                <meshPhysicalMaterial
-                  color="#7f1824"
-                  bumpMap={textures.vascular}
-                  bumpScale={0.018}
-                  emissive={heartEm.color}
-                  emissiveIntensity={heartEm.intensity}
-                  roughness={0.3}
-                  clearcoat={0.85}
-                  clearcoatRoughness={0.18}
-                  transparent
-                  opacity={internalOpacity}
-                />
-              </mesh>
+                <mesh>
+                  <sphereGeometry args={[radius * 0.98, 18, 16]} />
+                  <meshPhysicalMaterial
+                    map={textures.heartAlbedo}
+                    color="#c65d68"
+                    bumpMap={textures.vascular}
+                    bumpScale={0.022}
+                    emissive={heartEm.color}
+                    emissiveIntensity={heartEm.intensity}
+                    roughness={0.24}
+                    clearcoat={0.92}
+                    clearcoatRoughness={0.14}
+                    sheen={0.3}
+                    sheenColor="#ffd6db"
+                    transparent
+                    opacity={internalOpacity}
+                  />
+                </mesh>
+                {/* Paired lateral incurrent ostia valve slits */}
+                {[-1, 1].map((side) => (
+                  <mesh
+                    key={side}
+                    position={[side * radius * 0.88, -0.005, 0]}
+                    rotation={[0, 0, Math.PI / 2]}
+                  >
+                    <cylinderGeometry args={[radius * 0.22, radius * 0.16, radius * 0.22, 8]} />
+                    <meshPhysicalMaterial
+                      color="#4a0e18"
+                      roughness={0.28}
+                      clearcoat={0.8}
+                      transparent
+                      opacity={internalOpacity}
+                    />
+                  </mesh>
+                ))}
+              </group>
             ))}
           </group>
 
           {/* Paired fan-shaped alary muscles anchoring each heart chamber */}
-          {chamberPositions.map((z, idx) => (
-            <group key={`alary-${idx}`} position={[0, 0.21 * yScale, z]}>
-              {[-1, 1].map((side) => (
-                <mesh
-                  key={side}
-                  position={[side * radius * 2.1, 0.01, 0]}
-                  rotation={[0, 0, side * 0.12]}
-                  scale={[1.6, 0.12, 0.95]}
-                >
-                  <coneGeometry args={[radius * 0.95, radius * 1.4, 6]} />
-                  <meshPhysicalMaterial
-                    color="#c78a88"
-                    roughness={0.55}
-                    clearcoat={0.35}
-                    transparent
-                    opacity={internalOpacity * 0.72}
-                  />
-                </mesh>
-              ))}
-            </group>
-          ))}
+          <group ref={alaryRef}>
+            {chamberPositions.map((z, idx) => (
+              <group key={`alary-${idx}`} position={[0, 0.21 * yScale, z]}>
+                {[-1, 1].map((side) => (
+                  <mesh
+                    key={side}
+                    position={[side * radius * 2.1, 0.01, 0]}
+                    rotation={[0, 0, side * 0.12]}
+                    scale={[1.6, 0.12, 0.95]}
+                  >
+                    <coneGeometry args={[radius * 0.95, radius * 1.4, 6]} />
+                    <meshPhysicalMaterial
+                      color="#cf8f8c"
+                      bumpMap={textures.vascular}
+                      bumpScale={0.01}
+                      roughness={0.48}
+                      clearcoat={0.45}
+                      transparent
+                      opacity={internalOpacity * 0.75}
+                    />
+                  </mesh>
+                ))}
+              </group>
+            ))}
+          </group>
         </group>
       )}
 
@@ -435,31 +512,35 @@ export function InternalAnatomy({
           </mesh>
 
           {/* Pleated Ventriculus (Midgut) — 5 organic annulated peristaltic rings */}
-          {Array.from({ length: 5 }, (_, i) => {
-            const z = midgutZ + 0.16 - i * (radius * 1.48);
-            if (z < zEnd + 0.35) return null;
-            const rScale = 1.18 - Math.abs(i - 2) * 0.11;
-            return (
-              <mesh
-                key={`mid-${i}`}
-                position={[0, 0.01 * yScale, z]}
-                scale={[rScale, rScale * 0.94, 0.9]}
-              >
-                <sphereGeometry args={[radius * 1.18, 16, 14]} />
-                <meshPhysicalMaterial
-                  color="#7f6f46"
-                  bumpMap={textures.mucosa}
-                  bumpScale={0.022}
-                  emissive={gutEm.color}
-                  emissiveIntensity={gutEm.intensity}
-                  roughness={0.44}
-                  clearcoat={0.68}
-                  transparent
-                  opacity={internalOpacity}
-                />
-              </mesh>
-            );
-          })}
+          <group ref={midgutRingsRef}>
+            {Array.from({ length: 5 }, (_, i) => {
+              const z = midgutZ + 0.16 - i * (radius * 1.48);
+              if (z < zEnd + 0.35) return null;
+              const rScale = 1.18 - Math.abs(i - 2) * 0.11;
+              return (
+                <mesh
+                  key={`mid-${i}`}
+                  position={[0, 0.01 * yScale, z]}
+                  scale={[rScale, rScale * 0.94, 0.9]}
+                >
+                  <sphereGeometry args={[radius * 1.18, 16, 14]} />
+                  <meshPhysicalMaterial
+                    map={textures.gutAlbedo}
+                    color="#c8b88a"
+                    bumpMap={textures.mucosa}
+                    bumpScale={0.025}
+                    emissive={gutEm.color}
+                    emissiveIntensity={gutEm.intensity}
+                    roughness={0.38}
+                    clearcoat={0.75}
+                    clearcoatRoughness={0.18}
+                    transparent
+                    opacity={internalOpacity}
+                  />
+                </mesh>
+              );
+            })}
+          </group>
 
           {/* Ring of 6 finger-like Gastric Caeca at the anterior midgut */}
           {Array.from({ length: 6 }, (_, i) => {
@@ -612,15 +693,16 @@ export function InternalAnatomy({
                   position={[side * radius * 0.82, 0.01, 0]}
                   scale={[1.05, 0.92, 0.96]}
                 >
-                  <sphereGeometry args={[radius * 1.05, 14, 12]} />
+                  <sphereGeometry args={[radius * 1.05, 16, 14]} />
                   <meshPhysicalMaterial
-                    color="#f0dfaa"
+                    map={textures.brainAlbedo}
+                    color="#f6e9c4"
                     bumpMap={textures.neural}
-                    bumpScale={0.014}
+                    bumpScale={0.018}
                     emissive={nerveEm.color}
                     emissiveIntensity={nerveEm.intensity}
-                    roughness={0.32}
-                    clearcoat={0.68}
+                    roughness={0.28}
+                    clearcoat={0.72}
                     transparent
                     opacity={internalOpacity}
                   />
@@ -685,6 +767,22 @@ export function InternalAnatomy({
               </group>
             );
           })}
+
+          {/* Subtle travelling bioelectric action-potential impulses along ventral connectives */}
+          <group ref={nerveImpulsesRef}>
+            {[0, 1, 2].map((idx) => (
+              <mesh key={`imp-${idx}`}>
+                <sphereGeometry args={[radius * 0.34, 10, 8]} />
+                <meshStandardMaterial
+                  color="#fef08a"
+                  emissive="#facc15"
+                  emissiveIntensity={1.6}
+                  transparent
+                  opacity={internalOpacity * 0.85}
+                />
+              </mesh>
+            ))}
+          </group>
         </group>
       )}
     </group>

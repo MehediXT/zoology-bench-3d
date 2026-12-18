@@ -1908,6 +1908,8 @@ export function ProceduralInsect({
         hoveredMeshId={hoveredMeshId}
         xrayOpacity={xrayOpacity}
         forceVisible={forceOrgansVisible}
+        liveMotion={liveMotion}
+        motionSpeed={motionSpeed}
         organLayers={organLayers}
         onSelectMesh={onSelectMesh}
         onHoverMesh={onHoverMesh}

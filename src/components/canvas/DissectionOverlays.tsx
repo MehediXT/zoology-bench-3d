@@ -9,105 +9,773 @@ import { SliceAxis } from "@/store/useEntomologyStore";
 interface CirculatoryFlowProps {
   specimen: ZoologySpecimen;
   visible: boolean;
+  liveMotion?: boolean;
   motionSpeed: number;
   hibernationMode: boolean;
 }
 
+interface VascularCircuit {
+  curve: THREE.CatmullRomCurve3;
+  /** Fraction of cells allocated to this circuit */
+  weight: number;
+  /** Relative flow speed multiplier */
+  speed: number;
+  /** Lumen radius spread so cells pack naturally across vessel cross-section */
+  lumenRadius: number;
+  /** Fraction of circuit [0..1] where blood is oxygenated [oxyStart, oxyEnd] (wraps if start > end) */
+  oxyRange: [number, number];
+  /** Arterial pulsatility strength (higher in arterial trunks, gentler in veins/hemocoel) */
+  pulsatility: number;
+}
+
 /**
- * Animated biological circulatory fluid particles flowing through the specimen
- * in X-Ray mode (golden hemolymph for insects, blue hemocyanin for octopus/scorpion,
- * crimson hemoglobin for vertebrates & annelids).
+ * Sculpted biconcave erythrocyte (red blood cell) geometry via LatheGeometry —
+ * authentic dimpled disc instead of generic spheres!
+ */
+function createErythrocyteGeometry(kind: "rbc" | "hemocyte" | "vesicle"): THREE.BufferGeometry {
+  if (kind === "vesicle") {
+    return new THREE.SphereGeometry(1, 10, 8);
+  }
+  if (kind === "hemocyte") {
+    // Organic slightly flattened amoeboid hemocyte / oval nucleated cell
+    const geo = new THREE.SphereGeometry(1, 12, 10);
+    geo.scale(0.65, 0.42, 1.25);
+    return geo;
+  }
+  // True biconcave disc profile (thin dimpled center, plump rim)
+  const pts: THREE.Vector2[] = [
+    new THREE.Vector2(0.01, 0.16),
+    new THREE.Vector2(0.28, 0.18),
+    new THREE.Vector2(0.55, 0.34),
+    new THREE.Vector2(0.82, 0.42),
+    new THREE.Vector2(0.98, 0.24),
+    new THREE.Vector2(1.0, 0.0),
+    new THREE.Vector2(0.98, -0.24),
+    new THREE.Vector2(0.82, -0.42),
+    new THREE.Vector2(0.55, -0.34),
+    new THREE.Vector2(0.28, -0.18),
+    new THREE.Vector2(0.01, -0.16),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 14);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeCurve(pts: [number, number, number][], closed = true) {
+  return new THREE.CatmullRomCurve3(
+    pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+    closed,
+    "centripetal"
+  );
+}
+
+/**
+ * Computes smooth oxygenation level [0..1] along a circuit phase u in [0..1],
+ * creating a vivid physiological color shift across lungs, gills, and capillary beds.
+ */
+function computeOxygenation(u: number, oxyStart: number, oxyEnd: number): number {
+  const smooth = (edge0: number, edge1: number, x: number) => {
+    const t = THREE.MathUtils.clamp((x - edge0) / Math.max(0.0001, edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const ramp = 0.08;
+  if (oxyStart < oxyEnd) {
+    return smooth(oxyStart - ramp, oxyStart + ramp, u) * (1 - smooth(oxyEnd - ramp, oxyEnd + ramp, u));
+  }
+  // Wraps around 1 -> 0
+  if (u >= oxyStart - ramp) return smooth(oxyStart - ramp, oxyStart + ramp, u);
+  if (u <= oxyEnd + ramp) return 1 - smooth(oxyEnd - ramp, oxyEnd + ramp, u);
+  return 0;
+}
+
+/**
+ * Anatomically exact, pulsatile 3D hemodynamic blood circulation simulation:
+ *  - Sculpted biconcave erythrocytes / hemocytes oriented tangentially to real 3D vessels
+ *  - Windkessel systolic pulse surge synced with cardiac lub-dub rate & Bear hibernation torpor
+ *  - Live per-cell oxygenation color transition across lungs, gills, and systemic capillary beds
  */
 export function CirculatoryFlowParticles({
   specimen,
   visible,
+  liveMotion = true,
   motionSpeed,
   hibernationMode,
 }: CirculatoryFlowProps) {
   const instRef = useRef<THREE.InstancedMesh>(null);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  const count = 24;
+  const progressRef = useRef<Float32Array | null>(null);
+  const clockRef = useRef(0);
 
-  const pigmentColor = useMemo(() => {
+  const cellKind: "rbc" | "hemocyte" | "vesicle" = useMemo(() => {
+    if (
+      specimen.taxonomy.phylum === "Chordata" ||
+      specimen.taxonomy.phylum === "Annelida"
+    ) {
+      return "rbc";
+    }
+    if (
+      specimen.taxonomy.phylum === "Porifera" ||
+      specimen.taxonomy.phylum === "Echinodermata" ||
+      specimen.taxonomy.phylum === "Cnidaria" ||
+      specimen.category === "Cellular"
+    ) {
+      return "vesicle";
+    }
+    return "hemocyte";
+  }, [specimen.category, specimen.taxonomy.phylum]);
+
+  const cellGeo = useMemo(() => createErythrocyteGeometry(cellKind), [cellKind]);
+  useEffect(() => () => cellGeo.dispose(), [cellGeo]);
+
+  // Oxygenated & Deoxygenated pigment colors per respiratory biochemistry
+  const palette = useMemo(() => {
     if (
       specimen.id === "octopus-vulgaris" ||
       specimen.id === "pandinus-imperator"
     ) {
-      return "#0ea5e9"; // Copper-based blue hemocyanin
+      // Copper-based hemocyanin: pale translucent grey-indigo (deoxygenated) -> vivid sapphire blue (oxygenated)
+      return {
+        oxy: new THREE.Color("#38bdf8"),
+        deoxy: new THREE.Color("#475569"),
+        cellScale: 0.022,
+      };
     }
     if (
       specimen.taxonomy.phylum === "Chordata" ||
       specimen.taxonomy.phylum === "Annelida"
     ) {
-      return "#ef4444"; // Iron-based red hemoglobin
+      // Iron-based hemoglobin: venous deep plum-blue -> bright arterial crimson-scarlet
+      return {
+        oxy: new THREE.Color("#f42842"),
+        deoxy: new THREE.Color("#3b4d8a"),
+        cellScale: specimen.id === "ursus-arctos" ? 0.024 : 0.019,
+      };
     }
     if (
       specimen.taxonomy.phylum === "Porifera" ||
-      specimen.taxonomy.phylum === "Echinodermata"
+      specimen.taxonomy.phylum === "Echinodermata" ||
+      specimen.taxonomy.phylum === "Cnidaria" ||
+      specimen.category === "Cellular"
     ) {
-      return "#38bdf8"; // Seawater canal / water vascular flow
+      return {
+        oxy: new THREE.Color("#38bdf8"),
+        deoxy: new THREE.Color("#0284c7"),
+        cellScale: 0.021,
+      };
     }
-    return "#f59e0b"; // Insect open hemolymph
-  }, [specimen.id, specimen.taxonomy.phylum]);
+    // Insect open hemolymph (trehalose-rich amber-gold with pale hemocytes)
+    return {
+      oxy: new THREE.Color("#fbbf24"),
+      deoxy: new THREE.Color("#b45309"),
+      cellScale: 0.019,
+    };
+  }, [specimen.id, specimen.category, specimen.taxonomy.phylum]);
 
-  useFrame((state) => {
-    if (!visible || !instRef.current) return;
-    const rate =
-      specimen.id === "ursus-arctos" && hibernationMode
-        ? 0.18 * motionSpeed
-        : 0.72 * motionSpeed;
-    const tBase = state.clock.elapsedTime * rate;
+  // Build exact species-specific 3D anatomical vascular circuits
+  const circuits = useMemo<VascularCircuit[]>(() => {
+    const id = specimen.id;
 
-    for (let i = 0; i < count; i++) {
-      const phase = (tBase + i / count) % 1;
-      if (specimen.id === "scypha-sponge") {
-        // Water flowing in laterally and up out the osculum
-        const angle = (i / count) * Math.PI * 2;
-        const y = -0.55 + phase * 1.95;
-        const r = phase < 0.3 ? 0.45 * (1 - phase * 2) : 0.14;
-        dummy.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
-      } else if (specimen.id === "asterias-rubens") {
-        // Pentaradial water vascular system flow along all 5 rays
-        const arm = i % 5;
+    if (id === "ursus-arctos") {
+      return [
+        // 1. Systemic Body & Renal Loop: Left Ventricle -> Aortic Arch -> Dorsal Aorta -> Viscera/Kidneys -> Inferior Vena Cava -> Right Atrium
+        {
+          curve: makeCurve([
+            [0.05, 0.36, 0.46],
+            [0.03, 0.56, 0.44],
+            [0.01, 0.6, 0.16],
+            [0.01, 0.56, -0.34],
+            [0.0, 0.5, -0.92],
+            [-0.08, 0.42, -0.88],
+            [-0.08, 0.44, -0.25],
+            [-0.08, 0.42, 0.28],
+            [-0.06, 0.46, 0.47],
+          ]),
+          weight: 0.42,
+          speed: 0.26,
+          lumenRadius: 0.018,
+          oxyRange: [0.0, 0.52],
+          pulsatility: 1.4,
+        },
+        // 2. Systemic Cranial Carotid Loop: Aortic Arch -> Brain -> Superior Vena Cava -> Right Atrium
+        {
+          curve: makeCurve([
+            [0.03, 0.56, 0.44],
+            [0.04, 0.58, 0.86],
+            [0.03, 0.65, 1.26],
+            [-0.06, 0.61, 1.2],
+            [-0.07, 0.54, 0.82],
+            [-0.06, 0.46, 0.49],
+          ]),
+          weight: 0.2,
+          speed: 0.34,
+          lumenRadius: 0.012,
+          oxyRange: [0.0, 0.48],
+          pulsatility: 1.3,
+        },
+        // 3. Pulmonary Left Loop: Right Ventricle -> Left Pulmonary Artery -> Left Lung (Oxygenates!) -> Left Pulmonary Vein -> Left Atrium
+        {
+          curve: makeCurve([
+            [-0.05, 0.46, 0.46],
+            [-0.15, 0.49, 0.42],
+            [-0.25, 0.45, 0.34],
+            [-0.25, 0.4, 0.18],
+            [-0.24, 0.39, 0.3],
+            [-0.12, 0.4, 0.36],
+            [0.07, 0.44, 0.42],
+          ]),
+          weight: 0.19,
+          speed: 0.38,
+          lumenRadius: 0.013,
+          oxyRange: [0.46, 0.98],
+          pulsatility: 1.1,
+        },
+        // 4. Pulmonary Right Loop: Right Ventricle -> Right Pulmonary Artery -> Right Lung (Oxygenates!) -> Right Pulmonary Vein -> Left Atrium
+        {
+          curve: makeCurve([
+            [-0.05, 0.46, 0.46],
+            [0.1, 0.49, 0.4],
+            [0.25, 0.45, 0.34],
+            [0.25, 0.4, 0.18],
+            [0.24, 0.39, 0.3],
+            [0.16, 0.41, 0.36],
+            [0.08, 0.44, 0.42],
+          ]),
+          weight: 0.19,
+          speed: 0.38,
+          lumenRadius: 0.013,
+          oxyRange: [0.46, 0.98],
+          pulsatility: 1.1,
+        },
+      ];
+    }
+
+    if (id === "sagittarius-serpentarius") {
+      return [
+        // Systemic body loop
+        {
+          curve: makeCurve([
+            [0.02, 0.72, 0.24],
+            [0.04, 0.84, 0.18],
+            [0.02, 0.78, -0.35],
+            [-0.04, 0.66, -0.32],
+            [-0.05, 0.7, 0.04],
+            [-0.04, 0.73, 0.24],
+          ]),
+          weight: 0.45,
+          speed: 0.38,
+          lumenRadius: 0.012,
+          oxyRange: [0.0, 0.52],
+          pulsatility: 1.5,
+        },
+        // Long neck carotid loop to avian head
+        {
+          curve: makeCurve([
+            [0.03, 0.84, 0.22],
+            [0.03, 1.15, 0.48],
+            [0.02, 1.5, 0.61],
+            [-0.03, 1.48, 0.58],
+            [-0.03, 1.14, 0.45],
+            [-0.04, 0.76, 0.24],
+          ]),
+          weight: 0.3,
+          speed: 0.36,
+          lumenRadius: 0.009,
+          oxyRange: [0.0, 0.48],
+          pulsatility: 1.4,
+        },
+        // Parabronchial pulmonary oxygenation loop
+        {
+          curve: makeCurve([
+            [-0.04, 0.73, 0.22],
+            [-0.12, 0.84, 0.14],
+            [0.0, 0.86, 0.14],
+            [0.12, 0.84, 0.14],
+            [0.04, 0.72, 0.22],
+          ]),
+          weight: 0.25,
+          speed: 0.48,
+          lumenRadius: 0.01,
+          oxyRange: [0.35, 0.96],
+          pulsatility: 1.1,
+        },
+      ];
+    }
+
+    if (id === "carcharodon-carcharias" || id === "salvelinus-malma") {
+      const isShark = id === "carcharodon-carcharias";
+      const heartZ = isShark ? 0.72 : 0.84;
+      const gillZ = isShark ? 1.12 : 1.06;
+      const gillX = isShark ? 0.28 : 0.14;
+      const tailZ = isShark ? -1.42 : -1.12;
+      const dorsalY = isShark ? 0.18 : 0.16;
+      const ventralY = isShark ? -0.12 : -0.06;
+
+      return [-1, 1].map((side) => ({
+        curve: makeCurve([
+          [0, ventralY, heartZ],
+          [0, ventralY + 0.04, (heartZ + gillZ) * 0.5],
+          [side * gillX, 0.02, gillZ], // Gill arch oxygenation!
+          [side * (gillX * 0.6), dorsalY, gillZ - 0.14],
+          [0, dorsalY, 0.35],
+          [0, dorsalY - 0.04, -0.45],
+          [0, 0.04, tailZ], // Systemic capillary exchange in tail/body
+          [side * 0.06, ventralY, -0.4],
+          [side * 0.05, ventralY, 0.25],
+        ]),
+        weight: 0.5,
+        speed: 0.25,
+        lumenRadius: isShark ? 0.014 : 0.01,
+        oxyRange: [0.22, 0.68], // Blooms bright crimson in the gills, stays red down dorsal aorta, turns venous blue-plum returning in cardinal vein!
+        pulsatility: 1.35,
+      }));
+    }
+
+    if (id === "agalychnis-callidryas" || id === "chelonia-mydas") {
+      const isTurtle = id === "chelonia-mydas";
+      const hY = isTurtle ? 0.1 : 0.2;
+      const hZ = isTurtle ? 0.42 : 0.24;
+      const lungX = isTurtle ? 0.35 : 0.19;
+      const lungY = isTurtle ? 0.22 : 0.18;
+      const tailZ = isTurtle ? -0.78 : -0.44;
+
+      return [
+        // Systemic aortic arch -> dorsal viscera -> vena cava
+        {
+          curve: makeCurve([
+            [0.02, hY + 0.04, hZ],
+            [0.03, hY + 0.14, hZ - 0.18],
+            [0.01, hY + 0.16, tailZ * 0.45],
+            [0, hY + 0.08, tailZ],
+            [-0.06, hY, tailZ * 0.5],
+            [-0.05, hY + 0.02, hZ - 0.04],
+          ]),
+          weight: 0.5,
+          speed: 0.28,
+          lumenRadius: isTurtle ? 0.014 : 0.01,
+          oxyRange: [0.0, 0.55],
+          pulsatility: 1.3,
+        },
+        // Left & right pulmonary/pulmocutaneous lung loops
+        ...([-1, 1] as const).map((side) => ({
+          curve: makeCurve([
+            [0, hY + 0.04, hZ],
+            [side * lungX * 0.6, lungY + 0.04, hZ * 0.5],
+            [side * lungX, lungY, -0.04],
+            [side * lungX * 0.5, lungY - 0.04, hZ * 0.55],
+          ]),
+          weight: 0.25,
+          speed: 0.36,
+          lumenRadius: 0.01,
+          oxyRange: [0.42, 0.96] as [number, number],
+          pulsatility: 1.05,
+        })),
+      ];
+    }
+
+    if (id === "octopus-vulgaris") {
+      return [
+        // Left & right branchial heart -> feathery ctenidia gills (oxygenates blue!) -> systemic heart
+        ...([-1, 1] as const).map((side) => ({
+          curve: makeCurve([
+            [side * 0.26, 0.86, -0.42],
+            [side * 0.36, 1.04, -0.32],
+            [side * 0.16, 1.06, -0.4],
+            [0, 0.98, -0.45],
+            [side * 0.12, 0.82, -0.38],
+          ]),
+          weight: 0.3,
+          speed: 0.36,
+          lumenRadius: 0.013,
+          oxyRange: [0.24, 0.84] as [number, number],
+          pulsatility: 1.35,
+        })),
+        // Systemic heart -> cephalic aorta -> donut brain & arms -> venous return
+        {
+          curve: makeCurve([
+            [0, 0.98, -0.45],
+            [0, 0.76, -0.16],
+            [0.05, 0.54, 0.08],
+            [0.14, 0.24, 0.22],
+            [-0.14, 0.24, 0.18],
+            [-0.12, 0.58, -0.06],
+            [-0.22, 0.84, -0.38],
+          ]),
+          weight: 0.4,
+          speed: 0.28,
+          lumenRadius: 0.014,
+          oxyRange: [0.0, 0.56],
+          pulsatility: 1.4,
+        },
+      ];
+    }
+
+    if (id === "metaphire-posthuma") {
+      return [
+        // Main closed dorsal forward -> 5 aortic arches down -> ventral backward loop
+        {
+          curve: makeCurve([
+            [-0.02, 0.18, -1.44],
+            [-0.08, 0.18, -0.78],
+            [0.02, 0.18, 0.0],
+            [0.08, 0.18, 0.72],
+            [0.04, 0.18, 1.22],
+            [0.14, 0.12, 1.08], // Cascades through aortic arches!
+            [0.08, 0.04, 0.72],
+            [0.02, 0.04, 0.0],
+            [-0.08, 0.04, -0.78],
+            [-0.02, 0.04, -1.44],
+          ]),
+          weight: 0.65,
+          speed: 0.24,
+          lumenRadius: 0.01,
+          oxyRange: [0.05, 0.62],
+          pulsatility: 1.25,
+        },
+        // Secondary anterior pseudoheart arch cascades
+        {
+          curve: makeCurve([
+            [0.08, 0.18, 0.88],
+            [-0.04, 0.12, 0.94],
+            [0.06, 0.04, 0.88],
+            [0.06, 0.04, 0.66],
+            [0.16, 0.12, 0.74],
+          ]),
+          weight: 0.35,
+          speed: 0.45,
+          lumenRadius: 0.009,
+          oxyRange: [0.0, 0.9],
+          pulsatility: 1.5,
+        },
+      ];
+    }
+
+    if (id === "pandinus-imperator") {
+      return [
+        // 7-chambered dorsal heart forward -> prosoma -> ventral hemocoel over 4 book lung pairs
+        {
+          curve: makeCurve([
+            [0, 0.2, -0.78],
+            [0, 0.2, -0.18],
+            [0, 0.2, 0.42],
+            [0, 0.18, 0.82],
+            [0.24, 0.05, 0.24], // Book lungs oxygenation
+            [0.24, 0.05, -0.58],
+            [0, 0.14, -0.82],
+          ]),
+          weight: 0.5,
+          speed: 0.26,
+          lumenRadius: 0.014,
+          oxyRange: [0.55, 0.35],
+          pulsatility: 1.2,
+        },
+        {
+          curve: makeCurve([
+            [0, 0.2, -0.78],
+            [0, 0.2, -0.18],
+            [0, 0.2, 0.42],
+            [0, 0.18, 0.82],
+            [-0.24, 0.05, 0.24],
+            [-0.24, 0.05, -0.58],
+            [0, 0.14, -0.82],
+          ]),
+          weight: 0.5,
+          speed: 0.26,
+          lumenRadius: 0.014,
+          oxyRange: [0.55, 0.35],
+          pulsatility: 1.2,
+        },
+      ];
+    }
+
+    if (id === "asterias-rubens") {
+      // Pentaradial Water Vascular Ring Canal + 5 Radial Arm Canals
+      return [0, 1, 2, 3, 4].map((arm) => {
         const a = (arm * Math.PI * 2) / 5;
-        const r = 0.25 + phase * 1.6;
-        dummy.position.set(Math.sin(a) * r, 0.14, Math.cos(a) * r);
-      } else if (specimen.category === "Cellular") {
-        // Cytoplasmic streaming around nucleus
-        const a = phase * Math.PI * 2 + (i % 3) * 2.1;
-        const rad = 0.85 + (i % 2) * 0.35;
-        dummy.position.set(
-          Math.cos(a) * rad,
-          0.15 + Math.sin(a * 2) * 0.35,
-          Math.sin(a) * rad
-        );
-      } else {
-        // Closed loop or dorsal-forward hemolymph loop along body axis
-        const loopAngle = phase * Math.PI * 2;
-        const z = Math.cos(loopAngle) * 1.15;
-        const y =
-          (specimen.taxonomy.phylum === "Chordata" ? 0.12 : 0.14) +
-          Math.sin(loopAngle) * 0.22;
-        const x = Math.sin(loopAngle * 2 + i) * 0.08;
-        dummy.position.set(x, y, z);
-      }
-      const s = 0.032 + Math.sin(phase * Math.PI) * 0.015;
-      dummy.scale.setScalar(s);
-      dummy.updateMatrix();
-      instRef.current.setMatrixAt(i, dummy.matrix);
+        const nextA = ((arm + 1) * Math.PI * 2) / 5;
+        const s = Math.sin(a);
+        const c = Math.cos(a);
+        return {
+          curve: makeCurve([
+            [Math.sin(nextA) * 0.32, 0.14, Math.cos(nextA) * 0.32],
+            [s * 0.32, 0.14, c * 0.32],
+            [s * 1.15, 0.09, c * 1.15],
+            [s * 1.65, 0.08, c * 1.65],
+            [s * 1.15 + c * 0.08, 0.1, c * 1.15 - s * 0.08],
+            [s * 0.34, 0.14, c * 0.34],
+          ]),
+          weight: 0.2,
+          speed: 0.3,
+          lumenRadius: 0.012,
+          oxyRange: [0.0, 1.0] as [number, number],
+          pulsatility: 0.45,
+        };
+      });
     }
-    instRef.current.instanceMatrix.needsUpdate = true;
+
+    if (id === "scypha-sponge") {
+      // Ostia radial inflow -> spongocoel -> osculum vertical jet
+      return [0, 1, 2, 3].map((k) => {
+        const a = (k * Math.PI) / 2;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        return {
+          curve: makeCurve(
+            [
+              [c * 0.52, -0.35, s * 0.52],
+              [c * 0.24, -0.22, s * 0.24],
+              [c * 0.08, 0.25, s * 0.08],
+              [c * 0.05, 0.95, s * 0.05],
+              [c * 0.09, 1.38, s * 0.09],
+            ],
+            false
+          ),
+          weight: 0.25,
+          speed: 0.42,
+          lumenRadius: 0.03,
+          oxyRange: [0.0, 1.0] as [number, number],
+          pulsatility: 0.3,
+        };
+      });
+    }
+
+    if (id === "aurelia-aurita") {
+      // Gastrovascular central cavity -> 4 radial canals -> bell margin
+      return [0, 1, 2, 3].map((k) => {
+        const a = (k * Math.PI) / 2;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        return {
+          curve: makeCurve([
+            [0, 0.82, 0],
+            [c * 0.55, 0.92, s * 0.55],
+            [c * 1.28, 0.62, s * 1.28],
+            [Math.cos(a + 0.65) * 1.25, 0.62, Math.sin(a + 0.65) * 1.25],
+            [Math.cos(a + 0.65) * 0.55, 0.88, Math.sin(a + 0.65) * 0.55],
+          ]),
+          weight: 0.25,
+          speed: 0.28,
+          lumenRadius: 0.025,
+          oxyRange: [0.0, 1.0] as [number, number],
+          pulsatility: 0.8,
+        };
+      });
+    }
+
+    if (specimen.category === "Cellular") {
+      // Cytoplasmic cyclosis streaming around nucleus & organelles
+      return [0, 1].map((ring) => ({
+        curve: makeCurve([
+          [0.95, 0.12 + ring * 0.28, 0],
+          [0, 0.36 - ring * 0.22, 0.95],
+          [-0.95, 0.1 + ring * 0.25, 0],
+          [0, -0.18 + ring * 0.3, -0.95],
+        ]),
+        weight: 0.5,
+        speed: 0.22,
+        lumenRadius: 0.06,
+        oxyRange: [0.0, 1.0] as [number, number],
+        pulsatility: 0.2,
+      }));
+    }
+
+    // All 11 Insects + Flatworm/Roundworm: Exact Dorsal Heart -> Curved Thoracic Aorta -> Head Sinus -> Open Ventral Hemocoel Return!
+    const zStart =
+      id === "locusta-migratoria"
+        ? 1.22
+        : id === "pachydiplax-longipennis"
+          ? 1.06
+          : 1.02;
+    const zEnd =
+      id === "pachydiplax-longipennis"
+        ? -2.35
+        : id === "locusta-migratoria"
+          ? -1.96
+          : id === "oryctes-nasicornis"
+            ? -1.32
+            : -1.62;
+    const yScale =
+      id === "pachydiplax-longipennis" || id === "aedes-aegypti" ? 0.72 : 0.92;
+
+    return ([-1, 1] as const).map((side) => ({
+      curve: makeCurve([
+        [0, 0.21 * yScale, zEnd + 0.14], // Enters posterior heart ostia
+        [0, 0.23 * yScale, (zEnd - 0.32) * 0.5],
+        [0, 0.25 * yScale, -0.28], // Pulsing abdominal heart
+        [0, 0.28 * yScale, 0.25], // Curved thoracic aorta
+        [0, 0.18 * yScale, zStart - 0.12], // Releases into head sinus!
+        [side * 0.16, -0.02 * yScale, 0.55], // Open ventral hemocoel return around flight muscles & midgut
+        [side * 0.18, -0.08 * yScale, -0.25],
+        [side * 0.14, -0.04 * yScale, zEnd + 0.45],
+      ]),
+      weight: 0.5,
+      speed: 0.28,
+      lumenRadius: 0.016,
+      oxyRange: [0.0, 0.52] as [number, number],
+      pulsatility: 1.45,
+    }));
+  }, [specimen.id, specimen.category]);
+
+  // Pre-assign 180 blood cells across the species' vascular circuits
+  const cellPlan = useMemo(() => {
+    const total = 180;
+    const list: {
+      circuitIdx: number;
+      initPhase: number;
+      radialAngle: number;
+      radialFrac: number;
+      rollOffset: number;
+      sizeJitter: number;
+    }[] = [];
+
+    let seed = specimen.id.length * 733 + 109;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    const totalWeight = circuits.reduce((s, c) => s + c.weight, 0);
+    let assigned = 0;
+
+    circuits.forEach((c, cIdx) => {
+      const share =
+        cIdx === circuits.length - 1
+          ? total - assigned
+          : Math.max(8, Math.round((c.weight / totalWeight) * total));
+      for (let j = 0; j < share && assigned < total; j++) {
+        list.push({
+          circuitIdx: cIdx,
+          initPhase: (j / share + rand() * 0.04) % 1,
+          radialAngle: rand() * Math.PI * 2,
+          radialFrac: Math.sqrt(rand()),
+          rollOffset: rand() * Math.PI * 2,
+          sizeJitter: 0.78 + rand() * 0.44,
+        });
+        assigned++;
+      }
+    });
+
+    return list;
+  }, [circuits, specimen.id]);
+
+  // Reset per-cell progress array when species changes
+  useEffect(() => {
+    const arr = new Float32Array(cellPlan.length);
+    for (let i = 0; i < cellPlan.length; i++) {
+      arr[i] = cellPlan[i].initPhase;
+    }
+    progressRef.current = arr;
+  }, [cellPlan]);
+
+  // Reusable scratch math objects (zero GC allocations in useFrame)
+  const scratch = useMemo(
+    () => ({
+      pos: new THREE.Vector3(),
+      tan: new THREE.Vector3(),
+      up: new THREE.Vector3(0, 1, 0),
+      side: new THREE.Vector3(),
+      norm: new THREE.Vector3(),
+      quat: new THREE.Quaternion(),
+      rollQuat: new THREE.Quaternion(),
+      mat: new THREE.Matrix4(),
+      scale: new THREE.Vector3(),
+      color: new THREE.Color(),
+      forward: new THREE.Vector3(0, 0, 1),
+    }),
+    []
+  );
+
+  useFrame((_, delta) => {
+    const mesh = instRef.current;
+    const progress = progressRef.current;
+    if (!visible || !mesh || !progress) return;
+
+    const dt = Math.min(0.05, delta);
+    const isHibernatingBear = specimen.id === "ursus-arctos" && hibernationMode;
+    const rateMul = isHibernatingBear ? 0.2 * motionSpeed : motionSpeed;
+    const heartHz = isHibernatingBear ? 1.05 * motionSpeed : 5.4 * motionSpeed;
+
+    if (liveMotion) {
+      clockRef.current += dt;
+    }
+    const cardiacPhase = clockRef.current * heartHz;
+
+    const { pos, tan, up, side, norm, quat, rollQuat, mat, scale, color, forward } =
+      scratch;
+
+    for (let i = 0; i < cellPlan.length; i++) {
+      const cell = cellPlan[i];
+      const circuit = circuits[cell.circuitIdx];
+      let u = progress[i];
+
+      // Windkessel arterial pulse surge: stronger pulsatile surge in arterial half, steady laminar flow in veins
+      const oxy = computeOxygenation(u, circuit.oxyRange[0], circuit.oxyRange[1]);
+      const arterialWeight = 0.25 + oxy * 0.75;
+      const pulseWave = Math.pow(
+        Math.max(0, Math.sin(cardiacPhase - u * 4.2)),
+        3.2
+      );
+      const velocity =
+        circuit.speed *
+        rateMul *
+        (1 + circuit.pulsatility * arterialWeight * pulseWave);
+
+      if (liveMotion) {
+        u = (u + velocity * dt) % 1;
+        progress[i] = u;
+      }
+
+      circuit.curve.getPointAt(u, pos);
+      circuit.curve.getTangentAt(u, tan).normalize();
+
+      // Radial lumen offset so erythrocytes flow throughout the 3D cross-section of the blood vessel
+      side.crossVectors(tan, up);
+      if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+      side.normalize();
+      norm.crossVectors(side, tan).normalize();
+
+      const rOff = circuit.lumenRadius * cell.radialFrac;
+      const theta = cell.radialAngle + clockRef.current * 0.7;
+      pos.addScaledVector(side, Math.cos(theta) * rOff);
+      pos.addScaledVector(norm, Math.sin(theta) * rOff);
+
+      // Align erythrocyte tangentially along flow + subtle organic hydrodynamic tumbling
+      quat.setFromUnitVectors(forward, tan);
+      rollQuat.setFromAxisAngle(
+        tan,
+        cell.rollOffset + clockRef.current * (1.2 + oxy * 1.4)
+      );
+      quat.premultiply(rollQuat);
+
+      const s = palette.cellScale * cell.sizeJitter;
+      scale.set(s, s, s);
+      mat.compose(pos, quat, scale);
+      mesh.setMatrixAt(i, mat);
+
+      // Live oxygenation color shift per cell (venous deep blue-violet -> bright oxygenated crimson/sapphire!)
+      color.copy(palette.deoxy).lerp(palette.oxy, oxy);
+      mesh.setColorAt(i, color);
+    }
+
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });
 
   if (!visible) return null;
 
   return (
-    <instancedMesh ref={instRef} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[1, 10, 10]} />
-      <meshStandardMaterial
-        color={pigmentColor}
-        emissive={pigmentColor}
-        emissiveIntensity={0.95}
+    <instancedMesh
+      key={`${specimen.id}-${cellPlan.length}`}
+      ref={instRef}
+      args={[cellGeo, undefined, cellPlan.length]}
+      frustumCulled={false}
+    >
+      <meshPhysicalMaterial
+        color="#ffffff"
+        roughness={0.22}
+        metalness={0.0}
+        clearcoat={0.95}
+        clearcoatRoughness={0.12}
+        emissive={palette.oxy}
+        emissiveIntensity={0.28}
       />
     </instancedMesh>
   );

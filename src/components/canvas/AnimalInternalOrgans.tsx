@@ -4,7 +4,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrganLayers } from "@/store/useEntomologyStore";
-import { createOrganTissueTexture } from "./insectTextures";
+import {
+  createOrganAlbedoTexture,
+  createOrganTissueTexture,
+} from "./insectTextures";
 
 interface AnimalInternalOrgansProps {
   specimenId: string;
@@ -12,6 +15,7 @@ interface AnimalInternalOrgansProps {
   hoveredMeshId: string | null;
   xrayOpacity: number;
   forceVisible?: boolean;
+  liveMotion?: boolean;
   motionSpeed?: number;
   hibernationMode?: boolean;
   organLayers?: OrganLayers;
@@ -38,6 +42,7 @@ export function AnimalInternalOrgans({
   hoveredMeshId,
   xrayOpacity,
   forceVisible = false,
+  liveMotion = true,
   motionSpeed = 1,
   hibernationMode = false,
   organLayers = DEFAULT_LAYERS,
@@ -46,7 +51,10 @@ export function AnimalInternalOrgans({
   onHoverMesh,
 }: AnimalInternalOrgansProps) {
   const heartRef = useRef<THREE.Group>(null);
+  const atriaRef = useRef<THREE.Group>(null);
   const lungsRef = useRef<THREE.Group>(null);
+  const diaphragmRef = useRef<THREE.Mesh>(null);
+  const peristalticHeartRef = useRef<THREE.Group>(null);
 
   const textures = useMemo(() => {
     return {
@@ -54,15 +62,18 @@ export function AnimalInternalOrgans({
       alveolar: createOrganTissueTexture("alveolar"),
       mucosa: createOrganTissueTexture("mucosa"),
       neural: createOrganTissueTexture("neural"),
+      heartAlbedo: createOrganAlbedoTexture("heart"),
+      lungAlbedo: createOrganAlbedoTexture("lung"),
+      liverAlbedo: createOrganAlbedoTexture("liver"),
+      gutAlbedo: createOrganAlbedoTexture("gut"),
+      brainAlbedo: createOrganAlbedoTexture("brain"),
+      hemocyaninAlbedo: createOrganAlbedoTexture("hemocyanin"),
     };
   }, []);
 
   useEffect(() => {
     return () => {
-      textures.vascular.dispose();
-      textures.alveolar.dispose();
-      textures.mucosa.dispose();
-      textures.neural.dispose();
+      Object.values(textures).forEach((t) => t.dispose());
       document.body.style.cursor = "auto";
     };
   }, [textures]);
@@ -78,16 +89,99 @@ export function AnimalInternalOrgans({
         false
       );
 
-    // Bear aortic arch + coiled intestines
+    // Bear dual-circuit vascular tree (aortic arch, carotids, vena cava, pulmonary arteries/veins, renal branches)
     const bearAorta = makeTube(
       [
-        [0, 0.36, 0.52],
-        [0, 0.56, 0.44],
-        [0, 0.58, 0.12],
-        [0, 0.54, -0.78],
+        [0.05, 0.38, 0.46],
+        [0.03, 0.56, 0.44],
+        [0.01, 0.6, 0.16],
+        [0.01, 0.56, -0.34],
+        [0.0, 0.5, -0.92],
       ],
-      0.042,
-      28
+      0.038,
+      30
+    );
+    const bearCarotid = makeTube(
+      [
+        [0.03, 0.56, 0.44],
+        [0.04, 0.58, 0.86],
+        [0.03, 0.64, 1.24],
+      ],
+      0.022,
+      18
+    );
+    const bearVenaCava = makeTube(
+      [
+        [-0.08, 0.42, -0.88],
+        [-0.08, 0.44, -0.25],
+        [-0.08, 0.42, 0.28],
+        [-0.06, 0.46, 0.47],
+      ],
+      0.036,
+      26
+    );
+    const bearSuperiorVena = makeTube(
+      [
+        [-0.06, 0.6, 1.18],
+        [-0.07, 0.54, 0.82],
+        [-0.06, 0.46, 0.49],
+      ],
+      0.024,
+      16
+    );
+    const bearPulmArtL = makeTube(
+      [
+        [-0.05, 0.46, 0.46],
+        [-0.14, 0.49, 0.42],
+        [-0.24, 0.45, 0.34],
+      ],
+      0.024,
+      14
+    );
+    const bearPulmArtR = makeTube(
+      [
+        [-0.05, 0.46, 0.46],
+        [0.1, 0.49, 0.4],
+        [0.24, 0.45, 0.34],
+      ],
+      0.024,
+      14
+    );
+    const bearPulmVeinL = makeTube(
+      [
+        [-0.24, 0.39, 0.3],
+        [-0.12, 0.4, 0.36],
+        [0.07, 0.44, 0.42],
+      ],
+      0.021,
+      14
+    );
+    const bearPulmVeinR = makeTube(
+      [
+        [0.24, 0.39, 0.3],
+        [0.16, 0.41, 0.36],
+        [0.08, 0.44, 0.42],
+      ],
+      0.021,
+      14
+    );
+    const bearRenalL = makeTube(
+      [
+        [0.0, 0.53, -0.56],
+        [-0.12, 0.49, -0.57],
+        [-0.23, 0.46, -0.58],
+      ],
+      0.017,
+      10
+    );
+    const bearRenalR = makeTube(
+      [
+        [0.0, 0.53, -0.56],
+        [0.12, 0.49, -0.57],
+        [0.23, 0.46, -0.58],
+      ],
+      0.017,
+      10
     );
     const bearIntestine = makeTube(
       [
@@ -126,12 +220,203 @@ export function AnimalInternalOrgans({
     const sharkSpiral = makeTube(spiralPts, 0.032, 64);
     const sharkAorta = makeTube(
       [
-        [0, -0.12, 0.68],
-        [0, -0.06, 0.96],
-        [0, 0.04, 1.18],
+        [0, -0.12, 0.72],
+        [0, -0.07, 0.98],
+        [0, -0.02, 1.2],
       ],
-      0.032,
+      0.028,
       16
+    );
+    const sharkDorsalAorta = makeTube(
+      [
+        [0, 0.14, 1.15],
+        [0, 0.18, 0.45],
+        [0, 0.14, -0.45],
+        [0, 0.06, -1.45],
+      ],
+      0.026,
+      26
+    );
+    const sharkCardinalVein = makeTube(
+      [
+        [-0.06, -0.04, -1.35],
+        [-0.08, -0.1, -0.35],
+        [-0.06, -0.14, 0.35],
+        [0, -0.04, 0.68],
+      ],
+      0.024,
+      24
+    );
+
+    // Frog coiled intestine + pulmocutaneous & systemic arches
+    const frogPulmL = makeTube(
+      [
+        [0, 0.24, 0.26],
+        [-0.12, 0.24, 0.14],
+        [-0.19, 0.19, -0.02],
+      ],
+      0.016,
+      12
+    );
+    const frogPulmR = makeTube(
+      [
+        [0, 0.24, 0.26],
+        [0.12, 0.24, 0.14],
+        [0.19, 0.19, -0.02],
+      ],
+      0.016,
+      12
+    );
+    const frogAorta = makeTube(
+      [
+        [0, 0.24, 0.26],
+        [0, 0.28, 0.06],
+        [0, 0.22, -0.44],
+      ],
+      0.018,
+      16
+    );
+    const frogVena = makeTube(
+      [
+        [-0.05, 0.12, -0.42],
+        [-0.05, 0.15, 0.02],
+        [-0.04, 0.22, 0.24],
+      ],
+      0.017,
+      16
+    );
+
+    // Turtle systemic & pulmonary vessels
+    const turtleAorta = makeTube(
+      [
+        [0.02, 0.13, 0.44],
+        [0.04, 0.24, 0.28],
+        [0.02, 0.3, -0.22],
+        [0, 0.24, -0.8],
+      ],
+      0.026,
+      22
+    );
+    const turtleVena = makeTube(
+      [
+        [-0.06, 0.12, -0.76],
+        [-0.07, 0.16, -0.18],
+        [-0.06, 0.14, 0.4],
+      ],
+      0.024,
+      20
+    );
+    const turtlePulmL = makeTube(
+      [
+        [-0.04, 0.14, 0.44],
+        [-0.22, 0.22, 0.24],
+        [-0.35, 0.22, -0.02],
+      ],
+      0.02,
+      14
+    );
+    const turtlePulmR = makeTube(
+      [
+        [0.04, 0.14, 0.44],
+        [0.22, 0.22, 0.24],
+        [0.35, 0.22, -0.02],
+      ],
+      0.02,
+      14
+    );
+
+    // Bird aortic arch, carotid & vena cava
+    const birdAorta = makeTube(
+      [
+        [0.02, 0.74, 0.24],
+        [0.04, 0.84, 0.18],
+        [0.02, 0.78, -0.35],
+      ],
+      0.02,
+      18
+    );
+    const birdCarotid = makeTube(
+      [
+        [0.03, 0.84, 0.22],
+        [0.03, 1.15, 0.48],
+        [0.02, 1.48, 0.6],
+      ],
+      0.014,
+      16
+    );
+    const birdVena = makeTube(
+      [
+        [-0.04, 0.66, -0.32],
+        [-0.05, 0.7, 0.04],
+        [-0.04, 0.73, 0.24],
+      ],
+      0.019,
+      16
+    );
+
+    // Trout dorsal aorta & cardinal vein
+    const troutDorsalAorta = makeTube(
+      [
+        [0, 0.14, 1.04],
+        [0, 0.18, 0.38],
+        [0, 0.12, -0.45],
+        [0, 0.06, -1.15],
+      ],
+      0.018,
+      22
+    );
+    const troutVena = makeTube(
+      [
+        [-0.04, -0.02, -1.08],
+        [-0.05, -0.06, -0.2],
+        [-0.03, -0.05, 0.82],
+      ],
+      0.017,
+      20
+    );
+
+    // Octopus branchial-to-systemic vessels & cephalic aorta
+    const octoBranchL = makeTube(
+      [
+        [-0.26, 0.86, -0.42],
+        [-0.36, 1.04, -0.32],
+        [-0.14, 1.06, -0.4],
+        [0, 0.98, -0.45],
+      ],
+      0.022,
+      18
+    );
+    const octoBranchR = makeTube(
+      [
+        [0.26, 0.86, -0.42],
+        [0.36, 1.04, -0.32],
+        [0.14, 1.06, -0.4],
+        [0, 0.98, -0.45],
+      ],
+      0.022,
+      18
+    );
+    const octoAorta = makeTube(
+      [
+        [0, 0.98, -0.45],
+        [0, 0.74, -0.16],
+        [0, 0.54, 0.06],
+      ],
+      0.024,
+      16
+    );
+
+    // Earthworm ventral return blood vessel
+    const wormVentralVessel = makeTube(
+      [
+        [0, 0.04, 1.44],
+        [0.08, 0.04, 0.72],
+        [0.02, 0.04, 0.0],
+        [-0.08, 0.04, -0.78],
+        [-0.02, 0.04, -1.44],
+      ],
+      0.02,
+      28
     );
 
     // Frog coiled intestine
@@ -264,17 +549,45 @@ export function AnimalInternalOrgans({
 
     return {
       bearAorta,
+      bearCarotid,
+      bearVenaCava,
+      bearSuperiorVena,
+      bearPulmArtL,
+      bearPulmArtR,
+      bearPulmVeinL,
+      bearPulmVeinR,
+      bearRenalL,
+      bearRenalR,
       bearIntestine,
       bearStomach,
       sharkSpiral,
       sharkAorta,
+      sharkDorsalAorta,
+      sharkCardinalVein,
+      frogPulmL,
+      frogPulmR,
+      frogAorta,
+      frogVena,
       frogGut,
+      turtleAorta,
+      turtleVena,
+      turtlePulmL,
+      turtlePulmR,
       turtleGut,
+      birdAorta,
+      birdCarotid,
+      birdVena,
       birdTrachea,
       birdGut,
+      troutDorsalAorta,
+      troutVena,
       troutGut,
+      octoBranchL,
+      octoBranchR,
+      octoAorta,
       scorpTailGut,
       wormDorsalVessel,
+      wormVentralVessel,
       wormGut,
       flukeGutL,
       flukeGutR,
@@ -287,25 +600,51 @@ export function AnimalInternalOrgans({
     };
   }, [curvedGeos]);
 
-  // Realistic cardiac double-beat (lub-dub) + lung/air-sac respiratory heave
+  // Realistic physiological two-phase cardiac cycle (atrial kick -> ventricular systole "lub" -> "dub"),
+  // peristaltic wave in multi-chambered hearts (scorpion/earthworm/octopus), and diaphragm-synced lung expansion
   useFrame((state) => {
+    if (!liveMotion) return;
     const t = state.clock.elapsedTime;
     const isHibernatingBear = specimenId === "ursus-arctos" && hibernationMode;
-    const heartHz = isHibernatingBear ? 1.1 * motionSpeed : 5.2 * motionSpeed;
+    const heartHz = isHibernatingBear ? 1.05 * motionSpeed : 5.4 * motionSpeed;
+    const phase = t * heartHz;
+
+    // Sharp physiological ventricular systole followed by secondary dicrotic "dub" rebound
+    const lub = Math.pow(Math.max(0, Math.sin(phase)), 3.2);
+    const dub = Math.pow(Math.max(0, Math.sin(phase - 1.05)), 4.0);
+    const atrialKick = Math.pow(Math.max(0, Math.sin(phase + 0.72)), 3.0);
 
     if (heartRef.current) {
-      // Systolic lub-dub waveform
-      const s =
-        1 +
-        Math.max(0, Math.sin(t * heartHz)) * 0.095 +
-        Math.max(0, Math.sin(t * heartHz - 0.9)) * 0.045;
-      heartRef.current.scale.setScalar(s);
+      const s = 1 + lub * 0.12 + dub * 0.045;
+      heartRef.current.scale.set(s, 1 + lub * 0.08 + dub * 0.03, s);
+    }
+    if (atriaRef.current) {
+      const a = 1 + atrialKick * 0.13;
+      atriaRef.current.scale.setScalar(a);
     }
 
+    // Multi-chamber peristaltic hearts (Scorpion 7-chamber, Earthworm 5 aortic arches, Octopus 3 hearts)
+    if (peristalticHeartRef.current) {
+      const count = peristalticHeartRef.current.children.length;
+      peristalticHeartRef.current.children.forEach((child, idx) => {
+        const rev = specimenId === "pandinus-imperator" ? count - 1 - idx : idx;
+        const p = phase - rev * 0.72;
+        const beat = Math.pow(Math.max(0, Math.sin(p)), 2.6);
+        const s = 1 + beat * 0.16;
+        child.scale.setScalar(s);
+      });
+    }
+
+    const respHz = isHibernatingBear ? 0.55 * motionSpeed : 1.85 * motionSpeed;
+    const respWave = Math.sin(t * respHz);
     if (lungsRef.current) {
-      const respHz = isHibernatingBear ? 0.55 * motionSpeed : 1.9 * motionSpeed;
-      const b = 1 + Math.sin(t * respHz) * 0.055;
-      lungsRef.current.scale.set(b, b, 1 + (b - 1) * 0.45);
+      const b = 1 + respWave * 0.068;
+      lungsRef.current.scale.set(b, b, 1 + (b - 1) * 0.5);
+    }
+    if (diaphragmRef.current) {
+      // Diaphragm contracts downward/posteriorly on inspiration
+      diaphragmRef.current.position.z = 0.05 - respWave * 0.035;
+      diaphragmRef.current.scale.y = 0.06 - respWave * 0.015;
     }
   });
 
@@ -341,17 +680,36 @@ export function AnimalInternalOrgans({
       clearcoat?: number;
       opacityScale?: number;
       bumpScale?: number;
+      albedo?: "heart" | "lung" | "liver" | "gut" | "brain" | "hemocyanin" | "none";
     }
   ) => {
     const isSel = selectedMeshId === meshId;
     const isHov = hoveredMeshId === meshId;
+    const map =
+      opts?.albedo === "heart"
+        ? textures.heartAlbedo
+        : opts?.albedo === "lung"
+          ? textures.lungAlbedo
+          : opts?.albedo === "liver"
+            ? textures.liverAlbedo
+            : opts?.albedo === "gut"
+              ? textures.gutAlbedo
+              : opts?.albedo === "brain"
+                ? textures.brainAlbedo
+                : opts?.albedo === "hemocyanin"
+                  ? textures.hemocyaninAlbedo
+                  : undefined;
+
     return {
-      color,
+      color: map ? "#ffffff" : color,
+      map,
       bumpMap: textures[kind],
-      bumpScale: opts?.bumpScale ?? 0.02,
-      roughness: opts?.roughness ?? 0.34,
-      clearcoat: opts?.clearcoat ?? 0.78,
-      clearcoatRoughness: 0.2,
+      bumpScale: opts?.bumpScale ?? 0.022,
+      roughness: opts?.roughness ?? 0.3,
+      clearcoat: opts?.clearcoat ?? 0.85,
+      clearcoatRoughness: 0.16,
+      sheen: 0.24,
+      sheenColor: "#ffe4e6",
       emissive: isSel ? "#38bdf8" : isHov ? "#f59e0b" : color,
       emissiveIntensity: isSel ? 0.65 : isHov ? 0.35 : 0.06,
       transparent: true,
@@ -365,52 +723,97 @@ export function AnimalInternalOrgans({
   if (specimenId === "ursus-arctos") {
     return (
       <group name="bear_internal_organs">
-        {/* 4-Chambered Mammalian Heart, Aortic Arch & Vena Cava */}
+        {/* 4-Chambered Mammalian Heart + Complete Arterial/Venous Dual-Circuit Vascular Tree */}
         {organLayers.circulatory && (
           <group {...makeHandlers("dorsal_vessel")}>
-            <group ref={heartRef} position={[0.04, 0.32, 0.44]}>
-              {/* Left & Right Ventricular Apex */}
+            <group position={[0.04, 0.32, 0.44]}>
+              {/* Left & Right Ventricular Myocardium (Systolic "Lub" Contraction) */}
+              <group ref={heartRef}>
+                <mesh
+                  rotation={[0.28, 0.15, 0.18]}
+                  scale={[0.165, 0.225, 0.165]}
+                >
+                  <sphereGeometry args={[1, 24, 20]} />
+                  <meshPhysicalMaterial
+                    {...organMat("dorsal_vessel", "#961e2c", "vascular", {
+                      albedo: "heart",
+                      clearcoat: 0.94,
+                      bumpScale: 0.026,
+                    })}
+                  />
+                </mesh>
+              </group>
+              {/* Superior Right & Left Atria (Independent Pre-Systolic Atrial Kick) */}
+              <group ref={atriaRef}>
+                <mesh position={[-0.085, 0.145, 0.03]} scale={[0.095, 0.085, 0.095]}>
+                  <sphereGeometry args={[1, 16, 14]} />
+                  <meshPhysicalMaterial
+                    {...organMat("dorsal_vessel", "#5e1c36", "vascular", {
+                      clearcoat: 0.9,
+                    })}
+                  />
+                </mesh>
+                <mesh position={[0.085, 0.145, -0.02]} scale={[0.095, 0.085, 0.095]}>
+                  <sphereGeometry args={[1, 16, 14]} />
+                  <meshPhysicalMaterial
+                    {...organMat("dorsal_vessel", "#a82434", "vascular", {
+                      albedo: "heart",
+                      clearcoat: 0.9,
+                    })}
+                  />
+                </mesh>
+              </group>
+              {/* Pulmonary Trunk Origin */}
               <mesh
-                rotation={[0.28, 0.15, 0.18]}
-                scale={[0.16, 0.22, 0.16]}
+                position={[-0.06, 0.17, 0.05]}
+                rotation={[0.32, 0, -0.22]}
               >
-                <sphereGeometry args={[1, 20, 18]} />
+                <cylinderGeometry args={[0.03, 0.036, 0.22, 12]} />
                 <meshPhysicalMaterial
-                  {...organMat("dorsal_vessel", "#8b1d28", "vascular", {
-                    clearcoat: 0.88,
+                  {...organMat("dorsal_vessel", "#3a568a", "vascular", {
+                    opacityScale: 0.65,
                   })}
                 />
               </mesh>
-              {/* Right & Left Atria (superior auricles) */}
-              <mesh position={[-0.08, 0.14, 0.03]} scale={[0.09, 0.08, 0.09]}>
-                <sphereGeometry args={[1, 14, 12]} />
-                <meshPhysicalMaterial
-                  {...organMat("dorsal_vessel", "#6d1b2d", "vascular")}
-                />
-              </mesh>
-              <mesh position={[0.08, 0.14, -0.02]} scale={[0.09, 0.08, 0.09]}>
-                <sphereGeometry args={[1, 14, 12]} />
-                <meshPhysicalMaterial
-                  {...organMat("dorsal_vessel", "#a12430", "vascular")}
-                />
-              </mesh>
-              {/* Venous Blue Pulmonary Trunk / Superior Vena Cava */}
-              <mesh
-                position={[-0.09, 0.18, 0.06]}
-                rotation={[0.35, 0, -0.25]}
-              >
-                <cylinderGeometry args={[0.032, 0.038, 0.26, 10]} />
-                <meshPhysicalMaterial
-                  {...organMat("dorsal_vessel", "#36507a", "vascular")}
-                />
-              </mesh>
             </group>
-            {/* Descending Aortic Arch */}
-            <mesh geometry={curvedGeos.bearAorta}>
-              <meshPhysicalMaterial
-                {...organMat("dorsal_vessel", "#9e232e", "vascular")}
-              />
-            </mesh>
+
+            {/* Translucent Oxygenated Arterial Tree (Aortic Arch, Carotids, Renal Arteries, Pulmonary Veins) */}
+            {[
+              curvedGeos.bearAorta,
+              curvedGeos.bearCarotid,
+              curvedGeos.bearPulmVeinL,
+              curvedGeos.bearPulmVeinR,
+              curvedGeos.bearRenalL,
+              curvedGeos.bearRenalR,
+            ].map((geo, idx) => (
+              <mesh key={`art-${idx}`} geometry={geo}>
+                <meshPhysicalMaterial
+                  {...organMat("dorsal_vessel", "#be2538", "vascular", {
+                    roughness: 0.22,
+                    clearcoat: 0.95,
+                    opacityScale: 0.56,
+                  })}
+                />
+              </mesh>
+            ))}
+
+            {/* Translucent Deoxygenated Venous Tree (Inferior/Superior Vena Cava & Pulmonary Arteries) */}
+            {[
+              curvedGeos.bearVenaCava,
+              curvedGeos.bearSuperiorVena,
+              curvedGeos.bearPulmArtL,
+              curvedGeos.bearPulmArtR,
+            ].map((geo, idx) => (
+              <mesh key={`ven-${idx}`} geometry={geo}>
+                <meshPhysicalMaterial
+                  {...organMat("dorsal_vessel", "#385282", "vascular", {
+                    roughness: 0.24,
+                    clearcoat: 0.92,
+                    opacityScale: 0.54,
+                  })}
+                />
+              </mesh>
+            ))}
           </group>
         )}
 
@@ -436,8 +839,10 @@ export function AnimalInternalOrgans({
                     <sphereGeometry args={[1, 18, 16]} />
                     <meshPhysicalMaterial
                       {...organMat("digestive_tract", "#c8737e", "alveolar", {
-                        roughness: 0.48,
-                        clearcoat: 0.52,
+                        albedo: "lung",
+                        roughness: 0.42,
+                        clearcoat: 0.62,
+                        opacityScale: 0.88,
                       })}
                     />
                   </mesh>
@@ -448,8 +853,10 @@ export function AnimalInternalOrgans({
                     <sphereGeometry args={[1, 18, 16]} />
                     <meshPhysicalMaterial
                       {...organMat("digestive_tract", "#bf6974", "alveolar", {
-                        roughness: 0.48,
-                        clearcoat: 0.52,
+                        albedo: "lung",
+                        roughness: 0.42,
+                        clearcoat: 0.62,
+                        opacityScale: 0.88,
                       })}
                     />
                   </mesh>
@@ -457,8 +864,9 @@ export function AnimalInternalOrgans({
               ))}
             </group>
 
-            {/* Muscular Diaphragm Dome */}
+            {/* Muscular Diaphragm Dome (synced with pulmonary inhalation) */}
             <mesh
+              ref={diaphragmRef}
               position={[0, 0.34, 0.05]}
               rotation={[Math.PI * 0.48, 0, 0]}
               scale={[0.42, 0.06, 0.34]}
@@ -466,7 +874,7 @@ export function AnimalInternalOrgans({
               <sphereGeometry args={[1, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
               <meshPhysicalMaterial
                 {...organMat("digestive_tract", "#9b4a4c", "vascular", {
-                  opacityScale: 0.75,
+                  opacityScale: 0.68,
                 })}
               />
             </mesh>
@@ -477,7 +885,8 @@ export function AnimalInternalOrgans({
                 <sphereGeometry args={[1, 18, 16]} />
                 <meshPhysicalMaterial
                   {...organMat("digestive_tract", "#682c24", "vascular", {
-                    clearcoat: 0.85,
+                    albedo: "liver",
+                    clearcoat: 0.9,
                   })}
                 />
               </mesh>
@@ -485,7 +894,8 @@ export function AnimalInternalOrgans({
                 <sphereGeometry args={[1, 14, 12]} />
                 <meshPhysicalMaterial
                   {...organMat("digestive_tract", "#5e251e", "vascular", {
-                    clearcoat: 0.85,
+                    albedo: "liver",
+                    clearcoat: 0.9,
                   })}
                 />
               </mesh>
@@ -495,7 +905,8 @@ export function AnimalInternalOrgans({
             <mesh geometry={curvedGeos.bearStomach}>
               <meshPhysicalMaterial
                 {...organMat("digestive_tract", "#b67c72", "mucosa", {
-                  roughness: 0.42,
+                  albedo: "gut",
+                  roughness: 0.38,
                 })}
               />
             </mesh>
@@ -504,7 +915,8 @@ export function AnimalInternalOrgans({
             <mesh geometry={curvedGeos.bearIntestine}>
               <meshPhysicalMaterial
                 {...organMat("digestive_tract", "#b88a78", "mucosa", {
-                  roughness: 0.44,
+                  albedo: "gut",
+                  roughness: 0.4,
                   bumpScale: 0.028,
                 })}
               />
@@ -536,8 +948,9 @@ export function AnimalInternalOrgans({
                   <sphereGeometry args={[1, 16, 14]} />
                   <meshPhysicalMaterial
                     {...organMat("ventral_nerve_cord", "#dfb9b2", "neural", {
-                      roughness: 0.4,
-                      bumpScale: 0.03,
+                      albedo: "brain",
+                      roughness: 0.36,
+                      bumpScale: 0.032,
                     })}
                   />
                 </mesh>
@@ -614,25 +1027,49 @@ export function AnimalInternalOrgans({
   if (specimenId === "sagittarius-serpentarius") {
     return (
       <group name="bird_internal_organs">
-        {/* 4-Chambered High-Output Avian Heart + Aortic Arch */}
+        {/* 4-Chambered High-Output Avian Heart + Aortic Arch, Carotid & Vena Cava */}
         {organLayers.circulatory && (
           <group {...makeHandlers("dorsal_vessel")}>
             <group ref={heartRef} position={[0, 0.68, 0.22]}>
-              <mesh rotation={[0.35, 0, 0]} scale={[0.11, 0.16, 0.12]}>
-                <sphereGeometry args={[1, 18, 16]} />
+              <mesh rotation={[0.35, 0, 0]} scale={[0.115, 0.165, 0.125]}>
+                <sphereGeometry args={[1, 20, 18]} />
                 <meshPhysicalMaterial
                   {...organMat("dorsal_vessel", "#8e1c28", "vascular", {
-                    clearcoat: 0.88,
+                    albedo: "heart",
+                    clearcoat: 0.92,
                   })}
                 />
               </mesh>
               <mesh position={[0, 0.11, 0.05]} rotation={[0.5, 0, 0]}>
                 <cylinderGeometry args={[0.025, 0.032, 0.18, 10]} />
                 <meshPhysicalMaterial
-                  {...organMat("dorsal_vessel", "#a82430", "vascular")}
+                  {...organMat("dorsal_vessel", "#b52536", "vascular", {
+                    opacityScale: 0.62,
+                  })}
                 />
               </mesh>
             </group>
+            <mesh geometry={curvedGeos.birdAorta}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#be2538", "vascular", {
+                  opacityScale: 0.58,
+                })}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.birdCarotid}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#c62a3d", "vascular", {
+                  opacityScale: 0.56,
+                })}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.birdVena}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#3a5585", "vascular", {
+                  opacityScale: 0.55,
+                })}
+              />
+            </mesh>
             {/* Keeled Sternum (Carina) anchoring flight muscles */}
             <mesh position={[0, 0.52, 0.14]} rotation={[0.18, 0, 0]} scale={[0.04, 0.18, 0.42]}>
               <boxGeometry args={[1, 1, 1]} />
@@ -726,11 +1163,12 @@ export function AnimalInternalOrgans({
           <group {...makeHandlers("dorsal_vessel")}>
             <group ref={heartRef} position={[0, -0.12, 0.72]}>
               {/* Muscular Ventricle */}
-              <mesh scale={[0.14, 0.12, 0.16]}>
-                <sphereGeometry args={[1, 16, 14]} />
+              <mesh scale={[0.145, 0.125, 0.165]}>
+                <sphereGeometry args={[1, 18, 16]} />
                 <meshPhysicalMaterial
                   {...organMat("dorsal_vessel", "#8e1c28", "vascular", {
-                    clearcoat: 0.88,
+                    albedo: "heart",
+                    clearcoat: 0.92,
                   })}
                 />
               </mesh>
@@ -738,13 +1176,29 @@ export function AnimalInternalOrgans({
               <mesh position={[0, 0.1, -0.06]} scale={[0.11, 0.09, 0.11]}>
                 <sphereGeometry args={[1, 14, 12]} />
                 <meshPhysicalMaterial
-                  {...organMat("dorsal_vessel", "#6b1b2b", "vascular")}
+                  {...organMat("dorsal_vessel", "#5e1c34", "vascular")}
                 />
               </mesh>
             </group>
             <mesh geometry={curvedGeos.sharkAorta}>
               <meshPhysicalMaterial
-                {...organMat("dorsal_vessel", "#a42632", "vascular")}
+                {...organMat("dorsal_vessel", "#8c2238", "vascular", {
+                  opacityScale: 0.62,
+                })}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.sharkDorsalAorta}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#c6283c", "vascular", {
+                  opacityScale: 0.6,
+                })}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.sharkCardinalVein}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#3a5482", "vascular", {
+                  opacityScale: 0.56,
+                })}
               />
             </mesh>
             {/* 5 Pairs of Fringed Crimson Gill Arches */}
@@ -864,11 +1318,26 @@ export function AnimalInternalOrgans({
                 <sphereGeometry args={[1, 16, 14]} />
                 <meshPhysicalMaterial
                   {...organMat("dorsal_vessel", "#941d29", "vascular", {
-                    clearcoat: 0.88,
+                    albedo: "heart",
+                    clearcoat: 0.92,
                   })}
                 />
               </mesh>
             </group>
+            <mesh geometry={curvedGeos.troutDorsalAorta}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#c2273a", "vascular", {
+                  opacityScale: 0.58,
+                })}
+              />
+            </mesh>
+            <mesh geometry={curvedGeos.troutVena}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#3a5585", "vascular", {
+                  opacityScale: 0.55,
+                })}
+              />
+            </mesh>
             {/* 4 Pairs of Fringed Crimson Gill Arches beneath Operculum */}
             {[-1, 1].map((side) =>
               [0, 1, 2, 3].map((g) => (
@@ -960,10 +1429,11 @@ export function AnimalInternalOrgans({
           <group {...makeHandlers("dorsal_vessel")}>
             <group ref={heartRef} position={[0, 0.18, 0.24]}>
               <mesh rotation={[0.3, 0, 0]} scale={[0.11, 0.13, 0.12]}>
-                <sphereGeometry args={[1, 16, 14]} />
+                <sphereGeometry args={[1, 18, 16]} />
                 <meshPhysicalMaterial
                   {...organMat("dorsal_vessel", "#8e1c28", "vascular", {
-                    clearcoat: 0.9,
+                    albedo: "heart",
+                    clearcoat: 0.92,
                   })}
                 />
               </mesh>
@@ -971,11 +1441,29 @@ export function AnimalInternalOrgans({
                 <mesh key={x} position={[x, 0.08, 0.04]} scale={[0.065, 0.06, 0.065]}>
                   <sphereGeometry args={[1, 12, 10]} />
                   <meshPhysicalMaterial
-                    {...organMat("dorsal_vessel", "#6d1b2c", "vascular")}
+                    {...organMat("dorsal_vessel", x < 0 ? "#5a1e38" : "#a82436", "vascular")}
                   />
                 </mesh>
               ))}
             </group>
+            {[curvedGeos.frogPulmL, curvedGeos.frogPulmR, curvedGeos.frogAorta].map(
+              (geo, idx) => (
+                <mesh key={`fa-${idx}`} geometry={geo}>
+                  <meshPhysicalMaterial
+                    {...organMat("dorsal_vessel", "#be2538", "vascular", {
+                      opacityScale: 0.58,
+                    })}
+                  />
+                </mesh>
+              )
+            )}
+            <mesh geometry={curvedGeos.frogVena}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#3a5585", "vascular", {
+                  opacityScale: 0.56,
+                })}
+              />
+            </mesh>
           </group>
         )}
 
@@ -1065,29 +1553,52 @@ export function AnimalInternalOrgans({
     return (
       <group name="turtle_internal_organs">
         <group {...makeHandlers("digestive_tract")}>
-          {/* 3-Chambered Diving Heart */}
+          {/* 3-Chambered Diving Heart + Dual Systemic & Pulmonary Vessels */}
           {organLayers.circulatory && (
-            <group ref={heartRef} position={[0, 0.08, 0.42]}>
-              <mesh scale={[0.14, 0.12, 0.15]}>
-                <sphereGeometry args={[1, 18, 16]} />
+            <group>
+              <group ref={heartRef} position={[0, 0.08, 0.42]}>
+                <mesh scale={[0.145, 0.125, 0.155]}>
+                  <sphereGeometry args={[1, 20, 16]} />
+                  <meshPhysicalMaterial
+                    {...organMat("digestive_tract", "#8c1e28", "vascular", {
+                      albedo: "heart",
+                      clearcoat: 0.92,
+                    })}
+                  />
+                </mesh>
+                {[-0.08, 0.08].map((x) => (
+                  <mesh
+                    key={x}
+                    position={[x, 0.06, 0.08]}
+                    rotation={[0.5, 0, -x * 2]}
+                  >
+                    <cylinderGeometry args={[0.028, 0.032, 0.24, 10]} />
+                    <meshPhysicalMaterial
+                      {...organMat("digestive_tract", "#b62436", "vascular", {
+                        opacityScale: 0.62,
+                      })}
+                    />
+                  </mesh>
+                ))}
+              </group>
+              {[curvedGeos.turtleAorta, curvedGeos.turtlePulmL, curvedGeos.turtlePulmR].map(
+                (geo, idx) => (
+                  <mesh key={`ta-${idx}`} geometry={geo}>
+                    <meshPhysicalMaterial
+                      {...organMat("digestive_tract", "#be2538", "vascular", {
+                        opacityScale: 0.58,
+                      })}
+                    />
+                  </mesh>
+                )
+              )}
+              <mesh geometry={curvedGeos.turtleVena}>
                 <meshPhysicalMaterial
-                  {...organMat("digestive_tract", "#8c1e28", "vascular", {
-                    clearcoat: 0.88,
+                  {...organMat("digestive_tract", "#3a5585", "vascular", {
+                    opacityScale: 0.56,
                   })}
                 />
               </mesh>
-              {[-0.08, 0.08].map((x) => (
-                <mesh
-                  key={x}
-                  position={[x, 0.06, 0.08]}
-                  rotation={[0.5, 0, -x * 2]}
-                >
-                  <cylinderGeometry args={[0.028, 0.032, 0.24, 10]} />
-                  <meshPhysicalMaterial
-                    {...organMat("digestive_tract", "#a42632", "vascular")}
-                  />
-                </mesh>
-              ))}
             </group>
           )}
 
@@ -1163,20 +1674,19 @@ export function AnimalInternalOrgans({
         {/* 7-Chambered Dorsal Hemocyanin Heart + 4 Pairs of Pleated Lamellar Book Lungs */}
         {organLayers.circulatory && (
           <group {...makeHandlers("dorsal_vessel")}>
-            <group ref={heartRef}>
+            <group ref={peristalticHeartRef}>
               {Array.from({ length: 7 }, (_, i) => (
-                <mesh
-                  key={i}
-                  position={[0, 0.2, 0.42 - i * 0.2]}
-                  scale={[0.075, 0.065, 0.12]}
-                >
-                  <sphereGeometry args={[1, 14, 12]} />
-                  <meshPhysicalMaterial
-                    {...organMat("dorsal_vessel", "#2a7da8", "vascular", {
-                      clearcoat: 0.88,
-                    })}
-                  />
-                </mesh>
+                <group key={i} position={[0, 0.2, 0.42 - i * 0.2]}>
+                  <mesh scale={[0.078, 0.068, 0.125]}>
+                    <sphereGeometry args={[1, 14, 12]} />
+                    <meshPhysicalMaterial
+                      {...organMat("dorsal_vessel", "#2a7da8", "vascular", {
+                        albedo: "hemocyanin",
+                        clearcoat: 0.92,
+                      })}
+                    />
+                  </mesh>
+                </group>
               ))}
             </group>
             {/* 4 Pairs of Stacked Page-Like Lamellar Book Lungs */}
@@ -1248,32 +1758,46 @@ export function AnimalInternalOrgans({
         {/* 3 Cyan-Blue Hemocyanin Hearts + Feathery Paired Ctenidia (Gills) */}
         {organLayers.circulatory && (
           <group {...makeHandlers("dorsal_vessel")}>
-            <group ref={heartRef}>
+            <group ref={peristalticHeartRef}>
               {/* Central Muscular Systemic Heart */}
-              <mesh position={[0, 0.98, -0.45]} scale={[0.16, 0.19, 0.15]}>
-                <sphereGeometry args={[1, 18, 16]} />
-                <meshPhysicalMaterial
-                  {...organMat("dorsal_vessel", "#1f7ea8", "vascular", {
-                    clearcoat: 0.9,
-                  })}
-                />
-              </mesh>
-              {/* Paired Lateral Branchial Hearts */}
-              {[-0.26, 0.26].map((x) => (
-                <mesh
-                  key={x}
-                  position={[x, 0.86, -0.42]}
-                  scale={[0.11, 0.12, 0.11]}
-                >
-                  <sphereGeometry args={[1, 16, 14]} />
+              <group position={[0, 0.98, -0.45]}>
+                <mesh scale={[0.165, 0.195, 0.155]}>
+                  <sphereGeometry args={[1, 20, 16]} />
                   <meshPhysicalMaterial
-                    {...organMat("dorsal_vessel", "#2d92bf", "vascular", {
-                      clearcoat: 0.88,
+                    {...organMat("dorsal_vessel", "#1f7ea8", "vascular", {
+                      albedo: "hemocyanin",
+                      clearcoat: 0.94,
                     })}
                   />
                 </mesh>
+              </group>
+              {/* Paired Lateral Branchial Hearts (beat with slight phase lead ahead of systemic heart!) */}
+              {[-0.26, 0.26].map((x) => (
+                <group key={x} position={[x, 0.86, -0.42]}>
+                  <mesh scale={[0.115, 0.125, 0.115]}>
+                    <sphereGeometry args={[1, 16, 14]} />
+                    <meshPhysicalMaterial
+                      {...organMat("dorsal_vessel", "#2d92bf", "vascular", {
+                        albedo: "hemocyanin",
+                        clearcoat: 0.92,
+                      })}
+                    />
+                  </mesh>
+                </group>
               ))}
             </group>
+            {/* Copper-Blue Branchial & Cephalic Vascular Trunks */}
+            {[curvedGeos.octoBranchL, curvedGeos.octoBranchR, curvedGeos.octoAorta].map(
+              (geo, idx) => (
+                <mesh key={`oa-${idx}`} geometry={geo}>
+                  <meshPhysicalMaterial
+                    {...organMat("dorsal_vessel", "#2296c9", "vascular", {
+                      opacityScale: 0.58,
+                    })}
+                  />
+                </mesh>
+              )
+            )}
             {/* Feathery Paired Ctenidia (Gills) */}
             {[-0.36, 0.36].map((x) => (
               <group
@@ -1594,26 +2118,39 @@ export function AnimalInternalOrgans({
   if (specimenId === "metaphire-posthuma") {
     return (
       <group name="earthworm_internal_organs">
-        {/* Pulsating Dorsal Blood Vessel + 5 Pairs of Arched Crimson Aortic Hearts */}
+        {/* Pulsating Dorsal Blood Vessel + 5 Pairs of Peristaltic Crimson Aortic Hearts + Ventral Return Vessel */}
         {organLayers.circulatory && (
           <group {...makeHandlers("dorsal_vessel")}>
             <mesh geometry={curvedGeos.wormDorsalVessel}>
               <meshPhysicalMaterial
-                {...organMat("dorsal_vessel", "#9a1d28", "vascular", {
-                  clearcoat: 0.9,
+                {...organMat("dorsal_vessel", "#b52030", "vascular", {
+                  albedo: "heart",
+                  clearcoat: 0.92,
+                  opacityScale: 0.68,
                 })}
               />
             </mesh>
-            <group ref={heartRef}>
+            <mesh geometry={curvedGeos.wormVentralVessel}>
+              <meshPhysicalMaterial
+                {...organMat("dorsal_vessel", "#6d243c", "vascular", {
+                  clearcoat: 0.88,
+                  opacityScale: 0.62,
+                })}
+              />
+            </mesh>
+            <group ref={peristalticHeartRef}>
               {[1.22, 1.08, 0.94, 0.8, 0.66].map((z, idx) => (
-                <mesh key={idx} position={[0.06, 0.12, z]}>
-                  <torusGeometry args={[0.115, 0.025, 10, 20]} />
-                  <meshPhysicalMaterial
-                    {...organMat("dorsal_vessel", "#b52432", "vascular", {
-                      clearcoat: 0.9,
-                    })}
-                  />
-                </mesh>
+                <group key={idx} position={[0.06, 0.12, z]}>
+                  <mesh>
+                    <torusGeometry args={[0.115, 0.025, 10, 20]} />
+                    <meshPhysicalMaterial
+                      {...organMat("dorsal_vessel", "#c22436", "vascular", {
+                        albedo: "heart",
+                        clearcoat: 0.92,
+                      })}
+                    />
+                  </mesh>
+                </group>
               ))}
             </group>
           </group>

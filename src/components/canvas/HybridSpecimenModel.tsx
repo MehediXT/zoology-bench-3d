@@ -410,15 +410,16 @@ export function HybridSpecimenModel({
           proceduralFallback
         )}
 
-        {/* Live Circulatory / Hemolymph / Water Vascular Flow in X-Ray mode */}
+        {/* Live Hemodynamic Circulatory / Hemolymph / Water Vascular Flow in X-Ray or Dissection mode */}
         <CirculatoryFlowParticles
           specimen={specimen}
           visible={
             !isEarlyLifeStage &&
             !customGlbUrl &&
-            xrayOpacity < 0.78 &&
+            (xrayOpacity < 0.85 || sliceAxis !== "off") &&
             organLayers.circulatory
           }
+          liveMotion={liveMotion}
           motionSpeed={motionSpeed}
           hibernationMode={hibernationMode}
         />
