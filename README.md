@@ -1,5 +1,7 @@
 # Zoology Bench — Interactive 3D Entomology & Zoology Atlas
 
+**Live Demo:** [https://zology.vercel.app](https://zology.vercel.app)
+
 A production-ready interactive 3D WebGL Zoology & Entomology studio built with **Next.js (App Router)**, **TypeScript**, **Three.js / React Three Fiber / Drei**, **Zustand**, and **Tailwind CSS**.
 
 ## Highlights
