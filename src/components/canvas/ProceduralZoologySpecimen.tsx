@@ -22,6 +22,7 @@ interface ProceduralZoologySpecimenProps {
   explodedView: boolean;
   xrayOpacity: number;
   liveMotion: boolean;
+  motionSpeed?: number;
   uvMode: boolean;
   onSelectMesh: (meshId: string) => void;
   onHoverMesh: (meshId: string | null) => void;
@@ -36,6 +37,7 @@ export function ProceduralZoologySpecimen({
   explodedView,
   xrayOpacity,
   liveMotion,
+  motionSpeed = 1,
   uvMode,
   onSelectMesh,
   onHoverMesh,
@@ -562,10 +564,10 @@ export function ProceduralZoologySpecimen({
     mesh.instanceMatrix.needsUpdate = true;
   }, [specimenId]);
 
-  // Organic live motion per phylum
+  // Organic live motion per phylum (respects slow-motion / speed scrubber!)
   useFrame((state) => {
     if (!liveMotion) return;
-    const t = state.clock.elapsedTime;
+    const t = state.clock.elapsedTime * motionSpeed;
 
     if (specimenId === "aurelia-aurita" && animGroupRef.current) {
       // Rhythmic jellyfish bell pulse + vertical drift

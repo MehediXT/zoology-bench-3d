@@ -10,8 +10,9 @@ export type CameraPreset =
   | "ventral";
 
 export type InspectorTab = "overview" | "anatomy" | "quiz";
-export type WorkspaceMode = "lab" | "levels" | "phylogeny";
+export type WorkspaceMode = "lab" | "compare" | "levels" | "phylogeny";
 export type LightingPreset = "museum" | "cryo" | "uv";
+export type SliceAxis = "off" | "x" | "y" | "z";
 
 export interface QuizAnswerFeedback {
   clickedPartId: string;
@@ -30,9 +31,56 @@ export interface QuizState {
   lastAnswer: QuizAnswerFeedback | null;
 }
 
+export interface OrganLayers {
+  circulatory: boolean;
+  digestive: boolean;
+  nervous: boolean;
+}
+
+interface PersistedMastery {
+  studiedPartIds: string[];
+  quizBestScores: Record<string, number>;
+  mysteriesSolved: number;
+}
+
+const STORAGE_KEY = "zoology_bench_mastery_v1";
+
+function loadMastery(): PersistedMastery {
+  if (typeof window === "undefined") {
+    return { studiedPartIds: [], quizBestScores: {}, mysteriesSolved: 0 };
+  }
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return { studiedPartIds: [], quizBestScores: {}, mysteriesSolved: 0 };
+    }
+    const parsed = JSON.parse(raw) as Partial<PersistedMastery>;
+    return {
+      studiedPartIds: Array.isArray(parsed.studiedPartIds)
+        ? parsed.studiedPartIds
+        : [],
+      quizBestScores: parsed.quizBestScores ?? {},
+      mysteriesSolved:
+        typeof parsed.mysteriesSolved === "number" ? parsed.mysteriesSolved : 0,
+    };
+  } catch {
+    return { studiedPartIds: [], quizBestScores: {}, mysteriesSolved: 0 };
+  }
+}
+
+function saveMastery(data: PersistedMastery) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 interface EntomologyStore {
   workspaceMode: WorkspaceMode;
   selectedInsectId: string;
+  compareRightId: string;
   selectedPartId: string | null;
   hoveredPartId: string | null;
   cameraPreset: CameraPreset | null;
@@ -43,11 +91,30 @@ interface EntomologyStore {
   xrayOpacity: number;
   autoRotate: boolean;
   liveMotion: boolean;
+  motionSpeed: number;
+  hibernationMode: boolean;
   lightingPreset: LightingPreset;
+  sliceAxis: SliceAxis;
+  sliceOffset: number;
+  organLayers: OrganLayers;
+  lifeStageIndex: number; // -1 = Adult default
+  customGlbUrl: string | null;
+  customGlbName: string | null;
+  microscopeOpen: boolean;
   activeInspectorTab: InspectorTab;
   quizState: QuizState;
 
+  // Student mastery analytics
+  studiedPartIds: string[];
+  quizBestScores: Record<string, number>;
+  mysteriesSolved: number;
+
+  hydrateMastery: () => void;
+  recordMysterySolved: () => void;
+
   setWorkspaceMode: (mode: WorkspaceMode) => void;
+  setComparePair: (leftId: string, rightId: string) => void;
+  setCompareRightId: (rightId: string) => void;
   openSpecimenInLab: (specimenId: string) => void;
   selectInsect: (insectId: string) => void;
   selectPart: (partId: string | null) => void;
@@ -63,7 +130,15 @@ interface EntomologyStore {
   setXrayOpacity: (opacity: number) => void;
   toggleAutoRotate: () => void;
   toggleLiveMotion: () => void;
+  setMotionSpeed: (speed: number) => void;
+  toggleHibernationMode: () => void;
   setLightingPreset: (preset: LightingPreset) => void;
+  setSliceAxis: (axis: SliceAxis) => void;
+  setSliceOffset: (offset: number) => void;
+  toggleOrganLayer: (layer: keyof OrganLayers) => void;
+  setLifeStageIndex: (idx: number) => void;
+  setCustomGlb: (url: string | null, name: string | null) => void;
+  setMicroscopeOpen: (open: boolean) => void;
   setActiveInspectorTab: (tab: InspectorTab) => void;
 
   startQuiz: (includeInternal?: boolean) => void;
@@ -96,6 +171,7 @@ function shuffle<T>(items: T[]): T[] {
 export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
   workspaceMode: "lab",
   selectedInsectId: ALL_SPECIMENS[0].id,
+  compareRightId: "pandinus-imperator",
   selectedPartId: null,
   hoveredPartId: null,
   cameraPreset: "whole",
@@ -106,11 +182,49 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
   xrayOpacity: 1,
   autoRotate: false,
   liveMotion: true,
+  motionSpeed: 1.0,
+  hibernationMode: false,
   lightingPreset: "museum",
+  sliceAxis: "off",
+  sliceOffset: 0.15,
+  organLayers: { circulatory: true, digestive: true, nervous: true },
+  lifeStageIndex: -1,
+  customGlbUrl: null,
+  customGlbName: null,
+  microscopeOpen: false,
   activeInspectorTab: "anatomy",
   quizState: INITIAL_QUIZ_STATE,
 
+  studiedPartIds: [],
+  quizBestScores: {},
+  mysteriesSolved: 0,
+
+  hydrateMastery: () => {
+    const data = loadMastery();
+    set(data);
+  },
+
+  recordMysterySolved: () =>
+    set((state) => {
+      const next = state.mysteriesSolved + 1;
+      saveMastery({
+        studiedPartIds: state.studiedPartIds,
+        quizBestScores: state.quizBestScores,
+        mysteriesSolved: next,
+      });
+      return { mysteriesSolved: next };
+    }),
+
   setWorkspaceMode: (mode) => set({ workspaceMode: mode }),
+
+  setComparePair: (leftId, rightId) =>
+    set({
+      workspaceMode: "compare",
+      selectedInsectId: leftId,
+      compareRightId: rightId,
+    }),
+
+  setCompareRightId: (rightId) => set({ compareRightId: rightId }),
 
   openSpecimenInLab: (specimenId) =>
     set((state) => {
@@ -124,6 +238,10 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
         cameraPreset: "whole",
         cameraNonce: state.cameraNonce + 1,
         explodedView: false,
+        sliceAxis: "off",
+        lifeStageIndex: -1,
+        customGlbUrl: null,
+        customGlbName: null,
         xrayOpacity: isCell ? 0.32 : 1,
         quizState: {
           ...INITIAL_QUIZ_STATE,
@@ -143,6 +261,10 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
         cameraPreset: "whole",
         cameraNonce: state.cameraNonce + 1,
         explodedView: false,
+        sliceAxis: "off",
+        lifeStageIndex: -1,
+        customGlbUrl: null,
+        customGlbName: null,
         xrayOpacity: isCell ? 0.32 : 1,
         quizState: {
           ...INITIAL_QUIZ_STATE,
@@ -163,11 +285,25 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
           ? 0.25
           : state.xrayOpacity;
 
+      const studiedPartIds = state.studiedPartIds.includes(partId)
+        ? state.studiedPartIds
+        : [...state.studiedPartIds, partId];
+
+      if (studiedPartIds !== state.studiedPartIds) {
+        saveMastery({
+          studiedPartIds,
+          quizBestScores: state.quizBestScores,
+          mysteriesSolved: state.mysteriesSolved,
+        });
+      }
+
       return {
         selectedPartId: partId,
+        studiedPartIds,
         cameraPreset: null,
         cameraNonce: state.cameraNonce + 1,
         xrayOpacity: nextXray,
+        lifeStageIndex: -1,
         activeInspectorTab: state.quizState.active ? "quiz" : "anatomy",
       };
     }),
@@ -228,7 +364,37 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
     set({ xrayOpacity: Math.max(0.08, Math.min(1, opacity)) }),
   toggleAutoRotate: () => set((state) => ({ autoRotate: !state.autoRotate })),
   toggleLiveMotion: () => set((state) => ({ liveMotion: !state.liveMotion })),
+  setMotionSpeed: (speed) =>
+    set({ motionSpeed: Math.max(0.1, Math.min(2.0, speed)) }),
+  toggleHibernationMode: () =>
+    set((state) => ({ hibernationMode: !state.hibernationMode })),
   setLightingPreset: (preset) => set({ lightingPreset: preset }),
+  setSliceAxis: (axis) =>
+    set({ sliceAxis: axis, sliceOffset: axis === "off" ? 0.15 : 0.1 }),
+  setSliceOffset: (offset) =>
+    set({ sliceOffset: Math.max(-2.4, Math.min(2.4, offset)) }),
+  toggleOrganLayer: (layer) =>
+    set((state) => ({
+      organLayers: {
+        ...state.organLayers,
+        [layer]: !state.organLayers[layer],
+      },
+    })),
+  setLifeStageIndex: (idx) => set({ lifeStageIndex: idx }),
+  setCustomGlb: (url, name) =>
+    set((state) => {
+      if (state.customGlbUrl && state.customGlbUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(state.customGlbUrl);
+      }
+      return {
+        customGlbUrl: url,
+        customGlbName: name,
+        selectedPartId: null,
+        cameraPreset: "whole",
+        cameraNonce: state.cameraNonce + 1,
+      };
+    }),
+  setMicroscopeOpen: (open) => set({ microscopeOpen: open }),
 
   setActiveInspectorTab: (tab) =>
     set((state) => {
@@ -254,8 +420,9 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
     set((state) => {
       const specimen = getSpecimenById(state.selectedInsectId);
       const isCell = specimen.category === "Cellular";
-      const includeInternal =
-        isCell ? true : (includeInternalArg ?? state.quizState.includeInternal);
+      const includeInternal = isCell
+        ? true
+        : (includeInternalArg ?? state.quizState.includeInternal);
       const pool = specimen.parts.filter((p) =>
         includeInternal ? true : p.region !== "Internal"
       );
@@ -265,14 +432,15 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
         .map((p) => p.id);
 
       const firstPart = specimen.parts.find((p) => p.id === selected[0]);
-      const nextXray =
-        isCell || firstPart?.region === "Internal" ? 0.24 : 1;
+      const nextXray = isCell || firstPart?.region === "Internal" ? 0.24 : 1;
 
       return {
         workspaceMode: "lab",
         activeInspectorTab: "quiz",
         showLabels: false,
         selectedPartId: null,
+        lifeStageIndex: -1,
+        sliceAxis: "off",
         cameraPreset: "whole",
         cameraNonce: state.cameraNonce + 1,
         xrayOpacity: nextXray,
@@ -343,10 +511,26 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
       const isCell = specimen.category === "Cellular";
 
       if (nextIndex >= quizState.questionPartIds.length) {
+        const pct = Math.round(
+          (quizState.score / Math.max(1, quizState.questionPartIds.length)) *
+            100
+        );
+        const prevBest = state.quizBestScores[specimen.id] ?? 0;
+        const quizBestScores =
+          pct > prevBest
+            ? { ...state.quizBestScores, [specimen.id]: pct }
+            : state.quizBestScores;
+        saveMastery({
+          studiedPartIds: state.studiedPartIds,
+          quizBestScores,
+          mysteriesSolved: state.mysteriesSolved,
+        });
+
         return {
           selectedPartId: null,
           cameraPreset: "whole",
           cameraNonce: state.cameraNonce + 1,
+          quizBestScores,
           quizState: {
             ...quizState,
             completed: true,
@@ -358,8 +542,7 @@ export const useEntomologyStore = create<EntomologyStore>((set, get) => ({
       const nextPart = specimen.parts.find(
         (p) => p.id === quizState.questionPartIds[nextIndex]
       );
-      const nextXray =
-        isCell || nextPart?.region === "Internal" ? 0.24 : 1;
+      const nextXray = isCell || nextPart?.region === "Internal" ? 0.24 : 1;
 
       return {
         selectedPartId: null,

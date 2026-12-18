@@ -15,6 +15,8 @@ import {
 } from "./insectTextures";
 import { InternalAnatomy } from "./InternalAnatomy";
 
+import { OrganLayers } from "@/store/useEntomologyStore";
+
 interface ProceduralInsectProps {
   insectId: string;
   selectedMeshId: string | null;
@@ -22,6 +24,8 @@ interface ProceduralInsectProps {
   explodedView: boolean;
   xrayOpacity: number;
   liveMotion: boolean;
+  motionSpeed?: number;
+  organLayers?: OrganLayers;
   uvMode?: boolean;
   onSelectMesh: (meshId: string) => void;
   onHoverMesh: (meshId: string | null) => void;
@@ -292,6 +296,8 @@ export function ProceduralInsect({
   explodedView,
   xrayOpacity,
   liveMotion,
+  motionSpeed = 1,
+  organLayers,
   uvMode = false,
   onSelectMesh,
   onHoverMesh,
@@ -798,7 +804,7 @@ export function ProceduralInsect({
 
   useFrame((state, delta) => {
     const step = Math.min(1, delta * 6.5);
-    const t = state.clock.elapsedTime;
+    const t = state.clock.elapsedTime * motionSpeed;
     const targetHeadZ = explodedView ? 0.56 : 0;
     const targetWingsY = explodedView ? 0.5 : 0;
     const targetLegsY = explodedView ? -0.4 : 0;
@@ -1705,6 +1711,7 @@ export function ProceduralInsect({
         selectedMeshId={selectedMeshId}
         hoveredMeshId={hoveredMeshId}
         xrayOpacity={xrayOpacity}
+        organLayers={organLayers}
         onSelectMesh={onSelectMesh}
         onHoverMesh={onHoverMesh}
       />

@@ -45,10 +45,14 @@ export function ViewportHud() {
   const autoRotate = useEntomologyStore((s) => s.autoRotate);
   const liveMotion = useEntomologyStore((s) => s.liveMotion);
   const lightingPreset = useEntomologyStore((s) => s.lightingPreset);
+  const lifeStageIndex = useEntomologyStore((s) => s.lifeStageIndex);
+  const customGlbName = useEntomologyStore((s) => s.customGlbName);
   const quizState = useEntomologyStore((s) => s.quizState);
 
   const setCameraPreset = useEntomologyStore((s) => s.setCameraPreset);
   const selectPart = useEntomologyStore((s) => s.selectPart);
+  const setLifeStageIndex = useEntomologyStore((s) => s.setLifeStageIndex);
+  const setCustomGlb = useEntomologyStore((s) => s.setCustomGlb);
   const zoomIn = useEntomologyStore((s) => s.zoomIn);
   const zoomOut = useEntomologyStore((s) => s.zoomOut);
   const toggleLabels = useEntomologyStore((s) => s.toggleLabels);
@@ -133,6 +137,31 @@ export function ViewportHud() {
           </div>
         )}
       </div>
+
+      {/* Active Custom .glb or Early Life Stage Banner */}
+      {(customGlbName ||
+        (lifeStageIndex >= 0 &&
+          lifeStageIndex < specimen.lifeCycle.length - 1)) &&
+        !quizState.active && (
+          <div className="absolute top-4 right-4 z-10 flex items-center gap-2 rounded-full border border-[#dfd8c9] bg-[#faf8f3]/95 px-3 py-1.5 text-[11px] font-semibold text-[#23211b] shadow-sm backdrop-blur-sm">
+            <span className="h-2 w-2 rounded-full bg-[#cc6822]" />
+            <span>
+              {customGlbName
+                ? `Custom .glb: ${customGlbName}`
+                : `Stage ${lifeStageIndex + 1}: ${specimen.lifeCycle[lifeStageIndex]?.stage}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (customGlbName) setCustomGlb(null, null);
+                else setLifeStageIndex(-1);
+              }}
+              className="ml-1 rounded-full bg-[#4a5a2b] px-2 py-0.5 text-[10px] font-bold text-white hover:bg-[#36441e] cursor-pointer"
+            >
+              {customGlbName ? "Reset" : "Adult"}
+            </button>
+          </div>
+        )}
 
       {/* UV Scorpion Natural Fluorescence Discovery Chip */}
       {specimen.id === "pandinus-imperator" &&

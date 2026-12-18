@@ -1,23 +1,46 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
+  Activity,
   ArrowRight,
   Award,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Eye,
+  FileText,
+  Gauge,
   GraduationCap,
   HeartPulse,
   Info,
   Layers,
+  Microscope,
   Play,
   RotateCcw,
   ScanEye,
+  Scissors,
+  Snowflake,
   Sparkles,
+  Volume2,
+  VolumeX,
   Wind,
   XCircle,
 } from "lucide-react";
 import { ALL_SPECIMENS, BodyRegion, getSpecimenById } from "@/data/insects";
-import { InspectorTab, useEntomologyStore } from "@/store/useEntomologyStore";
+import {
+  InspectorTab,
+  OrganLayers,
+  SliceAxis,
+  useEntomologyStore,
+} from "@/store/useEntomologyStore";
+import {
+  getBioacousticInfo,
+  playBioacoustic,
+  stopBioacoustic,
+} from "@/lib/bioacoustics";
+import { exportPrintableLabSheet } from "@/lib/labReportExport";
+import { DichotomousKeyLab } from "./DichotomousKeyLab";
 
 const REGION_CHIP: Record<BodyRegion, string> = {
   Head: "bg-[#f8ebd7] text-[#8a4d16]",
@@ -27,19 +50,42 @@ const REGION_CHIP: Record<BodyRegion, string> = {
 };
 
 export function AnatomyInspector() {
+  const [labToolsOpen, setLabToolsOpen] = useState(false);
+  const [quizSubMode, setQuizSubMode] = useState<"exam" | "key">("exam");
+  const [playingSpecimenId, setPlayingSpecimenId] = useState<string | null>(
+    null
+  );
+
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
   const selectedPartId = useEntomologyStore((s) => s.selectedPartId);
   const hoveredPartId = useEntomologyStore((s) => s.hoveredPartId);
   const explodedView = useEntomologyStore((s) => s.explodedView);
   const xrayOpacity = useEntomologyStore((s) => s.xrayOpacity);
+  const sliceAxis = useEntomologyStore((s) => s.sliceAxis);
+  const sliceOffset = useEntomologyStore((s) => s.sliceOffset);
+  const motionSpeed = useEntomologyStore((s) => s.motionSpeed);
+  const hibernationMode = useEntomologyStore((s) => s.hibernationMode);
+  const organLayers = useEntomologyStore((s) => s.organLayers);
+  const lifeStageIndex = useEntomologyStore((s) => s.lifeStageIndex);
   const activeTab = useEntomologyStore((s) => s.activeInspectorTab);
   const quizState = useEntomologyStore((s) => s.quizState);
+  const studiedPartIds = useEntomologyStore((s) => s.studiedPartIds);
+  const quizBestScores = useEntomologyStore((s) => s.quizBestScores);
 
   const selectPart = useEntomologyStore((s) => s.selectPart);
   const setHoveredPartId = useEntomologyStore((s) => s.setHoveredPartId);
   const setCameraPreset = useEntomologyStore((s) => s.setCameraPreset);
   const toggleExplodedView = useEntomologyStore((s) => s.toggleExplodedView);
   const setXrayOpacity = useEntomologyStore((s) => s.setXrayOpacity);
+  const setSliceAxis = useEntomologyStore((s) => s.setSliceAxis);
+  const setSliceOffset = useEntomologyStore((s) => s.setSliceOffset);
+  const setMotionSpeed = useEntomologyStore((s) => s.setMotionSpeed);
+  const toggleHibernationMode = useEntomologyStore(
+    (s) => s.toggleHibernationMode
+  );
+  const toggleOrganLayer = useEntomologyStore((s) => s.toggleOrganLayer);
+  const setLifeStageIndex = useEntomologyStore((s) => s.setLifeStageIndex);
+  const setMicroscopeOpen = useEntomologyStore((s) => s.setMicroscopeOpen);
   const setActiveTab = useEntomologyStore((s) => s.setActiveInspectorTab);
   const startQuiz = useEntomologyStore((s) => s.startQuiz);
   const endQuiz = useEntomologyStore((s) => s.endQuiz);
@@ -56,6 +102,30 @@ export function AnatomyInspector() {
   );
 
   const isXrayActive = xrayOpacity < 0.65;
+  const soundInfo = getBioacousticInfo(specimen.id, hibernationMode);
+  const bestScore = quizBestScores[specimen.id];
+  const audioPlaying = playingSpecimenId === specimen.id;
+
+  // Stop bioacoustic playback when changing species or unmounting
+  useEffect(() => {
+    stopBioacoustic();
+    return () => {
+      stopBioacoustic();
+    };
+  }, [specimen.id]);
+
+  const handleToggleAudio = () => {
+    if (audioPlaying) {
+      stopBioacoustic();
+      setPlayingSpecimenId(null);
+    } else {
+      playBioacoustic(specimen.id, {
+        hibernationMode,
+        onEnded: () => setPlayingSpecimenId(null),
+      });
+      setPlayingSpecimenId(specimen.id);
+    }
+  };
 
   const handleNextAnatomyStep = () => {
     if (specimen.parts.length === 0) return;
@@ -84,6 +154,19 @@ export function AnatomyInspector() {
     { id: "quiz", label: "Quiz" },
   ];
 
+  const sliceAxes: { id: SliceAxis; label: string }[] = [
+    { id: "off", label: "Off" },
+    { id: "x", label: "Sagittal X" },
+    { id: "y", label: "Coronal Y" },
+    { id: "z", label: "Transverse Z" },
+  ];
+
+  const organItems: { key: keyof OrganLayers; label: string; dot: string }[] = [
+    { key: "circulatory", label: "Circulatory", dot: "bg-amber-500" },
+    { key: "digestive", label: "Digestive", dot: "bg-emerald-600" },
+    { key: "nervous", label: "Nervous", dot: "bg-sky-500" },
+  ];
+
   return (
     <div className="flex h-full flex-col rounded-3xl border border-[#e5dfd2] bg-[#faf8f3] text-[#23211b] shadow-xs overflow-hidden">
       {/* Top Editorial Header (Matching Potting Bench Right Card) */}
@@ -109,7 +192,7 @@ export function AnatomyInspector() {
           {specimen.ecologicalRole}
         </p>
 
-        {/* 3 Clean White Action Pills Row (Exact Potting Bench Pattern) */}
+        {/* Row 1: 3 Primary View Pills */}
         <div className="mt-3 grid grid-cols-3 gap-1.5">
           <button
             type="button"
@@ -144,6 +227,192 @@ export function AnatomyInspector() {
             <span>X-Ray</span>
           </button>
         </div>
+
+        {/* Row 2: Advanced Lab Instruments (Microscope, Bioacoustics, PDF Sheet, Dissection Drawer) */}
+        <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMicroscopeOpen(true)}
+            title="Open Compound Light Microscope"
+            className="flex items-center justify-center gap-1 rounded-xl border border-[#e3ddd0] bg-white px-1.5 py-1.5 text-[10px] font-semibold text-[#3f3c33] transition hover:border-[#4a5a2b] hover:text-[#4a5a2b] cursor-pointer"
+          >
+            <Microscope className="h-3 w-3 text-[#4a5a2b]" />
+            <span>Scope</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleAudio}
+            title={`${soundInfo.label} (${soundInfo.frequencyInfo})`}
+            className={`flex items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 text-[10px] font-semibold transition cursor-pointer ${
+              audioPlaying
+                ? "border-[#cc6822] bg-[#cc6822] text-white"
+                : "border-[#e3ddd0] bg-white text-[#3f3c33] hover:border-[#cc6822] hover:text-[#cc6822]"
+            }`}
+          >
+            {audioPlaying ? (
+              <VolumeX className="h-3 w-3" />
+            ) : (
+              <Volume2 className="h-3 w-3 text-[#cc6822]" />
+            )}
+            <span>{audioPlaying ? "Stop" : "Audio"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportPrintableLabSheet(specimen)}
+            title="Export Printable Illustrated Lab Worksheet (PDF)"
+            className="flex items-center justify-center gap-1 rounded-xl border border-[#e3ddd0] bg-white px-1.5 py-1.5 text-[10px] font-semibold text-[#3f3c33] transition hover:border-[#4a5a2b] hover:text-[#4a5a2b] cursor-pointer"
+          >
+            <FileText className="h-3 w-3 text-[#4a5a2b]" />
+            <span>PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setLabToolsOpen((v) => !v)}
+            title="3D Dissection Slicer, Organ Systems & Physiology Speed"
+            className={`flex items-center justify-center gap-0.5 rounded-xl border px-1.5 py-1.5 text-[10px] font-semibold transition cursor-pointer ${
+              labToolsOpen || sliceAxis !== "off"
+                ? "border-[#4a5a2b] bg-[#e8efd9] text-[#36441e]"
+                : "border-[#e3ddd0] bg-white text-[#3f3c33] hover:border-[#4a5a2b]"
+            }`}
+          >
+            <Scissors className="h-3 w-3" />
+            <span>Lab</span>
+            {labToolsOpen ? (
+              <ChevronUp className="h-2.5 w-2.5" />
+            ) : (
+              <ChevronDown className="h-2.5 w-2.5" />
+            )}
+          </button>
+        </div>
+
+        {/* Collapsible Dissection Slicer, Organ Layers & Physiology Controls */}
+        {labToolsOpen && (
+          <div className="mt-2.5 space-y-2.5 rounded-2xl border border-[#e3dccd] bg-[#f4efe4] p-3 text-[11px]">
+            {/* Virtual Dissection Slicer */}
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <span className="flex items-center gap-1 font-bold text-[#36441e]">
+                  <Scissors className="h-3 w-3 text-[#cc6822]" />
+                  3D Dissection Plane
+                </span>
+                {sliceAxis !== "off" && (
+                  <span className="font-mono text-[10px] text-[#6e695c]">
+                    {sliceOffset.toFixed(2)}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {sliceAxes.map((ax) => (
+                  <button
+                    key={ax.id}
+                    type="button"
+                    onClick={() => setSliceAxis(ax.id)}
+                    className={`rounded-lg py-1 text-[10px] font-semibold transition cursor-pointer ${
+                      sliceAxis === ax.id
+                        ? "bg-[#4a5a2b] text-white"
+                        : "bg-white text-[#5e594d] hover:text-[#23211b]"
+                    }`}
+                  >
+                    {ax.label.split(" ")[0]}
+                  </button>
+                ))}
+              </div>
+              {sliceAxis !== "off" && (
+                <input
+                  type="range"
+                  min={-1.8}
+                  max={1.8}
+                  step={0.04}
+                  value={sliceOffset}
+                  onChange={(e) => setSliceOffset(parseFloat(e.target.value))}
+                  aria-label="Dissection slice depth"
+                  className="mt-1.5 h-1.5 w-full cursor-pointer accent-[#cc6822]"
+                />
+              )}
+            </div>
+
+            {/* Organ System Layers */}
+            <div>
+              <span className="mb-1 flex items-center gap-1 font-bold text-[#36441e]">
+                <Activity className="h-3 w-3 text-[#4a5a2b]" />
+                Internal Organ Layers (X-Ray)
+              </span>
+              <div className="grid grid-cols-3 gap-1">
+                {organItems.map((item) => {
+                  const enabled = organLayers[item.key];
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => {
+                        if (!isXrayActive) setXrayOpacity(0.28);
+                        toggleOrganLayer(item.key);
+                      }}
+                      className={`flex items-center justify-center gap-1 rounded-lg border py-1 text-[10px] font-semibold transition cursor-pointer ${
+                        enabled
+                          ? "border-[#4a5a2b]/40 bg-white text-[#23211b]"
+                          : "border-transparent bg-[#e7e1d4] text-[#8a8475] line-through"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${item.dot}`}
+                      />
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Biomechanics Speed + Bear Hibernation Physiology */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1 font-bold text-[#36441e]">
+                  <Gauge className="h-3 w-3 text-[#4a5a2b]" />
+                  Motion Speed
+                </span>
+                <span className="font-mono text-[10px] font-semibold text-[#4a5a2b]">
+                  {motionSpeed.toFixed(1)}x
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0.1}
+                max={2.0}
+                step={0.1}
+                value={motionSpeed}
+                onChange={(e) => setMotionSpeed(parseFloat(e.target.value))}
+                aria-label="Animation motion speed"
+                className="h-1.5 w-full cursor-pointer accent-[#4a5a2b]"
+              />
+
+              {specimen.id === "ursus-arctos" && (
+                <button
+                  type="button"
+                  onClick={toggleHibernationMode}
+                  className={`mt-1 flex w-full items-center justify-between rounded-xl border px-2.5 py-1.5 text-[10px] font-bold transition cursor-pointer ${
+                    hibernationMode
+                      ? "border-sky-700/40 bg-sky-50 text-sky-900"
+                      : "border-[#dfd8c8] bg-white text-[#3f3c33]"
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Snowflake className="h-3.5 w-3.5 text-sky-600" />
+                    Winter Hibernation Torpor
+                  </span>
+                  <span className="font-mono">
+                    {hibernationMode ? "8 bpm (Active)" : "45 bpm (Summer)"}
+                  </span>
+                </button>
+              )}
+
+              <p className="text-[10px] text-[#6e695c]">
+                <strong>Audio cue:</strong> {soundInfo.label} (
+                {soundInfo.frequencyInfo})
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* 3-Tab Segmented Control (Matching Steps | Tools | Summary) */}
         <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-[#ece7db] p-1">
@@ -186,6 +455,7 @@ export function AnatomyInspector() {
             {specimen.parts.map((part, idx) => {
               const isSelected = part.id === selectedPartId;
               const isHovered = part.id === hoveredPartId;
+              const isStudied = studiedPartIds.includes(part.id);
               return (
                 <div
                   key={part.id}
@@ -211,7 +481,9 @@ export function AnatomyInspector() {
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-bold transition ${
                           isSelected
                             ? "bg-[#4a5a2b] text-white"
-                            : "bg-[#e7e2d5] text-[#5e594d]"
+                            : isStudied
+                              ? "bg-[#dfe9cf] text-[#36441e]"
+                              : "bg-[#e7e2d5] text-[#5e594d]"
                         }`}
                       >
                         {idx + 1}
@@ -243,7 +515,6 @@ export function AnatomyInspector() {
                     </span>
                   </button>
 
-                  {/* Expanded Inline Card (Exact Potting Bench Active Step Pattern!) */}
                   {isSelected && (
                     <div className="mt-2.5 space-y-2.5 border-t border-[#f0ece1] pt-2.5 pl-8">
                       <p className="font-serif text-xs italic text-[#4a5a2b]">
@@ -362,40 +633,103 @@ export function AnatomyInspector() {
               ))}
             </div>
 
-            {/* Life Cycle */}
+            {/* Interactive 3D Metamorphosis / Life Cycle Scrubber */}
             <div className="space-y-2">
-              <h3 className="px-1 text-[10px] font-bold tracking-widest text-[#8c8678] uppercase">
-                Life Cycle ({specimen.metamorphosis})
-              </h3>
-              {specimen.lifeCycle.map((stage, idx) => (
-                <div
-                  key={stage.stage}
-                  className="rounded-2xl border border-[#e6e0d3] bg-white p-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#23211b]">
-                      {idx + 1}. {stage.stage}
-                    </span>
-                    <span className="rounded-full bg-[#f5ebd9] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#8c4b14]">
-                      {stage.duration}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6b6659]">
-                    {stage.description}
-                  </p>
-                </div>
-              ))}
+              <div className="flex items-center justify-between px-1">
+                <h3 className="text-[10px] font-bold tracking-widest text-[#8c8678] uppercase">
+                  3D Life Cycle ({specimen.metamorphosis})
+                </h3>
+                {lifeStageIndex >= 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setLifeStageIndex(-1)}
+                    className="text-[10px] font-bold text-[#cc6822] underline cursor-pointer"
+                  >
+                    Return to Adult
+                  </button>
+                )}
+              </div>
+              {specimen.lifeCycle.map((stage, idx) => {
+                const isLast = idx === specimen.lifeCycle.length - 1;
+                const isActiveStage =
+                  (lifeStageIndex < 0 && isLast) || lifeStageIndex === idx;
+                return (
+                  <button
+                    key={stage.stage}
+                    type="button"
+                    onClick={() => setLifeStageIndex(isLast ? -1 : idx)}
+                    className={`w-full rounded-2xl border p-3 text-left transition cursor-pointer ${
+                      isActiveStage
+                        ? "border-[#4a5a2b] bg-[#f2f6ea] shadow-2xs"
+                        : "border-[#e6e0d3] bg-white hover:border-[#4a5a2b]/50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#23211b]">
+                        {idx + 1}. {stage.stage}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                          isActiveStage
+                            ? "bg-[#4a5a2b] text-white"
+                            : "bg-[#f5ebd9] text-[#8c4b14]"
+                        }`}
+                      >
+                        {isActiveStage ? "On 3D Bench" : stage.duration}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#6b6659]">
+                      {stage.description}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* ================= QUIZ MODE TAB ================= */}
+        {/* ================= QUIZ & DICHOTOMOUS KEY TAB ================= */}
         {activeTab === "quiz" && (
           <div className="space-y-3 pt-1">
-            {!quizState.active ? (
+            {/* Sub-Mode Toggle: 3D Part Exam vs Dichotomous Taxonomic Key */}
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#ece7db] p-1">
+              <button
+                type="button"
+                onClick={() => setQuizSubMode("exam")}
+                className={`rounded-lg py-1 text-[11px] font-bold transition cursor-pointer ${
+                  quizSubMode === "exam"
+                    ? "bg-white text-[#23211b] shadow-2xs"
+                    : "text-[#6e695c] hover:text-[#23211b]"
+                }`}
+              >
+                3D Part Exam
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuizSubMode("key")}
+                className={`rounded-lg py-1 text-[11px] font-bold transition cursor-pointer ${
+                  quizSubMode === "key"
+                    ? "bg-white text-[#23211b] shadow-2xs"
+                    : "text-[#6e695c] hover:text-[#23211b]"
+                }`}
+              >
+                Taxonomic Key
+              </button>
+            </div>
+
+            {quizSubMode === "key" ? (
+              <DichotomousKeyLab />
+            ) : !quizState.active ? (
               <div className="rounded-2xl border border-[#e6e0d3] bg-white p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8efd9] text-[#4a5a2b]">
-                  <GraduationCap className="h-5 w-5" />
+                <div className="flex items-center justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8efd9] text-[#4a5a2b]">
+                    <GraduationCap className="h-5 w-5" />
+                  </div>
+                  {bestScore !== undefined && (
+                    <span className="rounded-full bg-[#e8efd9] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#36441e]">
+                      Best: {bestScore}%
+                    </span>
+                  )}
                 </div>
                 <h3 className="mt-3 text-base font-bold text-[#23211b]">
                   3D Practical Lab Exam
@@ -554,7 +888,7 @@ export function AnatomyInspector() {
 
       {/* Bottom Signature Terracotta Clay Primary Action Button + Companion Reset Square */}
       <div className="flex items-center gap-2 border-t border-[#ece7db] bg-[#faf8f3] p-4">
-        {activeTab === "quiz" ? (
+        {activeTab === "quiz" && quizSubMode === "exam" ? (
           !quizState.active || quizState.completed ? (
             <button
               type="button"

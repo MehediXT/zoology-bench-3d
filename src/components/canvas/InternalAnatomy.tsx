@@ -4,11 +4,14 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 
+import { OrganLayers } from "@/store/useEntomologyStore";
+
 interface InternalAnatomyProps {
   insectId: string;
   selectedMeshId: string | null;
   hoveredMeshId: string | null;
   xrayOpacity: number;
+  organLayers?: OrganLayers;
   onSelectMesh: (meshId: string) => void;
   onHoverMesh: (meshId: string | null) => void;
 }
@@ -18,6 +21,7 @@ export function InternalAnatomy({
   selectedMeshId,
   hoveredMeshId,
   xrayOpacity,
+  organLayers = { circulatory: true, digestive: true, nervous: true },
   onSelectMesh,
   onHoverMesh,
 }: InternalAnatomyProps) {
@@ -121,7 +125,8 @@ export function InternalAnatomy({
   return (
     <group name="internal_anatomy">
       {/* 1. Dorsal Vessel (Heart & Aorta) */}
-      <group ref={heartRef} {...makeHandlers("dorsal_vessel")}>
+      {organLayers.circulatory && (
+        <group ref={heartRef} {...makeHandlers("dorsal_vessel")}>
         <mesh
           position={[0, 0.19 * dims.yScale, centerZ]}
           rotation={[Math.PI / 2, 0, 0]}
@@ -151,10 +156,12 @@ export function InternalAnatomy({
             />
           </mesh>
         ))}
-      </group>
+        </group>
+      )}
 
       {/* 2. Digestive Tract (Foregut/Crop, Midgut, Hindgut) */}
-      <group {...makeHandlers("digestive_tract")}>
+      {organLayers.digestive && (
+        <group {...makeHandlers("digestive_tract")}>
         {/* Main alimentary canal */}
         <mesh
           position={[0, 0.01 * dims.yScale, centerZ]}
@@ -187,10 +194,12 @@ export function InternalAnatomy({
             opacity={internalOpacity}
           />
         </mesh>
-      </group>
+        </group>
+      )}
 
       {/* 3. Ventral Nerve Cord & Segmental Ganglia */}
-      <group {...makeHandlers("ventral_nerve_cord")}>
+      {organLayers.nervous && (
+        <group {...makeHandlers("ventral_nerve_cord")}>
         {/* Double longitudinal cords */}
         {[-0.025, 0.025].map((xOffset, i) => (
           <mesh
@@ -239,7 +248,8 @@ export function InternalAnatomy({
             />
           </mesh>
         ))}
-      </group>
+        </group>
+      )}
     </group>
   );
 }

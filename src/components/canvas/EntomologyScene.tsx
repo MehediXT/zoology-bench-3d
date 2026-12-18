@@ -34,7 +34,14 @@ export default function EntomologyScene() {
   const xrayOpacity = useEntomologyStore((s) => s.xrayOpacity);
   const autoRotate = useEntomologyStore((s) => s.autoRotate);
   const liveMotion = useEntomologyStore((s) => s.liveMotion);
+  const motionSpeed = useEntomologyStore((s) => s.motionSpeed);
+  const hibernationMode = useEntomologyStore((s) => s.hibernationMode);
   const lightingPreset = useEntomologyStore((s) => s.lightingPreset);
+  const sliceAxis = useEntomologyStore((s) => s.sliceAxis);
+  const sliceOffset = useEntomologyStore((s) => s.sliceOffset);
+  const organLayers = useEntomologyStore((s) => s.organLayers);
+  const lifeStageIndex = useEntomologyStore((s) => s.lifeStageIndex);
+  const customGlbUrl = useEntomologyStore((s) => s.customGlbUrl);
   const quizActive = useEntomologyStore((s) => s.quizState.active);
 
   const selectPart = useEntomologyStore((s) => s.selectPart);
@@ -73,6 +80,8 @@ export default function EntomologyScene() {
         gl={{
           antialias: true,
           powerPreference: "high-performance",
+          localClippingEnabled: true,
+          preserveDrawingBuffer: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: uvMode ? 1.0 : 1.06,
         }}
@@ -155,7 +164,14 @@ export default function EntomologyScene() {
           explodedView={explodedView}
           xrayOpacity={xrayOpacity}
           liveMotion={liveMotion}
+          motionSpeed={motionSpeed}
+          hibernationMode={hibernationMode}
           uvMode={uvMode}
+          sliceAxis={sliceAxis}
+          sliceOffset={sliceOffset}
+          organLayers={organLayers}
+          lifeStageIndex={lifeStageIndex}
+          customGlbUrl={customGlbUrl}
           onSelectPart={selectPart}
           onSelectMesh={selectPartByMeshId}
           onHoverPart={setHoveredPartId}

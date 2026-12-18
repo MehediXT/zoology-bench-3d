@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  Award,
   BookOpen,
+  Columns2,
   GitBranch,
   GraduationCap,
   Layers,
   Leaf,
   Microscope,
+  Upload,
   X,
 } from "lucide-react";
 import { ALL_SPECIMENS, getSpecimenById } from "@/data/insects";
@@ -17,6 +20,8 @@ import { ViewportHud } from "@/components/ui/ViewportHud";
 import { AnatomyInspector } from "@/components/ui/AnatomyInspector";
 import { LevelsOfLifeExplorer } from "@/components/ui/LevelsOfLifeExplorer";
 import { PhylogenyExplorer } from "@/components/ui/PhylogenyExplorer";
+import { CompareStudio } from "@/components/ui/CompareStudio";
+import { MicroscopeModal } from "@/components/ui/MicroscopeModal";
 import {
   useEntomologyStore,
   WorkspaceMode,
@@ -24,16 +29,35 @@ import {
 
 export function EntomologyWorkspace() {
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const selectedInsectId = useEntomologyStore((s) => s.selectedInsectId);
   const workspaceMode = useEntomologyStore((s) => s.workspaceMode);
   const activeInspectorTab = useEntomologyStore((s) => s.activeInspectorTab);
+  const studiedPartIds = useEntomologyStore((s) => s.studiedPartIds);
+  const customGlbName = useEntomologyStore((s) => s.customGlbName);
+
+  const hydrateMastery = useEntomologyStore((s) => s.hydrateMastery);
   const setWorkspaceMode = useEntomologyStore((s) => s.setWorkspaceMode);
   const setActiveInspectorTab = useEntomologyStore(
     (s) => s.setActiveInspectorTab
   );
+  const setCustomGlb = useEntomologyStore((s) => s.setCustomGlb);
+
+  useEffect(() => {
+    hydrateMastery();
+  }, [hydrateMastery]);
 
   const specimen = getSpecimenById(selectedInsectId);
+
+  const handleGlbUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const blobUrl = URL.createObjectURL(file);
+    setWorkspaceMode("lab");
+    setCustomGlb(blobUrl, file.name);
+    e.target.value = "";
+  };
 
   const navItems: {
     id: string;
@@ -51,6 +75,13 @@ export function EntomologyWorkspace() {
         setWorkspaceMode("lab");
         if (activeInspectorTab === "quiz") setActiveInspectorTab("anatomy");
       },
+    },
+    {
+      id: "compare",
+      label: "Compare",
+      icon: <Columns2 className="h-3.5 w-3.5" />,
+      active: workspaceMode === "compare",
+      onClick: () => setWorkspaceMode("compare"),
     },
     {
       id: "levels",
@@ -85,6 +116,14 @@ export function EntomologyWorkspace() {
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#f1ede4] p-2.5 text-[#23211b] sm:p-3.5">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".glb,.gltf"
+        onChange={handleGlbUpload}
+        className="hidden"
+      />
+
       {/* Airy Top Navigation Header (Exact Potting Bench Style) */}
       <header className="mb-2.5 flex shrink-0 items-center justify-between gap-2 px-1">
         {/* Left Brand + Subtle Divider + Active Species */}
@@ -97,9 +136,11 @@ export function EntomologyWorkspace() {
               Zoology Bench
             </span>
           </div>
-          <span className="hidden h-4 w-px bg-[#d6cfc0] md:block" />
-          <span className="hidden font-serif text-xs italic text-[#6e695c] md:block">
-            {specimen.commonName} ({specimen.scientificName})
+          <span className="hidden h-4 w-px bg-[#d6cfc0] xl:block" />
+          <span className="hidden font-serif text-xs italic text-[#6e695c] xl:block">
+            {customGlbName
+              ? `Custom Model: ${customGlbName}`
+              : `${specimen.commonName} (${specimen.scientificName})`}
           </span>
         </div>
 
@@ -122,13 +163,25 @@ export function EntomologyWorkspace() {
           ))}
         </nav>
 
-        {/* Right Telemetry Pill + Mobile Study Trigger */}
+        {/* Right Custom .glb Upload + Mastery Counter + Mobile Study Trigger */}
         <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1 text-[11px] font-semibold text-[#4a5a2b] shadow-2xs lg:flex">
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#4a5a2b] font-mono text-[9px] text-white">
-              {ALL_SPECIMENS.length}
-            </span>
-            <span>Species · 12 Levels</span>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            title="Import a custom 3D .glb specimen onto the cork bench"
+            className="hidden items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1 text-[11px] font-semibold text-[#3f3c33] shadow-2xs transition hover:border-[#4a5a2b] hover:text-[#4a5a2b] cursor-pointer md:flex"
+          >
+            <Upload className="h-3 w-3 text-[#cc6822]" />
+            <span>Import .glb</span>
+          </button>
+
+          <div
+            title={`${studiedPartIds.length} anatomical structures studied across ${ALL_SPECIMENS.length} species`}
+            className="hidden items-center gap-1.5 rounded-full border border-[#e3ddd0] bg-[#faf8f3] px-3 py-1 text-[11px] font-semibold text-[#4a5a2b] shadow-2xs lg:flex"
+          >
+            <Award className="h-3.5 w-3.5 text-[#cc6822]" />
+            <span className="font-mono">{studiedPartIds.length}</span>
+            <span className="text-[#6e695c]">Studied</span>
           </div>
 
           {workspaceMode === "lab" && (
@@ -146,7 +199,11 @@ export function EntomologyWorkspace() {
 
       {/* Main Workspace */}
       <main className="relative flex min-h-0 flex-1 gap-3.5 overflow-hidden">
-        {workspaceMode === "levels" ? (
+        {workspaceMode === "compare" ? (
+          <div className="h-full w-full overflow-hidden">
+            <CompareStudio />
+          </div>
+        ) : workspaceMode === "levels" ? (
           <div className="h-full w-full overflow-hidden rounded-3xl border border-[#e5dfd2] shadow-xs">
             <LevelsOfLifeExplorer />
           </div>
@@ -199,6 +256,9 @@ export function EntomologyWorkspace() {
           </>
         )}
       </main>
+
+      {/* Compound Light Microscope Modal */}
+      <MicroscopeModal />
     </div>
   );
 }
