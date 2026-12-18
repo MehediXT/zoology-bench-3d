@@ -33,6 +33,8 @@ export const SPECIMEN_NAMES_BN: Record<string, string> = {
   "ophiophagus-hannah": "রাজ গোখরা (কিং কোবরা)",
   "tursiops-truncatus": "বটলনোজ ডলফিন",
   "macrobrachium-rosenbergii": "গলদা চিংড়ি (মিঠাপানির)",
+  "hydra-vulgaris": "হাইড্রা (মিঠাপানির)",
+  "labeo-rohita": "রুই মাছ (Labeo rohita)",
 };
 
 export const PHYLUM_BN: Record<

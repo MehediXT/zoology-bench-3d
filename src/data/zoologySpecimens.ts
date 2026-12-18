@@ -3235,4 +3235,342 @@ export const ZOOLOGY_SPECIMENS: ZoologySpecimen[] = [
       },
     ],
   },
+  {
+    id: "hydra-vulgaris",
+    commonName: "Freshwater Hydra",
+    scientificName: "Hydra vulgaris",
+    category: "Invertebrates",
+    accentColor: "#10b981",
+    taxonomy: {
+      domain: "Eukarya",
+      kingdom: "Animalia",
+      phylum: "Cnidaria",
+      class: "Hydrozoa",
+      order: "Anthoathecata",
+      family: "Hydridae",
+      genus: "Hydra",
+      species: "H. vulgaris",
+    },
+    metamorphosis: "Planula-Medusa Cycle",
+    symmetry: "Radial",
+    mouthparts: "Hypostome Mouth & Stinging Nematocyst Tentacles",
+    wingType: "Apterous (Sessile / Somersaulting Freshwater Polyp)",
+    respiratorySystem: "Direct Cutaneous Diffusion across Diploblastic Layers",
+    circulatorySystem: "Gastrovascular Cavity (Coelenteron) Water-Nutrient Streaming",
+    skeletonType: "Hydrostatic Gastrovascular Fluid & Mesoglea Lamina",
+    averageLengthMm: "10–30 mm",
+    habitat: "Clean, oxygenated freshwater ponds, slow streams & submerged aquatic plants",
+    ecologicalRole:
+      "Classic freshwater Cnidarian polyp model for biological immortality, asexual budding, and stem-cell regeneration.",
+    diagnosticTraits: [
+      "Diploblastic tissue-grade body wall: outer Epidermis (ectoderm) + acellular Mesoglea + inner Gastrodermis (endoderm)",
+      "6–8 hollow undulating tentacles packed with cnidocyte batteries firing barbed nematocysts in <700 ns",
+      "Asexual reproduction via lateral budding polyps + extraordinary morphallaxis regeneration from tiny fragments",
+      "Diffuse multipolar nerve net without a centralized brain—enabling looping and somersaulting locomotion",
+    ],
+    lifeCycle: [
+      {
+        stage: "Asexual Lateral Budding",
+        duration: "3–5 days (favorable season)",
+        description:
+          "Interstitial stem cells proliferate into a miniature daughter polyp on the lower body column before detaching.",
+      },
+      {
+        stage: "Sexual Gonads & Encysted Embryo",
+        duration: "Autumn / stress period",
+        description:
+          "Temporary conical testes (upper column) and spherical ovaries (lower column) form resistant chitin-coated embryos.",
+      },
+      {
+        stage: "Biologically Immortal Adult Polyp",
+        duration: "Indefinite stem-cell renewal",
+        description:
+          "Continuous FoxO-driven stem-cell turnover replaces every body cell roughly every 20 days without senescence.",
+      },
+    ],
+    cameraPresets: {
+      whole: { position: [3.2, 2.2, 3.4], target: [0, 0.45, 0] },
+      head: { position: [1.5, 1.85, 2.1], target: [0, 1.35, 0] },
+      thorax: { position: [2.1, 1.0, 2.0], target: [0, 0.55, 0] },
+      abdomen: { position: [2.1, 0.4, 2.0], target: [0, -0.35, 0] },
+      dorsal: { position: [0.05, 5.2, 0.1], target: [0, 0.45, 0] },
+      ventral: { position: [0.2, -3.0, 1.6], target: [0, 0.2, 0] },
+    },
+    parts: [
+      {
+        id: "hy-hypostome",
+        meshId: "hypostome",
+        name: "Hypostome & Oral Cone",
+        scientificTerm: "Hypostoma (Os)",
+        region: "Head",
+        position: [0, 1.38, 0],
+        cameraOffset: [1.3, 0.7, 1.3],
+        summary:
+          "Conical apical elevation bearing a single extensible mouth opening that serves as both mouth and anus.",
+        physiologicalFunction:
+          "Swallows paralyzed Daphnia crustaceans whole into the gastrovascular cavity and expels undigested chitin husks.",
+        examNotes:
+          "The hypostome acts as Hydra's embryonic 'head organizer' (Wnt signaling center) directing body polarity during regeneration!",
+      },
+      {
+        id: "hy-tentacles",
+        meshId: "tentacles",
+        name: "Hollow Tentacles & Nematocyst Batteries",
+        scientificTerm: "Tentacula & Cnidocyta (Nematocystae)",
+        region: "Head",
+        position: [0.95, 1.55, 0.38],
+        cameraOffset: [1.6, 0.9, 1.5],
+        summary:
+          "Six to eight muscular hollow filaments studded with raised wart-like batteries of stinging cnidocyte cells.",
+        physiologicalFunction:
+          "Mechanical & chemical contact triggers the cnidocil hair, firing venom-injecting penetrants (stenoteles) and entangling volvents.",
+        examNotes:
+          "HSC Biology staple: Hydra possesses 4 nematocyst types—Stenotele (penetrant), Volvent, Stereoline glutinant, and Streptoline glutinant!",
+      },
+      {
+        id: "hy-column",
+        meshId: "torso",
+        name: "Diploblastic Body Column",
+        scientificTerm: "Epidermis, Mesogloea & Gastrodermis",
+        region: "Thorax",
+        position: [0, 0.42, 0.26],
+        cameraOffset: [1.8, 0.6, 1.6],
+        summary:
+          "Flexible tubular trunk composed of outer epitheliomuscular ectoderm, jelly-like mesoglea, and inner nutritive endoderm.",
+        physiologicalFunction:
+          "Longitudinal ectodermal myofibrils shorten the body while circular endodermal fibers elongate it against fluid pressure.",
+        examNotes:
+          "Hydra lacks a true mesoderm (diploblastic) and lacks a coelom (acoelomate)—its central cavity is the Coelenteron.",
+      },
+      {
+        id: "hy-bud",
+        meshId: "bud",
+        name: "Asexual Daughter Bud",
+        scientificTerm: "Gemma (Asexual Budding)",
+        region: "Abdomen",
+        position: [0.46, -0.05, 0.28],
+        cameraOffset: [1.5, 0.5, 1.5],
+        summary:
+          "Developing miniature clonal Hydra sprouting laterally from the budding zone with its own crown of tiny tentacles.",
+        physiologicalFunction:
+          "Enables rapid population expansion during warm, food-rich seasons without requiring a mate.",
+        examNotes:
+          "Budding in Hydra is driven by totipotent interstitial cells (I-cells) concentrated in the mid-lower column.",
+      },
+      {
+        id: "hy-basal",
+        meshId: "basal_disc",
+        name: "Pedal (Basal) Disc",
+        scientificTerm: "Discus Basalis",
+        region: "Abdomen",
+        position: [0, -0.78, 0],
+        cameraOffset: [1.6, 0.4, 1.6],
+        summary:
+          "Flared glandular attachment foot secreting sticky mucopolysaccharide glue—or tiny gas bubbles for inverted water-surface floating.",
+        physiologicalFunction:
+          "Anchors Hydra to pondweeds and detaches transiently during looping, somersaulting, and gliding locomotion.",
+        examNotes:
+          "Hydra can glide slowly on its basal disc via amoeboid pseudopodia of glandular cells or flip end-over-end using tentacles!",
+      },
+      {
+        id: "hy-coelenteron",
+        meshId: "digestive_tract",
+        name: "Coelenteron (Gastrovascular Cavity)",
+        scientificTerm: "Coelenteron & Gastrodermis",
+        region: "Internal",
+        position: [0, 0.48, 0],
+        cameraOffset: [1.5, 0.6, 1.4],
+        summary:
+          "Continuous central digestive and hydrostatic chamber extending all the way into the hollow cores of the tentacles.",
+        physiologicalFunction:
+          "Combines extracellular enzyme digestion (gland cells) with intracellular phagocytosis (nutritive-muscular flagellated cells).",
+        examNotes:
+          "Coelenteron performs BOTH digestion and fluid transport—which is why Cnidaria was historically named Coelenterata!",
+      },
+      {
+        id: "hy-nervenet",
+        meshId: "ventral_nerve_cord",
+        name: "Diffuse Nerve Net & Mesoglea",
+        scientificTerm: "Rete Nervosum & Mesogloea",
+        region: "Internal",
+        position: [-0.14, 0.72, 0.14],
+        cameraOffset: [1.5, 0.6, 1.4],
+        summary:
+          "Interconnected non-polarized mesh of sensory and multipolar ganglion neurons lying along both faces of the mesoglea.",
+        physiologicalFunction:
+          "Conducts bidirectional impulses radially across the polyp to coordinate tentacle feeding and whole-body defensive contraction.",
+        examNotes:
+          "Hydra represents the earliest evolutionary appearance of true neurons and chemical synapses in Kingdom Animalia.",
+      },
+    ],
+  },
+  {
+    id: "labeo-rohita",
+    commonName: "Rui Fish (Rohu Carp)",
+    scientificName: "Labeo rohita",
+    category: "Vertebrates",
+    accentColor: "#0f766e",
+    taxonomy: {
+      domain: "Eukarya",
+      kingdom: "Animalia",
+      phylum: "Chordata",
+      class: "Actinopterygii",
+      order: "Cypriniformes",
+      family: "Cyprinidae",
+      genus: "Labeo",
+      species: "L. rohita",
+    },
+    metamorphosis: "Ametabolous / Direct",
+    symmetry: "Bilateral",
+    mouthparts: "Sub-Terminal Fringed Mouth & Short Maxillary Barbels",
+    wingType: "7 Rayed Fins & Deeply Forked Homocercal Tail",
+    respiratorySystem: "4 Pairs of Crimson Holobranch Gills under Bony Operculum",
+    circulatorySystem: "Closed — 2-Chambered Venous Heart (Single Gill Circuit)",
+    skeletonType: "Ossified Teleost Endoskeleton & Overlapping Cycloid Scales",
+    averageLengthMm: "450–1,000 mm",
+    habitat: "South Asian freshwater rivers (Padma, Meghna, Jamuna, Halda) & floodplain wetlands",
+    ecologicalRole:
+      "Flagship South Asian column-feeding herbivorous carp (রুই মাছ) and classic university & HSC vertebrate anatomy model.",
+    diagnosticTraits: [
+      "Overlapping silver-rimmed Cycloid scales with concentric growth circuli and a complete curved Lateral Line",
+      "Two-chambered Venous Heart (Sinus Venosus → Atrium → Ventricle → Bulbus Arteriosus) pumping ONLY deoxygenated blood to gills",
+      "Twin-chambered silvery-white Swim Bladder (পটকা) connected to the esophagus via a Pneumatic Duct (Physostomous)",
+      "Four pairs of comb-like crimson Holobranch gills protected beneath a bony Operculum (countercurrent gas exchange)",
+    ],
+    lifeCycle: [
+      {
+        stage: "Monsoon Riverine Spawning (Eggs)",
+        duration: "15–18 hours hatching (Halda / Padma rivers)",
+        description:
+          "Adults migrate into flooded, turbulent oxygenated rivers during June–July monsoons to release semi-buoyant eggs.",
+      },
+      {
+        stage: "Yolk-Sac Fry & Fingerling (পোনা)",
+        duration: "1–6 months",
+        description:
+          "Absorbs yolk sac within 72 hours, inflates its twin-chambered swim bladder, and feeds on zooplankton and phytoplankton.",
+      },
+      {
+        stage: "Adult Column-Feeding Teleost",
+        duration: "6–10+ years",
+        description:
+          "Attains sexual maturity at 2 years, feeding on submerged algae, detritus, and aquatic plants in mid-water columns.",
+      },
+    ],
+    cameraPresets: {
+      whole: { position: [3.9, 1.9, 3.4], target: [0, 0.15, 0] },
+      head: { position: [1.6, 0.85, 2.6], target: [0, 0.14, 1.25] },
+      thorax: { position: [2.4, 0.9, 0.9], target: [0, 0.14, 0.35] },
+      abdomen: { position: [2.5, 0.95, -2.0], target: [0, 0.1, -1.1] },
+      dorsal: { position: [0.05, 5.5, 0.1], target: [0, 0.12, 0] },
+      ventral: { position: [0.2, -3.6, 1.2], target: [0, -0.1, 0] },
+    },
+    parts: [
+      {
+        id: "ru-operculum",
+        meshId: "operculum",
+        name: "Bony Operculum & Barbels",
+        scientificTerm: "Operculum & Cirri Maxillares",
+        region: "Head",
+        position: [0.26, 0.12, 1.12],
+        cameraOffset: [1.4, 0.6, 1.3],
+        summary:
+          "Articulated bony gill cover shielding the 4 pairs of crimson gill arches, paired with a fringed sub-terminal mouth and short maxillary barbels.",
+        physiologicalFunction:
+          "Coordinates buccal-opercular pumping so oxygenated water flows continuously over the gills even while hovering stationary.",
+        examNotes:
+          "Contrast Rui/Teleost bony Operculum (1 gill opening per side) vs. Shark naked 5 pharyngeal gill slits!",
+      },
+      {
+        id: "ru-scales",
+        meshId: "torso",
+        name: "Cycloid Scales & Lateral Line",
+        scientificTerm: "Squamae Cycloideae & Linea Lateralis",
+        region: "Thorax",
+        position: [0.32, 0.18, 0.15],
+        cameraOffset: [1.8, 0.7, 1.2],
+        summary:
+          "Thin, rounded dermal calcareous scales marked with concentric circuli and radii, bisected by a 40–44 scale lateral line.",
+        physiologicalFunction:
+          "Mucus-coated cycloid scales slash hydrodynamic drag while lateral-line neuromasts detect water vibrations and predators.",
+        examNotes:
+          "Counting annual growth rings (annuli) on a Rui fish cycloid scale reveals its exact age in years!",
+      },
+      {
+        id: "ru-dorsal",
+        meshId: "dorsal_fin",
+        name: "Rayed Dorsal & Paired Fins",
+        scientificTerm: "Pinna Dorsalis, Pectorales & Pelvicae",
+        region: "Thorax",
+        position: [0, 0.76, 0.02],
+        cameraOffset: [1.8, 0.8, 1.1],
+        summary:
+          "Soft-rayed dorsal keel (15–16 rays), paired pectoral and pelvic steering fins, and ventral anal stabilizer.",
+        physiologicalFunction:
+          "Maintains vertical upright roll stability and executes crisp turning, braking, and hovering maneuvers.",
+        examNotes:
+          "Rui belongs to Actinopterygii ('ray-finned fishes')—flexible lepidotrichia fin rays support all 7 fins.",
+      },
+      {
+        id: "ru-caudal",
+        meshId: "caudal_fin",
+        name: "Deeply Forked Homocercal Tail",
+        scientificTerm: "Pinna Caudalis Homocerca",
+        region: "Abdomen",
+        position: [0, 0.12, -2.05],
+        cameraOffset: [1.9, 0.7, -1.5],
+        summary:
+          "Symmetrical upper and lower deeply forked caudal lobes propelled by W-shaped segmental myotome muscles.",
+        physiologicalFunction:
+          "Generates primary forward thrust during river upstream migration and rapid predator evasion.",
+        examNotes:
+          "Rui has a symmetrical HOMOCERCAL tail (contrast with the Great White Shark's asymmetrical HETEROCERCAL tail!).",
+      },
+      {
+        id: "ru-heart",
+        meshId: "dorsal_vessel",
+        name: "2-Chambered Venous Heart & 4 Gill Arches",
+        scientificTerm: "Cor Venosum & Branchiae (4 Pairs)",
+        region: "Internal",
+        position: [0, -0.05, 0.92],
+        cameraOffset: [1.4, 0.5, 1.2],
+        summary:
+          "Muscular venous heart (Sinus Venosus → Atrium → Ventricle → Bulbus Arteriosus) pumping deoxygenated blood via ventral aorta into 4 paired crimson gills.",
+        physiologicalFunction:
+          "Only deoxygenated blood passes through the Rui heart; countercurrent gill flow oxygenates it before entering the dorsal aorta.",
+        examNotes:
+          "Classic HSC question: Why is the Rui fish heart called a 'Venous Heart'? Because it receives and pumps ONLY CO₂-rich deoxygenated blood!",
+      },
+      {
+        id: "ru-bladder",
+        meshId: "digestive_tract",
+        name: "Twin-Chambered Swim Bladder (পটকা) & Liver",
+        scientificTerm: "Vesica Natatoria (Physostomous) & Hepar",
+        region: "Internal",
+        position: [0, 0.2, -0.04],
+        cameraOffset: [1.6, 0.6, 1.0],
+        summary:
+          "Pearlescent two-chambered hydrostatic air bladder with pneumatic duct and red gas gland (Rete Mirabile), above a bilobed liver, emerald gallbladder, and long coiled gut.",
+        physiologicalFunction:
+          "Regulates neutral buoyancy effortlessly at any depth via O₂/N₂ secretion and amplifies sound via Weberian ossicles to the inner ear!",
+        examNotes:
+          "Rui's swim bladder has TWO chambers (anterior + posterior) linked to the esophagus by a pneumatic duct (physostomous) and acts as a hydrophone!",
+      },
+      {
+        id: "ru-spine",
+        meshId: "ventral_nerve_cord",
+        name: "Ossified Spine, Pleural Ribs & Tripartite Brain",
+        scientificTerm: "Columna Vertebralis & Encephalon",
+        region: "Internal",
+        position: [0, 0.28, -0.4],
+        cameraOffset: [1.7, 0.7, 0.8],
+        summary:
+          "Amphicoelous bony vertebrae with dorsal neural spines, ventral pleural ribs protecting viscera, and large optic-lobed teleost brain.",
+        physiologicalFunction:
+          "Anchors W-shaped swimming myotomes while enclosing the dorsal hollow spinal cord.",
+        examNotes:
+          "Paired dorsal ribbon kidneys sit directly beneath the vertebral column, excreting ammonia across gills and dilute urine.",
+      },
+    ],
+  },
 ];

@@ -55,6 +55,10 @@ export function getBioacousticInfo(
       return { label: "Sonar & Whistle", frequencyInfo: "2–18 kHz echolocation" };
     case "macrobrachium-rosenbergii":
       return { label: "Pericardial Pulse", frequencyInfo: "~85 bpm hemocyanin" };
+    case "hydra-vulgaris":
+      return { label: "Nematocyst Snap", frequencyInfo: "Gastrovascular pulse" };
+    case "labeo-rohita":
+      return { label: "Venous Heart & Swim Bladder", frequencyInfo: "~62 bpm single-circuit" };
     default:
       return { label: "Cardiac Pulse", frequencyInfo: "Physiological rhythm" };
   }

@@ -39,6 +39,22 @@ interface ComparePreset {
 
 const COMPARE_PRESETS: ComparePreset[] = [
   {
+    label: "Shark vs. Rui Fish",
+    tag: "Cartilage vs. Bony Teleost",
+    leftId: "carcharodon-carcharias",
+    rightId: "labeo-rohita",
+    highlight:
+      "Chondrichthyes (placoid denticles, 5 naked gill slits, heterocercal tail, no swim bladder) vs. Rui Actinopterygii (cycloid scales, bony operculum, homocercal tail, twin-chambered swim bladder).",
+  },
+  {
+    label: "Hydra vs. Jellyfish",
+    tag: "Polyp vs. Medusa (Cnidaria)",
+    leftId: "hydra-vulgaris",
+    rightId: "aurelia-aurita",
+    highlight:
+      "Sessile freshwater cylindrical Hydrozoan polyp (asexual budding, thin mesoglea, 6–8 tentacles) vs. free-swimming marine Scyphozoan medusa (thick jelly bell, 4 horseshoe gonads).",
+  },
+  {
     label: "Shark vs. Dolphin",
     tag: "Convergent Evolution",
     leftId: "carcharodon-carcharias",
@@ -69,30 +85,6 @@ const COMPARE_PRESETS: ComparePreset[] = [
     rightId: "chelonia-mydas",
     highlight:
       "Limbless venomous elapid with kinetic skull & single elongated right lung vs. armored marine herbivore with fused carapace & huge vaulted bilateral diving lungs.",
-  },
-  {
-    label: "Shark vs. Trout",
-    tag: "Cartilage vs. Bone",
-    leftId: "carcharodon-carcharias",
-    rightId: "salvelinus-malma",
-    highlight:
-      "Chondrichthyes (placoid denticles, naked gill slits, no swim bladder) vs. Actinopterygii (operculum, cycloid scales, bony endoskeleton).",
-  },
-  {
-    label: "Liver Fluke vs. Roundworm",
-    tag: "Acoelomate vs. Pseudocoelomate",
-    leftId: "fasciola-hepatica",
-    rightId: "ascaris-lumbricoides",
-    highlight:
-      "Platyhelminthes (flat, blind gut, flame cells) vs. Nematoda (cylindrical, complete digestive tube, hydrostatic pseudocoelom).",
-  },
-  {
-    label: "Roundworm vs. Earthworm",
-    tag: "Unsegmented vs. Metameric",
-    leftId: "ascaris-lumbricoides",
-    rightId: "metaphire-posthuma",
-    highlight:
-      "Pseudocoelomate non-segmented elastin cuticle vs. true eucoelomate metamerism with clitellum, setae, and closed blood vessels.",
   },
 ];
 

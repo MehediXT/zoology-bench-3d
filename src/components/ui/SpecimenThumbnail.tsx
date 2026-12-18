@@ -339,6 +339,29 @@ export function SpecimenThumbnail({ specimenId }: SpecimenThumbnailProps) {
         </svg>
       );
 
+    case "hydra-vulgaris":
+      return (
+        <svg viewBox="0 0 40 40" className="h-8 w-8">
+          <path d="M19 14 Q11 8 7 12 M20 13 Q14 5 12 4 M20 13 Q26 5 28 4 M21 14 Q29 8 33 12 M20 14 Q20 6 20 3" stroke="#5d9654" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          <path d="M22 24 Q28 21 30 17" stroke="#6aa360" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d="M17 15 L18 32 L14 34 L26 34 L22 32 L23 15 Z" fill="#77ad68" stroke="#46733f" strokeWidth="1" />
+          <circle cx="20" cy="13.5" r="2.2" fill="#9bc982" />
+        </svg>
+      );
+
+    case "labeo-rohita":
+      return (
+        <svg viewBox="0 0 40 40" className="h-8 w-8">
+          <path d="M10 20 L4 13 L7 20 L4 27 Z" fill="#687a76" />
+          <path d="M17 14 Q20 8 25 13 Z" fill="#687a76" />
+          <path d="M9 20 C14 12 27 12 35 20 C27 28 14 28 9 20 Z" fill="#8ca8a0" stroke="#3c544e" strokeWidth="1.1" />
+          <path d="M11 21 C17 24 27 24 34 20 C27 27 16 27 11 21 Z" fill="#e6ebe7" />
+          <path d="M27 16 Q25 20 27 24" stroke="#4c645e" strokeWidth="1.2" fill="none" />
+          <circle cx="30.5" cy="18.5" r="1.7" fill="#e0c268" />
+          <circle cx="30.8" cy="18.5" r="0.9" fill="#111" />
+        </svg>
+      );
+
     default:
       // Eukaryotic Animal Cell
       return (

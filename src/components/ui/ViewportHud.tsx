@@ -87,10 +87,22 @@ function getTelemetryProfile(
       deoxyHex: "#3b4d8a",
     };
   }
-  if (specimenId === "carcharodon-carcharias" || specimenId === "salvelinus-malma") {
+  if (
+    specimenId === "carcharodon-carcharias" ||
+    specimenId === "salvelinus-malma" ||
+    specimenId === "labeo-rohita"
+  ) {
     return {
-      bpm: specimenId === "carcharodon-carcharias" ? 42 : 68,
-      circuit: "Closed · 2-Chamber Single Gill",
+      bpm:
+        specimenId === "carcharodon-carcharias"
+          ? 42
+          : specimenId === "labeo-rohita"
+            ? 62
+            : 68,
+      circuit:
+        specimenId === "labeo-rohita"
+          ? "Closed · 2-Chamber Venous Heart"
+          : "Closed · 2-Chamber Single Gill",
       pigment: "Hemoglobin (Fe²⁺)",
       oxyHex: "#f42842",
       deoxyHex: "#3b4d8a",

@@ -21,6 +21,8 @@ const MARINE_IDS = new Set([
   "scypha-sponge",
   "tursiops-truncatus",
   "macrobrachium-rosenbergii",
+  "hydra-vulgaris",
+  "labeo-rohita",
 ]);
 
 export default function EntomologyScene() {

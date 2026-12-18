@@ -11,8 +11,10 @@ import {
   createCurvedLimbGeometry,
   createDolphinSkinTexture,
   createFrogSkinTexture,
+  createHydraTissueTexture,
   createOctopusSkinTexture,
   createPrawnShellTexture,
+  createRuiScaleTexture,
   createSharkSkinTexture,
   createTigerFurTexture,
   createTroutSkinTexture,
@@ -84,6 +86,10 @@ export function ProceduralZoologySpecimen({
       specimenId === "tursiops-truncatus" ? createDolphinSkinTexture() : null;
     const prawnShell =
       specimenId === "macrobrachium-rosenbergii" ? createPrawnShellTexture() : null;
+    const ruiScale =
+      specimenId === "labeo-rohita" ? createRuiScaleTexture() : null;
+    const hydraTissue =
+      specimenId === "hydra-vulgaris" ? createHydraTissueTexture() : null;
     return {
       chitinBump,
       spinyBump,
@@ -98,6 +104,8 @@ export function ProceduralZoologySpecimen({
       cobraScale,
       dolphinSkin,
       prawnShell,
+      ruiScale,
+      hydraTissue,
     };
   }, [specimenId]);
 
@@ -797,6 +805,163 @@ export function ProceduralZoologySpecimen({
     return { carapaceGeo, pleonGeo, chelipeds, legs, antennae };
   }, [specimenId]);
 
+  // Sculpted Freshwater Hydra (Hydra vulgaris) diploblastic polyp column, undulating tentacles & daughter bud
+  const hydraGeos = useMemo(() => {
+    if (specimenId !== "hydra-vulgaris") return null;
+    const colPts: THREE.Vector2[] = [
+      new THREE.Vector2(0.02, -0.82),
+      new THREE.Vector2(0.36, -0.8), // flared glandular pedal disc
+      new THREE.Vector2(0.24, -0.68),
+      new THREE.Vector2(0.15, -0.35), // slender peduncle stalk
+      new THREE.Vector2(0.22, 0.12), // budding & gastric zone
+      new THREE.Vector2(0.25, 0.65),
+      new THREE.Vector2(0.22, 1.12), // tentacle crown ring
+      new THREE.Vector2(0.11, 1.34), // conical hypostome
+      new THREE.Vector2(0.03, 1.44),
+    ];
+    const columnGeo = new THREE.LatheGeometry(colPts, 32);
+    columnGeo.computeVertexNormals();
+
+    // 7 undulating curved hollow tentacles radiating around the hypostome
+    const tentacles = Array.from({ length: 7 }, (_, idx) => {
+      const a = (idx / 7) * Math.PI * 2;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      const wave = idx % 2 === 0 ? 0.16 : -0.14;
+      const geo = createCurvedLimbGeometry(
+        [
+          [c * 0.19, 1.18, s * 0.19],
+          [c * 0.56 - s * wave, 1.42, s * 0.56 + c * wave],
+          [c * 1.02 + s * wave, 1.56, s * 1.02 - c * wave],
+          [c * 1.38 - s * wave * 0.7, 1.32, s * 1.38 + c * wave * 0.7],
+        ],
+        0.044,
+        0.011,
+        10,
+        24
+      );
+      return { geo, a };
+    });
+
+    // Lateral asexual daughter bud with 5 mini tentacles
+    const budBody = createCurvedLimbGeometry(
+      [
+        [0.18, -0.14, 0.12],
+        [0.42, -0.02, 0.24],
+        [0.62, 0.24, 0.34],
+      ],
+      0.085,
+      0.068,
+      12,
+      16
+    );
+    const budTentacles = Array.from({ length: 5 }, (_, idx) => {
+      const a = (idx / 5) * Math.PI * 2;
+      return createCurvedLimbGeometry(
+        [
+          [0.62, 0.24, 0.34],
+          [0.62 + Math.cos(a) * 0.2, 0.42, 0.34 + Math.sin(a) * 0.2],
+          [0.62 + Math.cos(a) * 0.34, 0.5, 0.34 + Math.sin(a) * 0.34],
+        ],
+        0.018,
+        0.005,
+        6,
+        12
+      );
+    });
+
+    return { columnGeo, tentacles, budBody, budTentacles };
+  }, [specimenId]);
+
+  // Sculpted Rui Fish (Labeo rohita) fusiform cyprinid body, rayed dorsal/paired fins & deeply forked homocercal tail
+  const ruiGeos = useMemo(() => {
+    if (specimenId !== "labeo-rohita") return null;
+    const pts: THREE.Vector2[] = [
+      new THREE.Vector2(0.01, -1.85), // caudal peduncle
+      new THREE.Vector2(0.11, -1.52),
+      new THREE.Vector2(0.24, -1.02),
+      new THREE.Vector2(0.42, -0.35),
+      new THREE.Vector2(0.5, 0.22), // deep-bodied carp mid-trunk
+      new THREE.Vector2(0.46, 0.8),
+      new THREE.Vector2(0.34, 1.32),
+      new THREE.Vector2(0.16, 1.66),
+      new THREE.Vector2(0.02, 1.82), // rounded cyprinid snout
+    ];
+    const bodyGeo = new THREE.LatheGeometry(pts, 36);
+    bodyGeo.rotateX(Math.PI / 2);
+    bodyGeo.scale(0.62, 1.1, 1);
+    bodyGeo.computeVertexNormals();
+
+    // Soft-rayed Cyprinid Dorsal Fin
+    const dShape = new THREE.Shape();
+    dShape.moveTo(0, 0);
+    dShape.bezierCurveTo(0.08, 0.44, 0.22, 0.58, 0.54, 0.48);
+    dShape.bezierCurveTo(0.68, 0.34, 0.72, 0.14, 0.68, 0);
+    dShape.closePath();
+    const dorsalGeo = new THREE.ExtrudeGeometry(dShape, {
+      depth: 0.032,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.01,
+      bevelSegments: 3,
+    });
+    dorsalGeo.translate(-0.34, 0, -0.016);
+    dorsalGeo.rotateY(Math.PI / 2);
+    dorsalGeo.computeVertexNormals();
+
+    // Deeply Forked Symmetrical Homocercal Caudal Fin
+    const cShape = new THREE.Shape();
+    cShape.moveTo(0, 0.14);
+    cShape.bezierCurveTo(0.32, 0.38, 0.62, 0.68, 0.88, 0.78);
+    cShape.bezierCurveTo(0.66, 0.44, 0.44, 0.18, 0.34, 0);
+    cShape.bezierCurveTo(0.44, -0.18, 0.66, -0.44, 0.88, -0.78);
+    cShape.bezierCurveTo(0.62, -0.68, 0.32, -0.38, 0, -0.14);
+    cShape.closePath();
+    const caudalGeo = new THREE.ExtrudeGeometry(cShape, {
+      depth: 0.028,
+      bevelEnabled: true,
+      bevelThickness: 0.01,
+      bevelSize: 0.008,
+      bevelSegments: 3,
+    });
+    caudalGeo.translate(0, 0, -0.014);
+    caudalGeo.rotateY(Math.PI / 2);
+    caudalGeo.computeVertexNormals();
+
+    // Pectoral / Pelvic paired steering fin
+    const pShape = new THREE.Shape();
+    pShape.moveTo(0, 0);
+    pShape.bezierCurveTo(0.24, 0.06, 0.54, -0.08, 0.68, -0.26);
+    pShape.bezierCurveTo(0.44, -0.32, 0.18, -0.22, 0, -0.12);
+    pShape.closePath();
+    const pairedFinGeo = new THREE.ExtrudeGeometry(pShape, {
+      depth: 0.024,
+      bevelEnabled: true,
+      bevelThickness: 0.008,
+      bevelSize: 0.008,
+      bevelSegments: 2,
+    });
+    pairedFinGeo.translate(0, 0, -0.012);
+    pairedFinGeo.computeVertexNormals();
+
+    // Short maxillary carp barbels
+    const barbels = [-1, 1].map((side) =>
+      createCurvedLimbGeometry(
+        [
+          [side * 0.06, -0.08, 1.7],
+          [side * 0.14, -0.14, 1.76],
+          [side * 0.19, -0.2, 1.7],
+        ],
+        0.012,
+        0.004,
+        6,
+        10
+      )
+    );
+
+    return { bodyGeo, dorsalGeo, caudalGeo, pairedFinGeo, barbels };
+  }, [specimenId]);
+
   useEffect(() => {
     return () => {
       document.body.style.cursor = "auto";
@@ -813,6 +978,8 @@ export function ProceduralZoologySpecimen({
       textures.cobraScale?.dispose();
       textures.dolphinSkin?.dispose();
       textures.prawnShell?.dispose();
+      textures.ruiScale?.dispose();
+      textures.hydraTissue?.dispose();
       octopusArmGeos?.forEach((a) => a.geo.dispose());
       sharkBodyGeo?.dispose();
       scorpionGeos?.legGeos.forEach((g) => g.dispose());
@@ -843,6 +1010,15 @@ export function ProceduralZoologySpecimen({
       prawnGeos?.chelipeds.forEach((g) => g.dispose());
       prawnGeos?.legs.forEach((g) => g.dispose());
       prawnGeos?.antennae.forEach((g) => g.dispose());
+      hydraGeos?.columnGeo.dispose();
+      hydraGeos?.tentacles.forEach((t) => t.geo.dispose());
+      hydraGeos?.budBody.dispose();
+      hydraGeos?.budTentacles.forEach((g) => g.dispose());
+      ruiGeos?.bodyGeo.dispose();
+      ruiGeos?.dorsalGeo.dispose();
+      ruiGeos?.caudalGeo.dispose();
+      ruiGeos?.pairedFinGeo.dispose();
+      ruiGeos?.barbels.forEach((g) => g.dispose());
       sweptFinGeo?.dispose();
       frogGeos?.torsoGeo.dispose();
       frogGeos?.foreGeos.forEach((g) => g.dispose());
@@ -864,6 +1040,8 @@ export function ProceduralZoologySpecimen({
     cobraGeos,
     dolphinGeos,
     prawnGeos,
+    hydraGeos,
+    ruiGeos,
     sweptFinGeo,
     frogGeos,
     spongeGeo,
@@ -1006,11 +1184,18 @@ export function ProceduralZoologySpecimen({
       animGroupRef.current.position.y = Math.sin(t * 2.1 - 0.8) * 0.12;
     } else if (
       (specimenId === "carcharodon-carcharias" ||
-        specimenId === "salvelinus-malma") &&
+        specimenId === "salvelinus-malma" ||
+        specimenId === "labeo-rohita") &&
       secondaryAnimRef.current
     ) {
       // Swimming sinusoidal tail sculling
       secondaryAnimRef.current.rotation.y = Math.sin(t * 3.6) * 0.2;
+    } else if (specimenId === "hydra-vulgaris" && animGroupRef.current) {
+      // Gentle underwater hydrostatic sway & tentacle wave
+      animGroupRef.current.rotation.z = Math.sin(t * 1.4) * 0.06;
+      if (secondaryAnimRef.current) {
+        secondaryAnimRef.current.rotation.y = Math.sin(t * 1.1) * 0.14;
+      }
     } else if (specimenId === "ursus-arctos" && animGroupRef.current) {
       // Calm mammalian chest breathing
       const br = 1 + Math.sin(t * 1.4) * 0.018;
@@ -3707,7 +3892,338 @@ export function ProceduralZoologySpecimen({
   }
 
   /* =====================================================================
-     19. EUKARYOTIC ANIMAL CELL (Cellula animalis — Level 6 of Life)
+     19. FRESHWATER HYDRA (Hydra vulgaris — Phylum Cnidaria, Class Hydrozoa)
+     ===================================================================== */
+  if (specimenId === "hydra-vulgaris" && hydraGeos) {
+    return (
+      <group ref={rootRef} position={[0, 0.1, 0]}>
+        <group ref={animGroupRef}>
+          {/* Diploblastic Translucent Polyp Body Column */}
+          <group {...makeHandlers("torso")}>
+            <mesh
+              geometry={hydraGeos.columnGeo}
+              castShadow
+              receiveShadow
+              raycast={outerRaycast}
+            >
+              <meshPhysicalMaterial
+                map={textures.hydraTissue}
+                {...pbr("torso", "#ffffff", {
+                  roughness: 0.18,
+                  clearcoat: 0.94,
+                  opacityScale: 0.86,
+                  bump: "none",
+                })}
+              />
+            </mesh>
+            {/* Temporary Sexual Gonads (Upper Conical Testis + Lower Spherical Ovary) */}
+            <mesh position={[-0.24, 0.72, 0.08]} rotation={[0, 0, Math.PI / 2]}>
+              <coneGeometry args={[0.07, 0.12, 10]} />
+              <meshPhysicalMaterial
+                {...pbr("torso", "#d9c27e", { roughness: 0.28, clearcoat: 0.8 })}
+              />
+            </mesh>
+            <mesh position={[-0.25, 0.08, -0.06]}>
+              <sphereGeometry args={[0.085, 14, 12]} />
+              <meshPhysicalMaterial
+                {...pbr("torso", "#e8d69a", { roughness: 0.24, clearcoat: 0.85 })}
+              />
+            </mesh>
+          </group>
+
+          {/* Conical Apical Hypostome & Mouth Ring */}
+          <group
+            position={[0, explodeOffset * 0.25, 0]}
+            {...makeHandlers("hypostome")}
+          >
+            <mesh position={[0, 1.38, 0]} scale={[0.14, 0.12, 0.14]}>
+              <coneGeometry args={[1, 1.2, 18]} />
+              <meshPhysicalMaterial
+                {...pbr("hypostome", "#a5c882", { roughness: 0.2, clearcoat: 0.92 })}
+              />
+            </mesh>
+            <mesh position={[0, 1.44, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.042, 0.015, 8, 16]} />
+              <meshPhysicalMaterial
+                {...pbr("hypostome", "#537a46", { roughness: 0.3 })}
+              />
+            </mesh>
+          </group>
+
+          {/* 7 Hollow Undulating Tentacles with Raised Nematocyst Cnidocyte Batteries */}
+          <group
+            ref={secondaryAnimRef}
+            position={[0, explodeOffset * 0.32, 0]}
+            {...makeHandlers("tentacles")}
+          >
+            {hydraGeos.tentacles.map((tObj, idx) => (
+              <group key={idx}>
+                <mesh geometry={tObj.geo} castShadow>
+                  <meshPhysicalMaterial
+                    map={textures.hydraTissue}
+                    {...pbr("tentacles", "#e6f5d4", {
+                      roughness: 0.2,
+                      clearcoat: 0.9,
+                      opacityScale: 0.9,
+                    })}
+                  />
+                </mesh>
+                {/* Raised Cnidocyte Battery Beads along each tentacle */}
+                {[0.58, 0.96, 1.28].map((r, bi) => (
+                  <mesh
+                    key={bi}
+                    position={[
+                      Math.cos(tObj.a) * r,
+                      1.4 + (bi === 1 ? 0.14 : 0),
+                      Math.sin(tObj.a) * r,
+                    ]}
+                  >
+                    <sphereGeometry args={[0.026, 8, 8]} />
+                    <meshPhysicalMaterial
+                      {...pbr("tentacles", "#d4f0a8", {
+                        roughness: 0.15,
+                        clearcoat: 1,
+                      })}
+                    />
+                  </mesh>
+                ))}
+              </group>
+            ))}
+          </group>
+
+          {/* Asexual Daughter Bud with Miniature Tentacle Crown */}
+          <group
+            position={[explodeOffset * 0.32, 0, 0]}
+            {...makeHandlers("bud")}
+          >
+            <mesh geometry={hydraGeos.budBody} castShadow>
+              <meshPhysicalMaterial
+                map={textures.hydraTissue}
+                {...pbr("bud", "#ffffff", { roughness: 0.2, clearcoat: 0.9 })}
+              />
+            </mesh>
+            {hydraGeos.budTentacles.map((g, bi) => (
+              <mesh key={bi} geometry={g}>
+                <meshPhysicalMaterial
+                  {...pbr("bud", "#a8cf86", { roughness: 0.22, clearcoat: 0.88 })}
+                />
+              </mesh>
+            ))}
+          </group>
+
+          {/* Flared Glandular Pedal (Basal) Disc */}
+          <group
+            position={[0, -explodeOffset * 0.22, 0]}
+            {...makeHandlers("basal_disc")}
+          >
+            <mesh position={[0, -0.82, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.32, 0.4, 0.08, 28]} />
+              <meshPhysicalMaterial
+                {...pbr("basal_disc", "#b4c48a", { roughness: 0.32, clearcoat: 0.72 })}
+              />
+            </mesh>
+          </group>
+
+          <AnimalInternalOrgans
+            specimenId={specimenId}
+            selectedMeshId={selectedMeshId}
+            hoveredMeshId={hoveredMeshId}
+            xrayOpacity={xrayOpacity}
+            forceVisible={forceOrgansVisible}
+            liveMotion={liveMotion}
+            motionSpeed={motionSpeed}
+            organLayers={organLayers}
+            onSelectMesh={onSelectMesh}
+            onHoverMesh={onHoverMesh}
+          />
+        </group>
+      </group>
+    );
+  }
+
+  /* =====================================================================
+     20. RUI FISH — ROHU CARP (Labeo rohita — Class Actinopterygii, Cyprinidae)
+     ===================================================================== */
+  if (specimenId === "labeo-rohita" && ruiGeos) {
+    return (
+      <group ref={rootRef} position={[0, 0.14, 0]}>
+        {/* Fusiform Iridescent Cycloid-Scaled Carp Body */}
+        <group {...makeHandlers("torso")}>
+          <mesh
+            geometry={ruiGeos.bodyGeo}
+            castShadow
+            receiveShadow
+            raycast={outerRaycast}
+          >
+            <meshPhysicalMaterial
+              map={textures.ruiScale}
+              {...pbr("torso", "#ffffff", {
+                roughness: 0.2,
+                clearcoat: 0.96,
+                iridescence: 0.62,
+                bump: "chitin",
+              })}
+            />
+          </mesh>
+        </group>
+
+        {/* Articulated Bony Operculum (Gill Covers), Golden Carp Eyes & Maxillary Barbels */}
+        <group
+          position={[0, 0, explodeOffset * 0.3]}
+          {...makeHandlers("operculum")}
+        >
+          {[-1, 1].map((side) => (
+            <group key={side}>
+              {/* Curved Bony Operculum Plate */}
+              <mesh
+                position={[side * 0.22, 0.04, 1.06]}
+                rotation={[0, side * 0.28, 0]}
+                scale={[0.075, 0.34, 0.24]}
+                castShadow
+              >
+                <sphereGeometry args={[1, 18, 16]} />
+                <meshPhysicalMaterial
+                  {...pbr("operculum", "#a9bdb6", {
+                    roughness: 0.2,
+                    clearcoat: 0.95,
+                    iridescence: 0.55,
+                  })}
+                />
+              </mesh>
+              {/* Golden-Rimmed Carp Eye */}
+              <group position={[side * 0.16, 0.14, 1.44]}>
+                <mesh>
+                  <sphereGeometry args={[0.076, 16, 14]} />
+                  <meshPhysicalMaterial
+                    {...pbr("operculum", "#e0c268", {
+                      roughness: 0.08,
+                      clearcoat: 1,
+                    })}
+                  />
+                </mesh>
+                <mesh position={[side * 0.045, 0, 0.032]}>
+                  <sphereGeometry args={[0.042, 12, 12]} />
+                  <meshBasicMaterial color="#0b0d0e" />
+                </mesh>
+              </group>
+            </group>
+          ))}
+          {/* Twin Short Maxillary Barbels */}
+          {ruiGeos.barbels.map((g, bi) => (
+            <mesh key={bi} geometry={g}>
+              <meshPhysicalMaterial
+                {...pbr("operculum", "#8f7e6e", { roughness: 0.45 })}
+              />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Soft-Rayed Dorsal Fin, Paired Pectorals, Pelvics & Anal Fin */}
+        <group
+          position={[0, explodeOffset * 0.28, 0]}
+          {...makeHandlers("dorsal_fin")}
+        >
+          {/* Tall Carp Dorsal Fin */}
+          <mesh
+            geometry={ruiGeos.dorsalGeo}
+            position={[0, 0.5, 0.02]}
+            castShadow
+          >
+            <meshPhysicalMaterial
+              {...pbr("dorsal_fin", "#6e7a78", {
+                roughness: 0.26,
+                clearcoat: 0.85,
+                opacityScale: 0.9,
+              })}
+            />
+          </mesh>
+          {/* Paired Pectoral & Pelvic Rosy-Slate Fins */}
+          {[-1, 1].map((side) => (
+            <group key={`fins-${side}`}>
+              <mesh
+                geometry={ruiGeos.pairedFinGeo}
+                position={[side * 0.24, -0.22, 0.82]}
+                scale={[side * 0.9, 0.9, 1]}
+                rotation={[0.25, -side * 0.45, -side * 0.28]}
+                castShadow
+              >
+                <meshPhysicalMaterial
+                  {...pbr("dorsal_fin", "#a87e7e", {
+                    roughness: 0.28,
+                    clearcoat: 0.82,
+                    opacityScale: 0.88,
+                  })}
+                />
+              </mesh>
+              <mesh
+                geometry={ruiGeos.pairedFinGeo}
+                position={[side * 0.16, -0.4, -0.08]}
+                scale={[side * 0.65, 0.65, 0.8]}
+                rotation={[0.35, -side * 0.3, -side * 0.4]}
+                castShadow
+              >
+                <meshPhysicalMaterial
+                  {...pbr("dorsal_fin", "#b38383", {
+                    roughness: 0.28,
+                    clearcoat: 0.82,
+                    opacityScale: 0.88,
+                  })}
+                />
+              </mesh>
+            </group>
+          ))}
+          {/* Ventral Anal Fin */}
+          <mesh
+            geometry={ruiGeos.dorsalGeo}
+            position={[0, -0.34, -0.96]}
+            rotation={[Math.PI, 0, 0]}
+            scale={[0.55, 0.55, 0.55]}
+          >
+            <meshPhysicalMaterial
+              {...pbr("dorsal_fin", "#967474", {
+                roughness: 0.28,
+                clearcoat: 0.82,
+                opacityScale: 0.88,
+              })}
+            />
+          </mesh>
+        </group>
+
+        {/* Deeply Forked Symmetrical Homocercal Caudal Fin (Animated Sculling!) */}
+        <group
+          ref={secondaryAnimRef}
+          position={[0, 0.02, -1.74 - explodeOffset * 0.4]}
+          {...makeHandlers("caudal_fin")}
+        >
+          <mesh geometry={ruiGeos.caudalGeo} castShadow>
+            <meshPhysicalMaterial
+              {...pbr("caudal_fin", "#6e7a78", {
+                roughness: 0.26,
+                clearcoat: 0.88,
+                opacityScale: 0.9,
+              })}
+            />
+          </mesh>
+        </group>
+
+        <AnimalInternalOrgans
+          specimenId={specimenId}
+          selectedMeshId={selectedMeshId}
+          hoveredMeshId={hoveredMeshId}
+          xrayOpacity={xrayOpacity}
+          forceVisible={forceOrgansVisible}
+          liveMotion={liveMotion}
+          motionSpeed={motionSpeed}
+          organLayers={organLayers}
+          onSelectMesh={onSelectMesh}
+          onHoverMesh={onHoverMesh}
+        />
+      </group>
+    );
+  }
+
+  /* =====================================================================
+     21. EUKARYOTIC ANIMAL CELL (Cellula animalis — Level 6 of Life)
      ===================================================================== */
   return (
     <group ref={rootRef}>

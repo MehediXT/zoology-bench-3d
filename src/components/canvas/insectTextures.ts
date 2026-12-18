@@ -1736,3 +1736,119 @@ export function createPrawnShellTexture(): THREE.CanvasTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+/**
+ * Rui Fish (Labeo rohita) authentic shimmering cycloid scales with dark bluish-olive back,
+ * silvery-rose flanks, scalloped crescent scale rims, and pearlescent belly.
+ */
+export function createRuiScaleTexture(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "#2f4a44");
+    grad.addColorStop(0.2, "#5b7c74");
+    grad.addColorStop(0.32, "#aebfb9");
+    grad.addColorStop(0.45, "#e2e6e1");
+    grad.addColorStop(0.5, "#f0efe8");
+    grad.addColorStop(0.55, "#e2e6e1");
+    grad.addColorStop(0.68, "#aebfb9");
+    grad.addColorStop(0.8, "#5b7c74");
+    grad.addColorStop(1, "#2f4a44");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    const rose = ctx.createLinearGradient(0, 0, w, 0);
+    rose.addColorStop(0.22, "rgba(185, 118, 116, 0)");
+    rose.addColorStop(0.32, "rgba(196, 128, 126, 0.22)");
+    rose.addColorStop(0.42, "rgba(185, 118, 116, 0)");
+    rose.addColorStop(0.58, "rgba(185, 118, 116, 0)");
+    rose.addColorStop(0.68, "rgba(196, 128, 126, 0.22)");
+    rose.addColorStop(0.78, "rgba(185, 118, 116, 0)");
+    ctx.fillStyle = rose;
+    ctx.fillRect(0, 0, w, h);
+
+    // Overlapping scalloped cycloid scales
+    const cols = 22;
+    const rows = 28;
+    const cw = w / cols;
+    const ch = h / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cx = (c + (r % 2 === 0 ? 0 : 0.5)) * cw;
+        const cy = r * ch;
+        ctx.strokeStyle = "rgba(38, 52, 48, 0.42)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cw * 0.54, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 1.5, cw * 0.4, 0.22 * Math.PI, 0.78 * Math.PI);
+        ctx.stroke();
+      }
+    }
+
+    // Complete lateral line pore row along both flanks
+    [w * 0.27, w * 0.73].forEach((lx) => {
+      ctx.strokeStyle = "rgba(42, 62, 58, 0.55)";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(lx, h * 0.12);
+      ctx.lineTo(lx, h * 0.88);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Freshwater Hydra (Hydra vulgaris) translucent greenish-ochre cellular ectoderm texture.
+ */
+export function createHydraTissueTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const rand = makeRand(5521);
+    const grad = ctx.createLinearGradient(0, 0, 0, size);
+    grad.addColorStop(0, "#689e64");
+    grad.addColorStop(0.55, "#8ab36a");
+    grad.addColorStop(1, "#a6b87c");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 480; i++) {
+      ctx.fillStyle =
+        rand() > 0.45
+          ? "rgba(210, 240, 175, 0.2)"
+          : "rgba(48, 86, 44, 0.18)";
+      ctx.beginPath();
+      ctx.arc(rand() * size, rand() * size, 2 + rand() * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}

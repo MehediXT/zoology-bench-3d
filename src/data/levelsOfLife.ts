@@ -145,8 +145,8 @@ export const LEVELS_OF_LIFE: LevelOfLife[] = [
       "Sarcomere actin-myosin force generation",
     ],
     examTakeaway:
-      "Sponges (Porifera) lack true tissues (Parazoa); Cnidaria are diploblastic (2 germ layers); Bilateria are triploblastic (3 germ layers).",
-    linkedSpecimenId: "aurelia-aurita",
+      "Sponges (Porifera) lack true tissues (Parazoa); Cnidaria (Hydra & Jellyfish) are diploblastic (2 germ layers); Bilateria are triploblastic (3 germ layers).",
+    linkedSpecimenId: "hydra-vulgaris",
   },
   {
     level: 8,
@@ -364,7 +364,7 @@ export const PHYLA_COMPARISON: PhylumComparison[] = [
     gradeOfOrganization: "Tissue Grade (Level 4)",
     keyIdentifyingCharacteristics:
       "Cnidoblast cells (with stinging nematocysts), coelenteron (gastrovascular) cavity, and diploblastic body.",
-    commonExamples: "Hydra, Moon Jellyfish (Aurelia), Corals, Sea Anemones",
+    commonExamples: "Hydra (Hydra vulgaris), Moon Jellyfish (Aurelia), Corals, Sea Anemones",
     symmetry: "Radial",
     germLayers: "Diploblastic (Ectoderm + Endoderm + Mesoglea)",
     coelom: "Acoelomate (Coelenteron / gastrovascular cavity)",
@@ -374,7 +374,7 @@ export const PHYLA_COMPARISON: PhylumComparison[] = [
     respiratory: "Direct cutaneous diffusion",
     nervous: "Diffuse nerve net + marginal rhopalia statocysts",
     keyInnovation: "Cnidoblasts (nematocysts), coelenteron & true tissues",
-    featuredSpecimenId: "aurelia-aurita",
+    featuredSpecimenId: "hydra-vulgaris",
   },
   {
     no: 3,
@@ -490,7 +490,7 @@ export const PHYLA_COMPARISON: PhylumComparison[] = [
     gradeOfOrganization: "Organ-System Grade (Level 6–12)",
     keyIdentifyingCharacteristics:
       "Presence of notochord, dorsal hollow nerve cord, pharyngeal gill slits, and post-anal tail at some life stage.",
-    commonExamples: "Rohu / Dolly Varden Fish, Tree Frog, Secretary Bird, Brown Bear, Human",
+    commonExamples: "Rui Fish (Labeo rohita), Tree Frog, King Cobra, Bengal Tiger, Dolphin",
     symmetry: "Bilateral",
     germLayers: "Triploblastic (Deuterostome)",
     coelom: "True Eucoelomate (Enterocoelous)",
@@ -500,7 +500,7 @@ export const PHYLA_COMPARISON: PhylumComparison[] = [
     respiratory: "Pharyngeal gills, moist cutaneous skin, or lungs",
     nervous: "Dorsal hollow nerve cord + complex tripartite brain",
     keyInnovation: "Notochord, dorsal hollow nerve cord & vertebrate jaws/limbs",
-    featuredSpecimenId: "salvelinus-malma",
+    featuredSpecimenId: "labeo-rohita",
   },
 ];
 

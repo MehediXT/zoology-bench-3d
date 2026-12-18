@@ -301,31 +301,36 @@ export function CirculatoryFlowParticles({
       ];
     }
 
-    if (id === "carcharodon-carcharias" || id === "salvelinus-malma") {
+    if (
+      id === "carcharodon-carcharias" ||
+      id === "salvelinus-malma" ||
+      id === "labeo-rohita"
+    ) {
       const isShark = id === "carcharodon-carcharias";
-      const heartZ = isShark ? 0.72 : 0.84;
-      const gillZ = isShark ? 1.12 : 1.06;
-      const gillX = isShark ? 0.28 : 0.14;
-      const tailZ = isShark ? -1.42 : -1.12;
-      const dorsalY = isShark ? 0.18 : 0.16;
+      const isRui = id === "labeo-rohita";
+      const heartZ = isShark ? 0.72 : isRui ? 0.88 : 0.84;
+      const gillZ = isShark ? 1.12 : isRui ? 1.15 : 1.06;
+      const gillX = isShark ? 0.28 : isRui ? 0.16 : 0.14;
+      const tailZ = isShark ? -1.42 : isRui ? -1.32 : -1.12;
+      const dorsalY = isShark ? 0.18 : isRui ? 0.2 : 0.16;
       const ventralY = isShark ? -0.12 : -0.06;
 
       return [-1, 1].map((side) => ({
         curve: makeCurve([
           [0, ventralY, heartZ],
           [0, ventralY + 0.04, (heartZ + gillZ) * 0.5],
-          [side * gillX, 0.02, gillZ], // Gill arch oxygenation!
-          [side * (gillX * 0.6), dorsalY, gillZ - 0.14],
-          [0, dorsalY, 0.35],
-          [0, dorsalY - 0.04, -0.45],
-          [0, 0.04, tailZ], // Systemic capillary exchange in tail/body
-          [side * 0.06, ventralY, -0.4],
-          [side * 0.05, ventralY, 0.25],
+          [side * gillX, 0.04, gillZ], // Gill arch oxygenation!
+          [side * (gillX * 0.55), dorsalY, gillZ - 0.14],
+          [0, dorsalY, 0.42],
+          [0, dorsalY - 0.03, -0.45],
+          [0, 0.06, tailZ], // Systemic capillary exchange in tail/body
+          [side * 0.05, ventralY, -0.35],
+          [side * 0.04, ventralY, 0.28],
         ]),
         weight: 0.5,
         speed: 0.25,
-        lumenRadius: isShark ? 0.014 : 0.01,
-        oxyRange: [0.22, 0.68], // Blooms bright crimson in the gills, stays red down dorsal aorta, turns venous blue-plum returning in cardinal vein!
+        lumenRadius: isShark ? 0.014 : 0.011,
+        oxyRange: [0.22, 0.68],
         pulsatility: 1.35,
       }));
     }
@@ -651,6 +656,30 @@ export function CirculatoryFlowParticles({
           lumenRadius: 0.03,
           oxyRange: [0.0, 1.0] as [number, number],
           pulsatility: 0.3,
+        };
+      });
+    }
+
+    if (id === "hydra-vulgaris") {
+      // Gastrovascular Coelenteron circulation rising through trunk into hollow tentacles & daughter bud
+      return [0, 1, 2, 3].map((k) => {
+        const a = (k * Math.PI) / 2;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        return {
+          curve: makeCurve([
+            [c * 0.05, -0.58, s * 0.05],
+            [c * 0.08, 0.15, s * 0.08],
+            [c * 0.1, 0.95, s * 0.1],
+            [c * 0.52, 1.42, s * 0.52],
+            [c * 0.14, 1.15, s * 0.14],
+            [-c * 0.07, 0.35, -s * 0.07],
+          ]),
+          weight: 0.25,
+          speed: 0.26,
+          lumenRadius: 0.022,
+          oxyRange: [0.0, 1.0] as [number, number],
+          pulsatility: 0.45,
         };
       });
     }
